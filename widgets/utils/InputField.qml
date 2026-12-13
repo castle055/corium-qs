@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Controls
 
 // A single-line text field (search, filter, name, form input). The popup it's
-// in needs `keyboardFocus: true` for it to take keyboard input.
+// in needs `keyboardFocus: true` for it to take keyboard input. Dimmed while
+// disabled.
 TextField {
     id: field
 
     implicitHeight: 44
+    opacity: enabled ? 1 : 0.5
     leftPadding: 14
     rightPadding: 14
 
