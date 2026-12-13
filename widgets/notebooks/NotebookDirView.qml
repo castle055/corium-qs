@@ -13,6 +13,39 @@ Item {
     property int thumbnailHeight: 48
 
     signal changeDir(dir: string)
+    // Open an editor for a folder, notebook or volume; see NotebookManager.
+    signal edit(var target)
+
+    // A notebook to outline and scroll to once its card exists (search sets
+    // it after changing to the notebook's folder). `focusAt` gives the card's
+    // y in this view.
+    property string focusPath: ""
+    property int focusTries: 0
+    signal focusAt(real y)
+
+    onFocusPathChanged: focusTries = 0
+
+    function revealFocus() {
+        for (let i = 0; i < notebookCards.count; i++) {
+            const card = notebookCards.itemAt(i)
+            if (card && card.directory === focusPath) {
+                focusPath = ""
+                card.highlighted = true
+                focusAt(card.mapToItem(root, 0, 0).y)
+                return
+            }
+        }
+        // The folder's notebooks are still being listed; give up after 3 s.
+        if (++focusTries > 30)
+            focusPath = ""
+    }
+
+    Timer {
+        interval: 100
+        repeat: true
+        running: root.focusPath !== ""
+        onTriggered: root.revealFocus()
+    }
 
     //implicitWidth: content.width
     implicitHeight: content.height
@@ -24,7 +57,8 @@ Item {
 
     Column {
         id: content
-        spacing: 30
+        width: root.width
+        spacing: 16
 
         Text {
             color: "#333333"
@@ -43,14 +77,13 @@ Item {
           //    font.bold: true
           //    visible: entries.directories.values.length > 0
           //}
-            GridLayout {
+            // One folder per row, so long names that differ at the end
+            // ("Aerodynamics-1", "Aerodynamics-2") fit.
+            Column {
                 id: directories
 
                 width: root.width
-                columns: 2
-
-                columnSpacing: 10
-                rowSpacing: 10
+                spacing: 8
 
                 Repeater {
                     model: entries.directories
@@ -59,8 +92,9 @@ Item {
                         required property var modelData
                         directory: modelData.path
                         name: modelData.name
-                        Layout.fillWidth: true
+                        width: directories.width
                         onClicked: root.changeDir(modelData.path)
+                        onMenuRequested: root.edit({ kind: "folder", path: modelData.path })
                     }
                 }
             }
@@ -82,6 +116,8 @@ Item {
                 spacing: 10
 
                 Repeater {
+                    id: notebookCards
+
                     model: entries.notebooks
 
                     delegate: NotebookPreview {
@@ -90,6 +126,7 @@ Item {
                         name: modelData.name
                         metadata: modelData.metadata
                         Layout.fillWidth: true
+                        onEdit: (target) => root.edit(target)
                     }
                 }
             }

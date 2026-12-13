@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import Qt.labs.folderlistmodel
+import "../../services"
 
 Item {
     id: root
@@ -12,10 +13,13 @@ Item {
      *
      * Each entry has:
      *
-     *   path       - directory path
-     *   name       - directory name
-     *   ready      - classification has completed
-     *   isNotebook - directory contains notebook.json
+     *   path        - directory path
+     *   name        - directory name
+     *   displayName - notebook.json's "name", or else the directory name
+     *   ready       - classification has completed
+     *   isNotebook  - directory contains notebook.json
+     *
+     * Both lists are in natural order of what's shown (displayName).
      */
     readonly property alias directories: directoriesModel
     readonly property alias notebooks: notebooksModel
@@ -67,6 +71,11 @@ Item {
             readonly property bool ready: marker.ready
             readonly property bool isNotebook: marker.isNotebook
             readonly property var metadata: marker.metadata
+            readonly property string displayName:
+                (metadata && typeof metadata.name === "string" && metadata.name.length > 0) ? metadata.name : name
+
+            // A renamed notebook moves to its new place in the order.
+            onDisplayNameChanged: root.rebuild()
 
             NotebookMarker {
                 id: marker
@@ -95,9 +104,7 @@ Item {
                 }
             }
 
-            return result.sort((a, b) => {
-                return a.name.localeCompare(b.name);
-            });
+            return result.sort((a, b) => Xournalpp.naturalCompare(a.displayName, b.displayName));
         }
 
         objectProp: "path"
@@ -120,9 +127,7 @@ Item {
             }
 
             //console.log(JSON.stringify(result))
-            return result.sort((a, b) => {
-                return a.name.localeCompare(b.name);
-            });
+            return result.sort((a, b) => Xournalpp.naturalCompare(a.displayName, b.displayName));
         }
 
         objectProp: "path"

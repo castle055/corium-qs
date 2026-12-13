@@ -1,72 +1,88 @@
-import Quickshell
-import Quickshell.Io
 import QtQuick
-import Qt.labs.folderlistmodel
+import QtQuick.Layouts
+import "../utils"
+import "../../services"
 
-Item {
+// A folder, as a full-width row: its name and what's in it. Tap to go in, ⋮
+// for its editor.
+Rectangle {
     id: root
 
     required property string directory
     required property string name
 
-    property int spacing: 8
+    // "2 notebooks", "1 folder · 3 notebooks", "Empty"; "" until counted.
+    property string summary: ""
 
     signal clicked()
+    signal menuRequested()
 
-    implicitWidth: 100
-    implicitHeight: 70
+    implicitHeight: 60
+    radius: 8
+    color: mouse.pressed ? "#303030" : "#222222"
 
-    Rectangle {
-        anchors.fill: parent
-        color: "#222222"
-        radius: 8
+    function countContents() {
+        const dir = directory
+        Xournalpp.folderSummary(dir, (counts) => {
+            // Gone (the listing changed) or reused for another folder.
+            if (!root || dir !== root.directory)
+                return
+            const parts = []
+            if (counts.folders > 0)
+                parts.push(counts.folders + (counts.folders === 1 ? " folder" : " folders"))
+            if (counts.notebooks > 0)
+                parts.push(counts.notebooks + (counts.notebooks === 1 ? " notebook" : " notebooks"))
+            root.summary = parts.length > 0 ? parts.join(" · ") : "Empty"
+        })
     }
 
-    Text {
-        anchors.verticalCenter: parent.verticalCenter
-        x: 18
-
-        color: "white"
-        text: "   " + root.name
-        font.pointSize: 13
-    }
+    onDirectoryChanged: countContents()
+    Component.onCompleted: countContents()
 
     MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
+        id: mouse
 
+        anchors.fill: parent
         onClicked: root.clicked()
     }
 
-//  implicitWidth: previews.width
-//  implicitHeight: previews.height
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 18
+        anchors.rightMargin: 6
+        spacing: 14
 
-//  FolderListModel {
-//      id: files
-//
-//      folder: "file://" + root.directory
-//      showDirs: false
-//      showFiles: true
-//      nameFilters: ["*.xopp", "*.XOPP"]
-//      sortField: FolderListModel.Name
-//      sortReversed: false
-//  }
-//
-//  Row {
-//      id: previews
-//
-//      spacing: root.spacing
-//
-//      Repeater {
-//          model: files
-//
-//          delegate: XoppThumbnail {
-//              required property string filePath
-//
-//              xoppPath: filePath
-//              width: root.thumbnailWidth
-//              height: root.thumbnailHeight
-//          }
-//      }
-//  }
+        Text {
+            text: String.fromCodePoint(0xF07B)
+            color: "white"
+            font.pixelSize: 18
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+
+            Text {
+                Layout.fillWidth: true
+                text: root.name
+                color: "white"
+                font.pointSize: 13
+                elide: Text.ElideRight
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: root.summary
+                color: "#aaaaaa"
+                font.pixelSize: 12
+                elide: Text.ElideRight
+            }
+        }
+
+        IconButton {
+            text: String.fromCodePoint(0xF01D9)
+            onClicked: root.menuRequested()
+        }
+    }
 }

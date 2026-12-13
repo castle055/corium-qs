@@ -1,7 +1,8 @@
-import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import "../utils"
+import "../../services"
 
 Item {
     id: root
@@ -10,88 +11,330 @@ Item {
 
     property string currentPath: basePath
     property bool canGoBack: currentPath != basePath && currentPath.startsWith(basePath)
+    readonly property bool atRoot: currentPath === basePath
+
+    // What the editor page over the browser is for:
+    //   { kind: "notebook", path, metadata }     NotebookEditor
+    //   { kind: "newNotebook", parent }          NotebookEditor
+    //   { kind: "volume", path }                 VolumeEditor
+    //   { kind: "newVolume", notebookPath, notebookName, template, nextNumber }   NewVolumeEditor
+    //   { kind: "folder", path }                 FolderEditor
+    //   { kind: "newFolder", parent }            FolderEditor
+    // `editing` is kept after closing so the closing editor's bindings to it
+    // don't break; `editorOpen` says whether it's showing.
+    property var editing: null
+    property bool editorOpen: false
+
+    // While searching, the results replace the browser. The index is built
+    // each time a search starts, so it's never out of date.
+    property bool searching: false
+    property var searchIndex: null
+
+    function openEditor(target) {
+        editing = target
+        editorOpen = true
+    }
+
+    function closeEditor() {
+        editorOpen = false
+    }
+
+    function startSearch() {
+        searching = true
+        searchIndex = null
+        searchField.text = ""
+        searchField.forceActiveFocus()
+        Xournalpp.buildIndex(basePath, (index) => root.searchIndex = index)
+    }
+
+    function stopSearch() {
+        searching = false
+        searchField.text = ""
+        searchIndex = null
+    }
+
+    // Back to the browser, for when the popup closes.
+    function reset() {
+        closeEditor()
+        stopSearch()
+    }
+
+    function goTo(dir) {
+        currentPath = dir
+        browser.contentY = 0
+    }
+
+    function showMessage(text) {
+        message.text = text
+        messageTimer.restart()
+    }
+
+    Connections {
+        target: Xournalpp
+
+        function onOpenTimedOut(path) {
+            root.showMessage("Xournal++ hasn't opened “" + path.substring(path.lastIndexOf("/") + 1)
+                             + "”. If it doesn't appear, check that xournalpp is installed.")
+        }
+    }
 
     ColumnLayout {
-        width: root.width
+        anchors.fill: parent
 
         RowLayout {
-            spacing: 15
+            Layout.fillWidth: true
+            spacing: 0
 
-            Row {
-                spacing: 0
+            IconButton {
+                visible: !root.searching
+                enabled: root.canGoBack
+                text: String.fromCodePoint(0xF060)
+                textSize: 18
+                onClicked: root.goTo(root.currentPath.substring(0, root.currentPath.lastIndexOf("/")))
+            }
 
-                Rectangle {
-                    id: backButton
-
-                    width: 40
-                    height: 40
-                    radius: 8
-                    color: "transparent"
-
-                    opacity: root.canGoBack? 1: 0.2
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: ""
-                        color: "white"
-                        font.bold: true
-                        font.pointSize: 14
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            if (root.canGoBack) {
-                                currentPath = currentPath.substring(0, currentPath.lastIndexOf("/"))
-                            }
-                        }
-                    }
-                }
-                Rectangle {
-                    id: homeButton
-
-                    width: 40
-                    height: 40
-                    radius: 8
-                    color: "transparent"
-
-                    opacity: root.canGoBack? 1: 0.2
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: ""
-                        color: "white"
-                        font.bold: true
-                        font.pointSize: 14
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            if (root.canGoBack) {
-                                currentPath = basePath
-                            }
-                        }
-                    }
-                }
+            IconButton {
+                visible: !root.searching
+                enabled: root.canGoBack
+                text: String.fromCodePoint(0xF015)
+                textSize: 18
+                onClicked: root.goTo(root.basePath)
             }
 
             Text {
+                Layout.fillWidth: true
+                Layout.leftMargin: 8
+                visible: !root.searching
                 color: "white"
-                text: currentPath.substring(currentPath.lastIndexOf("/") + 1)
+                text: root.currentPath.substring(root.currentPath.lastIndexOf("/") + 1)
                 font.pointSize: 18
                 font.bold: true
+                elide: Text.ElideRight
+            }
+
+            IconButton {
+                visible: !root.searching
+                text: String.fromCodePoint(0xF002)
+                textSize: 18
+                onClicked: root.startSearch()
+            }
+
+            IconButton {
+                visible: root.searching
+                text: String.fromCodePoint(0xF060)
+                textSize: 18
+                onClicked: root.stopSearch()
+            }
+
+            InputField {
+                id: searchField
+
+                Layout.fillWidth: true
+                Layout.rightMargin: 10
+                visible: root.searching
+                placeholderText: "Search notebooks and volumes"
+
+                Keys.onEscapePressed: root.stopSearch()
+                onAccepted: results.activateFirst()
             }
         }
 
-        NotebookDirView {
-            Layout.margins: 10
+        Flickable {
+            id: browser
+
             Layout.fillWidth: true
-            directory: currentPath
-            //implicitWidth: test_win.implicitWidth
-            onChangeDir: (dir) => {
-                currentPath = dir
+            Layout.fillHeight: true
+            visible: !root.searching
+
+            contentHeight: browserContent.implicitHeight + 20
+            flickableDirection: Flickable.VerticalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            ScrollBar.vertical: ScrollBar {}
+
+            Column {
+                id: browserContent
+
+                x: 10
+                y: 10
+                width: browser.width - 20
+                spacing: 16
+
+                RecentStrip {
+                    width: parent.width
+                    visible: root.atRoot && Xournalpp.recentVolumes.length > 0
+                    onEdit: (target) => root.openEditor(target)
+                }
+
+                NotebookDirView {
+                    id: dirView
+
+                    width: parent.width
+                    directory: root.currentPath
+                    onChangeDir: (dir) => root.goTo(dir)
+                    onEdit: (target) => root.openEditor(target)
+                    onFocusAt: (y) => {
+                        const top = y + dirView.y + browserContent.y - 10
+                        browser.contentY = Math.max(0, Math.min(top, browser.contentHeight - browser.height))
+                    }
+                }
             }
+        }
+
+        SearchResults {
+            id: results
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: root.searching
+
+            index: root.searchIndex
+            query: searchField.text
+
+            onOpenVolume: (path) => Xournalpp.open(path)
+            onGoToFolder: (path) => {
+                root.stopSearch()
+                root.goTo(path)
+            }
+            onGoToNotebook: (path) => {
+                root.stopSearch()
+                root.goTo(path.substring(0, path.lastIndexOf("/")))
+                dirView.focusPath = path
+            }
+        }
+
+        // New things go in the folder being shown.
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 68
+            color: "black"
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: "#262626"
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 8
+
+                ActionButton {
+                    // Equal halves, whatever the labels' widths.
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: String.fromCodePoint(0xF02D) + "  New notebook"
+                    onClicked: root.openEditor({ kind: "newNotebook", parent: root.currentPath })
+                }
+
+                ActionButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: String.fromCodePoint(0xF07B) + "  New folder"
+                    onClicked: root.openEditor({ kind: "newFolder", parent: root.currentPath })
+                }
+            }
+        }
+    }
+
+    // A short message above the footer; tap to dismiss.
+    Rectangle {
+        id: message
+
+        property alias text: messageText.text
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 12
+        anchors.bottomMargin: 68 + 12
+        height: messageText.implicitHeight + 24
+        visible: text.length > 0
+        radius: 10
+        color: "#303030"
+
+        Text {
+            id: messageText
+
+            anchors.centerIn: parent
+            width: parent.width - 28
+            color: "white"
+            font.pixelSize: 13
+            wrapMode: Text.Wrap
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: message.text = ""
+        }
+
+        Timer {
+            id: messageTimer
+            interval: 8000
+            onTriggered: message.text = ""
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.editorOpen
+
+        sourceComponent: {
+            switch (root.editing?.kind) {
+            case "notebook":
+            case "newNotebook":
+                return notebookEditor
+            case "volume":
+                return volumeEditor
+            case "newVolume":
+                return newVolumeEditor
+            case "folder":
+            case "newFolder":
+                return folderEditor
+            }
+            return null
+        }
+    }
+
+    Component {
+        id: notebookEditor
+
+        NotebookEditor {
+            target: root.editing
+            basePath: root.basePath
+            onClosed: root.closeEditor()
+        }
+    }
+
+    Component {
+        id: volumeEditor
+
+        VolumeEditor {
+            target: root.editing
+            basePath: root.basePath
+            onClosed: root.closeEditor()
+        }
+    }
+
+    Component {
+        id: newVolumeEditor
+
+        NewVolumeEditor {
+            target: root.editing
+            basePath: root.basePath
+            onClosed: root.closeEditor()
+        }
+    }
+
+    Component {
+        id: folderEditor
+
+        FolderEditor {
+            target: root.editing
+            basePath: root.basePath
+            onClosed: root.closeEditor()
         }
     }
 }

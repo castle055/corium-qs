@@ -1,11 +1,14 @@
 import Quickshell
-import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import Qt.labs.folderlistmodel
+import "../utils"
 import "../../services"
 
+// One notebook: its name and a summary of what's in it, "+" for a new volume,
+// ⋮ for its editor, and a strip of its volumes in natural order. The strip
+// opens at the volume used most recently, and fades at an edge with more
+// volumes beyond it.
 Item {
     id: root
 
@@ -15,11 +18,18 @@ Item {
 
     property string color: (metadata != null && metadata.color != null && metadata.color.length > 0) ? metadata.color : "#001115"
     property string template: (metadata != null && metadata.template != null && metadata.template.length > 0) ? metadata.template : "default"
+    readonly property string displayName: (metadata != null && metadata.name != null && metadata.name.length > 0) ? metadata.name : name
 
     property int thumbnailWidth: 92
     property int thumbnailHeight: 129
     property int spacing: 8
     property int padding: 18
+
+    // Outlined for a moment when search jumps to it.
+    property bool highlighted: false
+
+    // Open an editor: { kind: "notebook" | "volume" | "newVolume", … }.
+    signal edit(var target)
 
     implicitHeight: previewBlock.height + 2 * padding
 
@@ -31,96 +41,227 @@ Item {
         showFiles: true
         nameFilters: ["*.xopp", "*.XOPP", "*.pdf", "*.PDF"]
         sortField: FolderListModel.Name
-        sortReversed: false
+        sortCaseSensitive: false
+
+        onStatusChanged: root.positionStrip()
+    }
+
+    // Bumped when rows change in place (a volume was saved), which `count`
+    // alone doesn't show. Reading it makes `volumes` re-evaluate.
+    property int generation: 0
+
+    Connections {
+        target: files
+
+        function onDataChanged() { root.generation++ }
+        function onModelReset() { root.generation++ }
+        function onLayoutChanged() { root.generation++ }
+    }
+
+    // [{ path, name, modified }] in natural order ("2" before "10", case
+    // ignored), which FolderListModel can't sort by.
+    readonly property var volumes: {
+        root.generation
+        const result = []
+        for (let i = 0; i < files.count; i++) {
+            result.push({
+                path: files.get(i, "filePath"),
+                name: files.get(i, "fileName"),
+                modified: files.get(i, "fileModified")
+            })
+        }
+        return result.sort((a, b) => Xournalpp.naturalCompare(a.name, b.name))
+    }
+
+    // "7 volumes · updated 2 h ago"
+    readonly property string summary: {
+        if (volumes.length === 0)
+            return ""
+        let latest = volumes[0].modified
+        for (const volume of volumes) {
+            if (volume.modified > latest)
+                latest = volume.modified
+        }
+        return (volumes.length === 1 ? "1 volume" : volumes.length + " volumes")
+               + " · updated " + Xournalpp.relativeTime(latest)
+    }
+
+    onVolumesChanged: positionStrip()
+
+    function nextVolumeNumber() {
+        return Xournalpp.nextVolumeNumber(volumes.map(volume => volume.name))
+    }
+
+    // The volume opened most recently, or else the one changed most recently.
+    function mostRecentIndex() {
+        for (const recent of Xournalpp.recents) {
+            const index = volumes.findIndex(volume => volume.path === recent)
+            if (index >= 0)
+                return index
+        }
+        let latest = 0
+        for (let i = 1; i < volumes.length; i++) {
+            if (volumes[i].modified > volumes[latest].modified)
+                latest = i
+        }
+        return latest
+    }
+
+    // Once, when the listing has loaded; afterwards the strip stays where
+    // it's been scrolled to.
+    property bool positioned: false
+
+    function positionStrip() {
+        if (positioned || files.status !== FolderListModel.Ready || volumes.length === 0)
+            return
+        positioned = true
+        positionTimer.restart()
+    }
+
+    // After the strip has laid out its delegates.
+    Timer {
+        id: positionTimer
+        interval: 0
+        onTriggered: strip.positionViewAtIndex(root.mostRecentIndex(), ListView.Center)
+    }
+
+    Timer {
+        interval: 1500
+        running: root.highlighted
+        onTriggered: root.highlighted = false
     }
 
     Rectangle {
         anchors.fill: parent
         color: root.color
         radius: 8
+        border.width: root.highlighted ? 2 : 0
+        border.color: "#80bfff"
     }
 
     ColumnLayout {
         id: previewBlock
-        spacing: 16
+        spacing: 12
         width: root.width - 2*root.padding
         anchors.centerIn: parent
 
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 0
 
-        Text {
-            color: "white"
-            text: "  " + ((root.metadata != null && root.metadata.name != null && metadata.name.length > 0) ? metadata.name : root.name)
-            font.pointSize: 14
+            Text {
+                Layout.alignment: Qt.AlignTop
+                Layout.topMargin: 2
+                text: String.fromCodePoint(0xF02D) + "  "
+                color: "white"
+                font.pointSize: 14
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+
+                Text {
+                    Layout.fillWidth: true
+                    text: root.displayName
+                    color: "white"
+                    font.pointSize: 14
+                    elide: Text.ElideRight
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    text: root.summary
+                    color: "#aaaaaa"
+                    font.pixelSize: 12
+                    elide: Text.ElideRight
+                }
+            }
+
+            IconButton {
+                text: String.fromCodePoint(0xF067)
+                textSize: 18
+                onClicked: root.edit({
+                    kind: "newVolume",
+                    notebookPath: root.directory,
+                    notebookName: root.displayName,
+                    template: root.template,
+                    nextNumber: root.nextVolumeNumber()
+                })
+            }
+
+            // Overhangs into the card's padding, so it lines up with the
+            // thumbnails' edge.
+            IconButton {
+                Layout.rightMargin: -10
+                text: String.fromCodePoint(0xF01D9)
+                onClicked: root.edit({ kind: "notebook", path: root.directory, metadata: root.metadata ?? {} })
+            }
         }
 
-        ScrollView {
+        Item {
             Layout.fillWidth: true
+            implicitHeight: root.volumes.length > 0 ? strip.height : emptyText.implicitHeight
 
-            RowLayout {
-                id: previews
+            FontMetrics {
+                id: captionMetrics
+                font.pointSize: 9
+            }
 
+            ListView {
+                id: strip
+
+                width: parent.width
+                height: root.thumbnailHeight + 6 + captionMetrics.height * 2
+                visible: root.volumes.length > 0
+
+                orientation: ListView.Horizontal
                 spacing: root.spacing
+                boundsBehavior: Flickable.StopAtBounds
 
-                Repeater {
-                    model: files
-
-                    delegate: NotebookVolumeCard {
-                        required property string filePath
-                        required property date fileModified
-
-                        file_path: filePath
-                        file_modified: fileModified
-
-                        width: root.thumbnailWidth
-                        height: root.thumbnailHeight
-                    }
+                model: ScriptModel {
+                    values: root.volumes
+                    objectProp: "path"
                 }
 
-                Rectangle {
-                    id: newNotebookCard
-                    width: root.thumbnailWidth
-                    height: root.thumbnailHeight
-                    color: mouseArea.containsMouse? "#222222": "#111111"
-                    border.color: "#555555"
-                    border.width: 1
+                delegate: NotebookVolumeCard {
+                    required property var modelData
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: "+"
-                        color: "#999999"
-                        font.pointSize: 34
-                        font.bold: true
-                    }
+                    file_path: modelData.path
+                    file_modified: modelData.modified
 
-                    MouseArea {
-                        id: mouseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: {
-                            let nextIndex = 0
-                            for (let i = 0; i < files.count; i++) {
-                                // Only files named with a two-digit prefix ("03_...") count.
-                                const prefix = files.get(i, "fileBaseName").substring(0, 2)
-                                if (/^\d\d$/.test(prefix))
-                                    nextIndex = Math.max(nextIndex, parseInt(prefix, 10) + 1)
-                            }
-                            const newName = ("00" + nextIndex).slice(-2) + "_Untitled.xopp"
-                            //console.log("Next name: " + newName)
+                    thumbnailWidth: root.thumbnailWidth
+                    thumbnailHeight: root.thumbnailHeight
 
-                            Xournalpp.createNewVolume(root.directory, newName, root.template)
-                        }
-                    }
+                    onMenuRequested: root.edit({ kind: "volume", path: modelData.path })
                 }
             }
 
-            onContentWidthChanged: {
-                contentItem.contentX = contentItem.contentWidth - width //+ 20
+            EdgeFade {
+                anchors.left: strip.left
+                height: strip.height
+                visible: strip.visible && !strip.atXBeginning
+                fadeColor: root.color
             }
-            onWidthChanged: {
-                contentItem.contentX = contentItem.contentWidth - width //+ 20
+
+            EdgeFade {
+                anchors.right: strip.right
+                height: strip.height
+                visible: strip.visible && !strip.atXEnd
+                fadeColor: root.color
+                rightEdge: true
             }
-            Component.onCompleted: {
-                //contentItem.rightMargin = 20
+
+            Text {
+                id: emptyText
+
+                width: parent.width
+                visible: root.volumes.length === 0
+                text: "No volumes yet. Tap + to start one."
+                color: "#aaaaaa"
+                font.pixelSize: 13
+                wrapMode: Text.Wrap
             }
         }
     }
