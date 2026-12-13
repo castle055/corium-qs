@@ -33,13 +33,6 @@ Item {
     readonly property int clockTicks: 100
     readonly property int pageSize: 4096
 
-    readonly property var sortOptions: [
-        { key: "cpu", label: "CPU", descending: true },
-        { key: "memory", label: "Memory", descending: true },
-        { key: "name", label: "Name", descending: false },
-        { key: "pid", label: "PID", descending: false },
-    ]
-
     function setSort(key, defaultDescending) {
         if (page.sortKey === key) {
             page.sortDescending = !page.sortDescending
@@ -229,73 +222,61 @@ Item {
         width: parent.width
         spacing: 10
 
-        // Sort buttons: tap again to reverse.
-        Row {
-            id: sortRow
-
-            width: parent.width
-            spacing: 6
-
-            Repeater {
-                model: page.sortOptions
-
-                delegate: Chip {
-                    id: sortButton
-
-                    required property var modelData
-                    readonly property bool current: page.sortKey === modelData.key
-
-                    width: (sortRow.width - 3 * sortRow.spacing) / 4
-                    text: modelData.label + (current ? (page.sortDescending ? "  ↓" : "  ↑") : "")
-                    selected: current
-                    onClicked: page.setSort(modelData.key, modelData.descending)
-                }
-            }
-        }
-
         InputField {
             width: parent.width
             placeholderText: "Filter by name, PID or user"
             onTextChanged: page.filter = text
         }
 
+        Text {
+            width: parent.width
+            text: page.message !== ""
+                  ? page.message
+                  : processModel.count + " processes"
+                    + (page.frozen ? " · paused while a process is open" : "")
+            color: page.message !== "" && page.messageIsError ? "#ff7777" : "#aaaaaa"
+            font.pixelSize: 12
+            elide: Text.ElideRight
+        }
+
+        // Column headers sort the list; tap the current one to reverse.
         Item {
             width: parent.width
             height: 18
 
-            Text {
+            SortHeader {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: page.message !== ""
-                      ? page.message
-                      : processModel.count + " processes"
-                        + (page.frozen ? " · paused while a process is open" : "")
-                color: page.message !== "" && page.messageIsError ? "#ff7777" : "#aaaaaa"
-                font.pixelSize: 12
-                elide: Text.ElideRight
-                width: parent.width - columnHeaders.width
+                label: "Name"
+                column: "name"
+                descendingFirst: false
             }
 
             Row {
-                id: columnHeaders
-
                 anchors.right: parent.right
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
 
-                Text {
+                SortHeader {
                     width: 64
-                    horizontalAlignment: Text.AlignRight
-                    text: "CPU"
-                    color: "#777777"
-                    font.pixelSize: 11
+                    label: "PID"
+                    column: "pid"
+                    descendingFirst: false
                 }
 
-                Text {
+                SortHeader {
+                    width: 64
+                    label: "CPU"
+                    column: "cpu"
+                    descendingFirst: true
+                }
+
+                SortHeader {
                     width: 84
-                    horizontalAlignment: Text.AlignRight
-                    text: "Memory"
-                    color: "#777777"
-                    font.pixelSize: 11
+                    label: "Memory"
+                    column: "memory"
+                    descendingFirst: true
                 }
             }
         }
@@ -369,7 +350,8 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: row.pid + (row.user ? " · " + row.user : "")
+                    visible: text !== ""
+                    text: row.user
                     color: "#888888"
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -382,6 +364,15 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 12
                 y: (52 - height) / 2
+
+                Text {
+                    width: 64
+                    horizontalAlignment: Text.AlignRight
+                    text: row.pid
+                    color: "#888888"
+                    font.pixelSize: 13
+                    font.features: { "tnum": 1 }
+                }
 
                 Text {
                     width: 64
@@ -449,6 +440,32 @@ Item {
                     onStreamFinished: cmdline.text = text.trim() || "[" + row.name + "]"
                 }
             }
+        }
+    }
+
+    // A column title that sorts by `column`. Right-aligned columns put the
+    // arrow first so the title stays over its numbers.
+    component SortHeader: Text {
+        id: header
+
+        property string label
+        property string column
+        property bool descendingFirst
+        readonly property bool current: page.sortKey === column
+        readonly property string arrow: page.sortDescending ? "↓" : "↑"
+
+        horizontalAlignment: width > 0 ? Text.AlignRight : Text.AlignLeft
+        text: !current ? label
+              : horizontalAlignment === Text.AlignRight ? arrow + " " + label
+              : label + " " + arrow
+        color: current ? "white" : "#777777"
+        font.pixelSize: 11
+        font.bold: current
+
+        MouseArea {
+            anchors.fill: parent
+            anchors.margins: -6
+            onClicked: page.setSort(header.column, header.descendingFirst)
         }
     }
 }
