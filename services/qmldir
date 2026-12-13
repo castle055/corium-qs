@@ -7,3 +7,4 @@ singleton Stopwatch 1.0 Stopwatch.qml
 singleton SystemStats 1.0 SystemStats.qml
 singleton Rfkill 1.0 Rfkill.qml
 singleton PopupState 1.0 PopupState.qml
+singleton Vpn 1.0 Vpn.qml

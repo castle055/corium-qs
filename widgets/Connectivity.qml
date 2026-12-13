@@ -4,17 +4,17 @@ import "utils"
 import "../services"
 import "connectivity"
 
-// Wi-Fi, Bluetooth and airplane mode.
+// Wi-Fi, Bluetooth, VPNs and airplane mode.
 BarPopupButton {
     id: root
 
     implicitWidth: barRow.implicitWidth + 24
     implicitHeight: 48
 
-    // The Wi-Fi page has password fields.
+    // The Wi-Fi and VPN pages have text fields.
     keyboardFocus: true
 
-    // Which tab the popup shows: "wifi" or "bluetooth". Kept between openings.
+    // Which tab the popup shows: "wifi", "bluetooth" or "vpn". Kept between openings.
     property string page: "wifi"
 
     property bool airplaneBusy: false
@@ -69,6 +69,7 @@ BarPopupButton {
             airplaneError = ""
             wifiPage.reset()
             bluetoothPage.reset()
+            vpnPage.reset()
         }
     }
 
@@ -112,6 +113,23 @@ BarPopupButton {
                    ? "white"
                    : bluetoothPage.powered ? "#aaaaaa" : "gray"
             font.pixelSize: 18
+        }
+
+        // Only while a VPN is up (or going up or down), so it takes no room otherwise.
+        Text {
+            visible: Vpn.anyConnected || Vpn.anyPending
+            text: vpnPage.statusIcon
+            color: Vpn.anyConnected ? "white" : "#aaaaaa"
+            font.pixelSize: 18
+
+            SequentialAnimation on opacity {
+                running: Vpn.anyPending
+                loops: Animation.Infinite
+                alwaysRunToEnd: true
+
+                NumberAnimation { to: 0.3; duration: 500 }
+                NumberAnimation { to: 1; duration: 500 }
+            }
         }
     }
 
@@ -163,6 +181,16 @@ BarPopupButton {
                 }
 
                 QuickToggle {
+                    glyph: vpnPage.statusIcon
+                    label: "VPN"
+                    status: vpnPage.shortStatus
+                    checked: Vpn.anyConnected
+                    busy: Vpn.anyPending
+
+                    onClicked: vpnPage.toggle(() => root.page = "vpn")
+                }
+
+                QuickToggle {
                     glyph: root.icon(Rfkill.airplaneMode ? 0xF001D : 0xF001E)
                     label: "Airplane"
                     status: Rfkill.airplaneMode ? "On" : "Off"
@@ -194,7 +222,8 @@ BarPopupButton {
                     { value: "bluetooth", label: root.tabLabel(0xF00AF, "Bluetooth")
                                                  + (bluetoothPage.connectedDevices.length > 0
                                                     ? " · " + bluetoothPage.connectedDevices.length
-                                                    : "") }
+                                                    : "") },
+                    { value: "vpn", label: root.tabLabel(0xF0582, "VPN") }
                 ]
                 current: root.page
                 onActivated: value => root.page = value
@@ -213,6 +242,14 @@ BarPopupButton {
 
                 Layout.fillWidth: true
                 visible: root.page === "bluetooth"
+                active: root.popupVisible && visible
+            }
+
+            VpnPage {
+                id: vpnPage
+
+                Layout.fillWidth: true
+                visible: root.page === "vpn"
                 active: root.popupVisible && visible
             }
         }

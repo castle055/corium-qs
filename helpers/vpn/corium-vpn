@@ -1,0 +1,236 @@
+#!/bin/sh
+# Starts and stops VPN tunnels for services/Vpn.qml.
+#
+# Runs as root through pkexec, so it must be installed root-owned (see
+# README.md) and it only accepts the few options the bar needs. Nothing that
+# would make gpclient or openconnect run another program (--script, --hip
+# with a path, --csd-wrapper) or read a file of the caller's choosing is
+# passed through. WireGuard configs come from /etc/wireguard, which only root
+# can write, because they can contain PostUp commands.
+#
+#   corium-vpn up globalprotect IFNAME PORTAL [--gateway HOST] [--user NAME]
+#                                             [--as-gateway] [--hip]
+#   corium-vpn up openconnect IFNAME PROTOCOL SERVER --user NAME
+#   corium-vpn up wireguard IFNAME
+#   corium-vpn down globalprotect|openconnect|wireguard IFNAME
+#
+# With --user, the password is read from standard input. "up" returns once
+# the tunnel is up (or has failed) and leaves it running in the background.
+
+set -eu
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+umask 077
+
+run_dir=/run/corium-vpn
+
+# Exit codes 126 and 127 are pkexec's (authorization refused or failed), so
+# errors here use 2.
+die() {
+    printf '%s\n' "$*" >&2
+    exit 2
+}
+
+require() {
+    command -v "$1" >/dev/null 2>&1 || die "$1 isn't installed ($2)."
+}
+
+# Interface names: up to 15 characters, nothing that ip or a path could
+# misread.
+check_ifname() {
+    case $1 in
+        '' | -* | *[!A-Za-z0-9_-]*) die "Invalid interface name: $1" ;;
+    esac
+    [ "${#1}" -le 15 ] || die "Interface name is longer than 15 characters: $1"
+}
+
+# Host names, IP addresses, host:port and https:// URLs.
+check_server() {
+    case $1 in
+        '' | -* | *[!A-Za-z0-9.:/_%@~\[\]-]*) die "Invalid server address: $1" ;;
+    esac
+}
+
+check_user() {
+    case $1 in
+        '' | -*) die "Invalid username: $1" ;;
+    esac
+}
+
+wait_until_gone() {
+    tries=0
+    while ip link show dev "$1" >/dev/null 2>&1; do
+        tries=$((tries + 1))
+        [ "$tries" -lt 50 ] || die "$1 is still up after 10 seconds."
+        sleep 0.2
+    done
+}
+
+up_globalprotect() {
+    [ $# -ge 2 ] || die "Usage: corium-vpn up globalprotect IFNAME PORTAL [options]"
+    ifname=$1
+    portal=$2
+    shift 2
+    check_ifname "$ifname"
+    check_server "$portal"
+    require gpclient "globalprotect-openconnect"
+
+    gateway=""
+    user=""
+    as_gateway=""
+    hip=""
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --gateway)
+                [ $# -ge 2 ] || die "--gateway needs a value."
+                check_server "$2"
+                gateway=$2
+                shift 2
+                ;;
+            --user)
+                [ $# -ge 2 ] || die "--user needs a value."
+                check_user "$2"
+                user=$2
+                shift 2
+                ;;
+            --as-gateway) as_gateway=1; shift ;;
+            --hip) hip=1; shift ;;
+            *) die "Unknown option: $1" ;;
+        esac
+    done
+
+    # The sign-in page opens in the user's browser; gpclient finds their
+    # desktop session through PKEXEC_UID.
+    set -- connect --interface "$ifname" --browser default
+    if [ -n "$as_gateway" ]; then
+        set -- "$@" --as-gateway
+    elif [ -n "$gateway" ]; then
+        set -- "$@" --gateway "$gateway"
+    else
+        # Otherwise gpclient asks which gateway to use, and nobody can answer.
+        set -- "$@" --auto-gateway
+    fi
+    [ -z "$user" ] || set -- "$@" --user "$user" --passwd-on-stdin
+    [ -z "$hip" ] || set -- "$@" --hip
+
+    mkdir -p "$run_dir"
+    log="$run_dir/$ifname.log"
+
+    # gpclient 3 can return once the tunnel is up by itself, and keeps a lock
+    # file per tunnel.
+    if gpclient connect --help 2>&1 | grep -q -- '--background'; then
+        exec gpclient --lock-file "$run_dir/$ifname.lock" "$@" \
+            --background --log-file "$log" -- "$portal"
+    fi
+
+    # gpclient 2 stays in the foreground until it disconnects, so start it in
+    # a session of its own and return once its interface appears. Its output
+    # goes to the log: anything still holding our stdout would keep the bar
+    # waiting. Background jobs get /dev/null as stdin unless it's redirected
+    # explicitly, and the password comes on stdin.
+    exec 3<&0
+    : >"$log"
+    setsid gpclient "$@" -- "$portal" <&3 >>"$log" 2>&1 &
+    pid=$!
+    exec 3<&-
+
+    while kill -0 "$pid" 2>/dev/null; do
+        if ip link show dev "$ifname" >/dev/null 2>&1; then
+            # vpnc-script sets up routes and DNS right after creating it.
+            sleep 1
+            exit 0
+        fi
+        sleep 0.5
+    done
+    status=0
+    wait "$pid" || status=$?
+    tail -n 5 "$log" >&2
+    [ "$status" -ne 0 ] || status=1
+    # Keep clear of pkexec's 126 and 127.
+    [ "$status" -lt 126 ] || status=2
+    exit "$status"
+}
+
+up_openconnect() {
+    [ $# -eq 5 ] && [ "$4" = "--user" ] \
+        || die "Usage: corium-vpn up openconnect IFNAME PROTOCOL SERVER --user NAME"
+    ifname=$1
+    protocol=$2
+    server=$3
+    user=$5
+    check_ifname "$ifname"
+    check_server "$server"
+    case $protocol in
+        anyconnect | nc | pulse | f5 | fortinet | array) ;;
+        *) die "Unsupported protocol: $protocol" ;;
+    esac
+    check_user "$user"
+    require openconnect "openconnect"
+
+    mkdir -p "$run_dir"
+    exec openconnect --background --non-inter --passwd-on-stdin \
+        --pid-file "$run_dir/$ifname.pid" --interface "$ifname" \
+        --protocol "$protocol" --user "$user" -- "$server"
+}
+
+up_wireguard() {
+    [ $# -eq 1 ] || die "Usage: corium-vpn up wireguard IFNAME"
+    check_ifname "$1"
+    require wg-quick "wireguard-tools"
+    [ -f "/etc/wireguard/$1.conf" ] || die "There is no /etc/wireguard/$1.conf."
+    exec wg-quick up "$1"
+}
+
+down() {
+    [ $# -eq 2 ] || die "Usage: corium-vpn down TYPE IFNAME"
+    type=$1
+    ifname=$2
+    check_ifname "$ifname"
+
+    case $type in
+        globalprotect)
+            require gpclient "globalprotect-openconnect"
+            if [ -f "$run_dir/$ifname.lock" ]; then
+                gpclient --lock-file "$run_dir/$ifname.lock" disconnect
+            else
+                # gpclient 2, or connected some other way (e.g. from a
+                # terminal): its single default lock file.
+                gpclient disconnect
+            fi
+            wait_until_gone "$ifname"
+            ;;
+        openconnect)
+            pid=$(cat "$run_dir/$ifname.pid" 2>/dev/null) || die "No openconnect is running for $ifname."
+            [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = "openconnect" ] \
+                || die "No openconnect is running for $ifname."
+            # SIGTERM logs off the session before exiting.
+            kill -TERM "$pid"
+            wait_until_gone "$ifname"
+            ;;
+        wireguard)
+            require wg-quick "wireguard-tools"
+            exec wg-quick down "$ifname"
+            ;;
+        *) die "Unknown VPN type: $type" ;;
+    esac
+}
+
+[ "$(id -u)" -eq 0 ] || die "corium-vpn must run as root (through pkexec)."
+[ $# -ge 2 ] || die "Usage: corium-vpn up|down TYPE ..."
+
+action=$1
+type=$2
+shift 2
+
+case $action in
+    up)
+        case $type in
+            globalprotect) up_globalprotect "$@" ;;
+            openconnect) up_openconnect "$@" ;;
+            wireguard) up_wireguard "$@" ;;
+            *) die "Unknown VPN type: $type" ;;
+        esac
+        ;;
+    down) down "$type" "$@" ;;
+    *) die "Unknown action: $action" ;;
+esac
