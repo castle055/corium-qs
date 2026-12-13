@@ -108,6 +108,7 @@ Sheet {
                   + (nameField.text.trim() || (editor.creating ? "New notebook" : folderField.text.trim()))
             color: "white"
             font.pointSize: 14
+            font.family: "NotoSans Nerd Font Propo"
             elide: Text.ElideRight
         }
     }
@@ -189,6 +190,7 @@ Sheet {
                     text: String.fromCodePoint(0xF00C)
                     color: "white"
                     font.pixelSize: 16
+                    font.family: "NotoSans Nerd Font Propo"
                 }
 
                 MouseArea {

@@ -155,6 +155,7 @@ Item {
                 text: String.fromCodePoint(0xF02D) + "  "
                 color: "white"
                 font.pointSize: 14
+                font.family: "NotoSans Nerd Font Propo"
             }
 
             ColumnLayout {

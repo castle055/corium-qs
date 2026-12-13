@@ -48,6 +48,7 @@ ColumnLayout {
                          : row.modelData.substring(list.basePath.length + 1).split("/").join(" / "))
                 color: "white"
                 font.pixelSize: 14
+                font.family: "NotoSans Nerd Font Propo"
                 elide: Text.ElideMiddle
             }
 

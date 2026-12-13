@@ -22,6 +22,7 @@ Rectangle {
         anchors.centerIn: parent
         color: "white"
         font.pixelSize: button.textSize
+        font.family: "NotoSans Nerd Font Propo"
     }
 
     MouseArea {

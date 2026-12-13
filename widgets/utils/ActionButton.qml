@@ -26,6 +26,7 @@ Rectangle {
         anchors.centerIn: parent
         color: button.danger ? "#ff7777" : button.primary ? "#202020" : "white"
         font.pixelSize: 14
+        font.family: "NotoSans Nerd Font Propo"
         font.bold: true
     }
 

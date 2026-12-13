@@ -136,6 +136,7 @@ Item {
                         text: ""
                         color: closeButton.containsMouse? "#000000": "#444444"
                         font.pointSize: 10
+                        font.family: "NotoSans Nerd Font Propo"
                         font.bold: modelData.focused
                     }
 

@@ -176,6 +176,7 @@ Flickable {
                 text: row.icon
                 color: "white"
                 font.pixelSize: 18
+                font.family: "NotoSans Nerd Font Propo"
             }
 
             XoppThumbnail {
