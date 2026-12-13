@@ -6,3 +6,4 @@ singleton Timers 1.0 Timers.qml
 singleton Stopwatch 1.0 Stopwatch.qml
 singleton SystemStats 1.0 SystemStats.qml
 singleton Rfkill 1.0 Rfkill.qml
+singleton PopupState 1.0 PopupState.qml

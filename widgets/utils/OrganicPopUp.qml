@@ -31,6 +31,17 @@ PanelWindow {
     //color: "#4400ff00"
     color: "transparent"
 
+    // Take input everywhere except the bar, so clicks on the bar reach its
+    // buttons. Bar.qml closes the popup on bar clicks itself.
+    mask: Region { item: inputArea }
+
+    Item {
+        id: inputArea
+        y: 48
+        width: backdrop.width
+        height: backdrop.height - 48
+    }
+
 
     MouseArea {
         anchors.fill: parent

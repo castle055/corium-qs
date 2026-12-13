@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Services.Pipewire
+import "../../services"
 
 Item {
     id: root
@@ -14,6 +15,22 @@ Item {
     property alias leftSide: popupWindow.leftSide
     property alias fullHeight: popupWindow.fullHeight
     property alias keyboardFocus: popupWindow.keyboardFocus
+
+    // Keep PopupState.current in sync so opening this popup closes any other.
+    onPopupVisibleChanged: {
+        if (popupVisible)
+            PopupState.current = root
+        else if (PopupState.current === root)
+            PopupState.current = null
+    }
+
+    Connections {
+        target: PopupState
+        function onCurrentChanged() {
+            if (PopupState.current !== root)
+                root.popupVisible = false
+        }
+    }
 
     Rectangle {
         width: parent.width

@@ -68,6 +68,7 @@ Scope {
                     ScreenshotTool {
                     }
                     OnScreenKeyboardToggle {
+                        id: oskToggle
                     }
                 }
 
@@ -97,6 +98,32 @@ Scope {
 
                 Clock {
                     Layout.fillHeight: true
+                }
+            }
+
+            // Popups don't cover the bar, so close the open one here. The press
+            // is passed on to whatever is underneath (another popup button
+            // then opens its own popup), except on the open popup's own
+            // button, where it's swallowed so the button doesn't reopen it.
+            // The keyboard toggle leaves the popup open, so the on-screen
+            // keyboard can be brought up for a text field inside it.
+            MouseArea {
+                id: popupCloser
+                anchors.fill: parent
+                z: 1
+                acceptedButtons: Qt.AllButtons
+
+                onPressed: (mouse) => {
+                    mouse.accepted = false
+                    const open = PopupState.current
+                    if (!open)
+                        return
+                    if (oskToggle.contains(oskToggle.mapFromItem(popupCloser, mouse.x, mouse.y)))
+                        return
+                    if (open.QsWindow.window === bar
+                            && open.contains(open.mapFromItem(popupCloser, mouse.x, mouse.y)))
+                        mouse.accepted = true
+                    PopupState.current = null
                 }
             }
         }
