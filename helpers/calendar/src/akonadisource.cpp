@@ -1,5 +1,7 @@
 #include "akonadisource.h"
 
+#include <Akonadi/AgentInstance>
+#include <Akonadi/AgentManager>
 #include <Akonadi/AttributeFactory>
 #include <Akonadi/CollectionColorAttribute>
 #include <Akonadi/CollectionFetchJob>
@@ -22,6 +24,17 @@ namespace {
 // Wait for a burst of changes (e.g. a sync) to settle before reloading.
 constexpr int reloadDelayMs = 500;
 
+// A resource only reports Running once it has picked up a sync request, so
+// count as syncing for this long after asking, or the button would flicker.
+constexpr int syncGraceMs = 3000;
+
+bool holdsEvents(const Akonadi::AgentInstance &instance)
+{
+    const Akonadi::AgentType type = instance.type();
+    return type.capabilities().contains(QStringLiteral("Resource"))
+        && type.mimeTypes().contains(KCalendarCore::Event::eventMimeType());
+}
+
 QString korganizerConfigPath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/korganizerrc");
@@ -38,6 +51,10 @@ AkonadiSource::AkonadiSource(QObject *parent)
     m_reloadTimer.setSingleShot(true);
     m_reloadTimer.setInterval(reloadDelayMs);
     connect(&m_reloadTimer, &QTimer::timeout, this, &AkonadiSource::reload);
+
+    m_syncGraceTimer.setSingleShot(true);
+    m_syncGraceTimer.setInterval(syncGraceMs);
+    connect(&m_syncGraceTimer, &QTimer::timeout, this, &AkonadiSource::updateSyncing);
 
     connect(&m_configWatcher, &QFileSystemWatcher::fileChanged, this, [this] {
         // KConfig saves by replacing the file, which drops it from the watcher.
@@ -63,9 +80,43 @@ void AkonadiSource::start()
     connect(m_monitor, qOverload<const Akonadi::Collection &>(&Akonadi::Monitor::collectionChanged), this, scheduleReload);
     connect(m_monitor, &Akonadi::Monitor::collectionRemoved, this, scheduleReload);
 
+    connect(Akonadi::AgentManager::self(), &Akonadi::AgentManager::instanceStatusChanged, this, &AkonadiSource::updateSyncing);
+    connect(Akonadi::AgentManager::self(), &Akonadi::AgentManager::instanceRemoved, this, &AkonadiSource::updateSyncing);
+
     watchConfig();
     loadSelection();
     reload();
+    updateSyncing();
+}
+
+QStringList AkonadiSource::synchronize()
+{
+    QStringList problems;
+    for (Akonadi::AgentInstance instance : Akonadi::AgentManager::self()->instances()) {
+        if (!holdsEvents(instance))
+            continue;
+        if (instance.status() == Akonadi::AgentInstance::Broken || instance.status() == Akonadi::AgentInstance::NotConfigured)
+            problems.append(instance.name() + QStringLiteral(": ") + instance.statusMessage());
+        else if (!instance.isOnline())
+            problems.append(instance.name() + QStringLiteral(": offline"));
+        else
+            instance.synchronize();
+    }
+    m_syncGraceTimer.start();
+    updateSyncing();
+    return problems;
+}
+
+void AkonadiSource::updateSyncing()
+{
+    const bool syncing = m_syncGraceTimer.isActive()
+        || std::ranges::any_of(Akonadi::AgentManager::self()->instances(), [](const Akonadi::AgentInstance &instance) {
+               return holdsEvents(instance) && instance.status() == Akonadi::AgentInstance::Running;
+           });
+    if (syncing == m_syncing)
+        return;
+    m_syncing = syncing;
+    Q_EMIT syncingChanged(syncing);
 }
 
 void AkonadiSource::watchConfig()

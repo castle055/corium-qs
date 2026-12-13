@@ -562,29 +562,84 @@ BarPopupButton {
                     }
                 }
 
-                // Jump back to today
+                // Calendars that couldn't sync (e.g. an account that needs signing in again)
 
-                Rectangle {
+                Text {
                     width: parent.width
-                    height: 44
-                    radius: 10
+                    visible: CalendarEvents.syncProblems.length > 0
 
-                    opacity: root.showingToday ? 0.4 : 1
-                    color: todayMouse.pressed ? "#404040" : "#292929"
+                    text: CalendarEvents.syncProblems.join("\n")
+                    color: "#ffaa00"
+                    font.pixelSize: 12
+                    wrapMode: Text.Wrap
+                }
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Today"
-                        color: "white"
-                        font.pixelSize: 14
+                // Jump back to today, and sync the online calendars
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+
+                    Rectangle {
+                        width: parent.width - syncButton.width - parent.spacing
+                        height: 44
+                        radius: 10
+
+                        opacity: root.showingToday ? 0.4 : 1
+                        color: todayMouse.pressed ? "#404040" : "#292929"
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "Today"
+                            color: "white"
+                            font.pixelSize: 14
+                        }
+
+                        MouseArea {
+                            id: todayMouse
+
+                            anchors.fill: parent
+                            enabled: !root.showingToday
+                            onClicked: root.goToToday()
+                        }
                     }
 
-                    MouseArea {
-                        id: todayMouse
+                    Rectangle {
+                        id: syncButton
 
-                        anchors.fill: parent
-                        enabled: !root.showingToday
-                        onClicked: root.goToToday()
+                        width: 44
+                        height: 44
+                        radius: 10
+
+                        opacity: CalendarEvents.ready ? 1 : 0.4
+                        color: syncMouse.pressed ? "#404040" : "#292929"
+
+                        Text {
+                            id: syncIcon
+
+                            anchors.centerIn: parent
+                            text: "󰓦"
+                            color: "white"
+                            font.pixelSize: 20
+
+                            // Spins while a calendar is syncing, finishing the turn it's on.
+                            RotationAnimator on rotation {
+                                running: CalendarEvents.syncing
+                                from: 0
+                                to: 360
+                                duration: 1000
+                                loops: Animation.Infinite
+                                alwaysRunToEnd: true
+                            }
+                        }
+
+                        MouseArea {
+                            id: syncMouse
+
+                            anchors.fill: parent
+                            enabled: CalendarEvents.ready && !CalendarEvents.syncing
+                            onClicked: CalendarEvents.sync()
+                        }
                     }
                 }
             }

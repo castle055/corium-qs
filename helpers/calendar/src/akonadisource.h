@@ -40,10 +40,19 @@ public:
     // The calendars the given occurrences come from.
     [[nodiscard]] std::vector<CalendarInfo> calendarsFor(const std::vector<Occurrence> &occurrences) const;
 
+    // Asks every resource holding calendars (Google, CalDAV, ...) to sync with
+    // its server. New events then arrive through the monitor like any change.
+    // Returns why some couldn't (e.g. "Google: Resource is not configured").
+    QStringList synchronize();
+
+    // Whether a calendar resource is syncing, or a sync was just requested.
+    [[nodiscard]] bool isSyncing() const { return m_syncing; }
+
 Q_SIGNALS:
     void ready();
     void changed();
     void failed(const QString &message);
+    void syncingChanged(bool syncing);
 
 private:
     void reload();
@@ -51,14 +60,17 @@ private:
     void fetchEvents();
     void loadSelection();
     void watchConfig();
+    void updateSyncing();
 
     Akonadi::Monitor *m_monitor = nullptr;
     QTimer m_reloadTimer;
     QFileSystemWatcher m_configWatcher;
+    QTimer m_syncGraceTimer;
 
     bool m_ready = false;
     bool m_loading = false;
     bool m_reloadQueued = false;
+    bool m_syncing = false;
 
     // The calendar being loaded, swapped in once it's complete.
     Akonadi::FetchJobCalendar::Ptr m_pending;

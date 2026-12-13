@@ -77,6 +77,9 @@ int serve(QCoreApplication &app, AkonadiSource &source)
     QObject::connect(&source, &AkonadiSource::changed, &app, [] {
         send(notification(u"changed"_s));
     });
+    QObject::connect(&source, &AkonadiSource::syncingChanged, &app, [](bool syncing) {
+        send(syncingMessage(syncing));
+    });
     QObject::connect(&source, &AkonadiSource::failed, &app, [&](const QString &message) {
         send(errorMessage(QJsonValue::Null, message));
         // Nothing loaded yet (e.g. Akonadi isn't up): exit so Quickshell retries
@@ -110,6 +113,11 @@ int serve(QCoreApplication &app, AkonadiSource &source)
             const auto request = parseRequest(line);
             if (!request)
                 send(errorMessage(QJsonValue::Null, request.error()));
+            else if (request->kind == Request::Kind::Sync) {
+                // Doesn't need the events loaded.
+                for (const QString &problem : source.synchronize())
+                    send(errorMessage(request->id, u"can't sync "_s + problem));
+            }
             else if (source.isReady())
                 answer(source, *request);
             else

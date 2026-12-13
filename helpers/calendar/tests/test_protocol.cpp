@@ -52,6 +52,15 @@ private Q_SLOTS:
         QCOMPARE(request->id, QJsonValue(3));
         QCOMPARE(request->from, QDate(2026, 9, 28));
         QCOMPARE(request->to, QDate(2026, 11, 8));
+        QCOMPARE(request->kind, Request::Kind::Events);
+    }
+
+    void parsesSyncRequest()
+    {
+        const auto request = parseRequest(R"({"type": "sync"})");
+
+        QVERIFY2(request, qPrintable(request ? QString() : request.error()));
+        QCOMPARE(request->kind, Request::Kind::Sync);
     }
 
     void idIsOptionalAndOfAnyType()
@@ -73,6 +82,7 @@ private Q_SLOTS:
         QTest::newRow("impossible date") << QByteArray(R"({"from": "2026-02-30", "to": "2026-10-01"})") << u"valid"_s;
         QTest::newRow("wrong date format") << QByteArray(R"({"from": "01/10/2026", "to": "2026-10-01"})") << u"valid"_s;
         QTest::newRow("reversed range") << QByteArray(R"({"from": "2026-10-02", "to": "2026-10-01"})") << u"after"_s;
+        QTest::newRow("unknown type") << QByteArray(R"({"type": "refresh"})") << u"unknown"_s;
         QTest::newRow("range too long") << QByteArray(R"({"from": "2026-01-01", "to": "2027-01-02"})") << u"longer"_s;
     }
 
@@ -148,6 +158,7 @@ private Q_SLOTS:
         QCOMPARE(errorMessage(QJsonValue(1), u"boom"_s),
                  (QJsonObject{{u"type"_s, u"error"_s}, {u"id"_s, 1}, {u"message"_s, u"boom"_s}}));
         QCOMPARE(notification(u"ready"_s), (QJsonObject{{u"type"_s, u"ready"_s}}));
+        QCOMPARE(syncingMessage(true), (QJsonObject{{u"type"_s, u"syncing"_s}, {u"syncing"_s, true}}));
     }
 
     void linesAreSingleLineJson()

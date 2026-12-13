@@ -40,6 +40,12 @@ std::expected<Request, QString> parseRequest(QByteArrayView line)
 
     const QJsonObject object = document.object();
 
+    const QJsonValue type = object.value(QStringLiteral("type"));
+    if (type == QStringLiteral("sync"))
+        return Request{Request::Kind::Sync, object.value(QStringLiteral("id")), {}, {}};
+    if (!type.isUndefined())
+        return std::unexpected(QStringLiteral("unknown request type"));
+
     auto from = dateField(object, QStringLiteral("from"));
     if (!from)
         return std::unexpected(from.error());
@@ -52,7 +58,7 @@ std::expected<Request, QString> parseRequest(QByteArrayView line)
     if (from->daysTo(*to) + 1 > maxRangeDays)
         return std::unexpected(QStringLiteral("range is longer than %1 days").arg(maxRangeDays));
 
-    return Request{object.value(QStringLiteral("id")), *from, *to};
+    return Request{Request::Kind::Events, object.value(QStringLiteral("id")), *from, *to};
 }
 
 QJsonObject occurrenceToJson(const Occurrence &occurrence)
@@ -110,6 +116,14 @@ QJsonObject errorMessage(const QJsonValue &id, const QString &message)
 QJsonObject notification(const QString &type)
 {
     return {{QStringLiteral("type"), type}};
+}
+
+QJsonObject syncingMessage(bool syncing)
+{
+    return {
+        {QStringLiteral("type"), QStringLiteral("syncing")},
+        {QStringLiteral("syncing"), syncing},
+    };
 }
 
 QByteArray toLine(const QJsonObject &message)
