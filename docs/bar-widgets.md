@@ -9,9 +9,16 @@ Left to right, as laid out in [`widgets/Bar.qml`](../widgets/Bar.qml). For the
 ## Notebook launcher
 
 [`widgets/NotebookLauncher.qml`](../widgets/NotebookLauncher.qml) — a
-`BarPopupButton` (left side, full height, 450 px wide) whose popup is a
-`NotebookManager` rooted at `~/Notes/Notebooks`. All the logic is in
-`widgets/notebooks/` and `services/Xournalpp.qml`; see
+`BarPopupButton` (left side, full height, 450 px wide, `keyboardFocus: true`)
+whose popup is a `NotebookManager` rooted at `~/Notes/Notebooks`.
+
+- Opening the popup refreshes the Recent strip (`Xournalpp.refreshRecents()`).
+- Closing it resets the manager: closes any editor page and leaves search.
+- It closes itself when `Xournalpp.volumeShown` fires, i.e. once the window
+  of a volume you opened is on screen (or you were switched to it). Otherwise
+  its backdrop would sit over the page and swallow the first tap.
+
+All the logic is in `widgets/notebooks/` and `services/Xournalpp.qml`; see
 [notebooks.md](notebooks.md).
 
 To change the notebook folder, edit `basePath` here.
@@ -68,8 +75,13 @@ Hyprland workspace whose name starts with `doc:`. Each Xournal++ window gets
 its own such workspace thanks to a rule in the **Hyprland config**, not in this
 repo (see [notebooks.md](notebooks.md#open-notebook-tabs)).
 
-- Label: the title of the first window in the workspace, cut at the first
-  `.` (so `Lecture3.xopp - Xournal++` → `Lecture3`).
+- Label: the title of the first window in the workspace without
+  ` - Xournal++` and the extension (so `Lecture3.xopp - Xournal++` →
+  `Lecture3`). Long names are elided with `…`.
+- Width: browser-style. Tabs are up to `maxTabWidth` (180) wide and share
+  the space evenly, shrinking to `minTabWidth` (72) when many are open.
+- Hover: if the label is elided, the full name pops up below the tab after
+  500 ms (a `PopupWindow` anchored to the tab).
 - Tap: `workspace.activate()`.
 - ✕ button: if that workspace is focused, first go back to
   `previous_per_monitor`; then close the window by address.
@@ -96,8 +108,8 @@ anything visible.
 
 [`widgets/Connectivity.qml`](../widgets/Connectivity.qml) plus
 [`widgets/connectivity/`](../widgets/connectivity). Wi-Fi and Bluetooth icons
-in the bar (an airplane in airplane mode); the popup has an airplane mode
-toggle and Wi-Fi / Bluetooth tabs. Big enough to have its own page:
+in the bar (an airplane in airplane mode), plus a shield while a VPN is up;
+the popup has quick toggles and Wi-Fi / Bluetooth / VPN tabs. Big enough to have its own page:
 [connectivity.md](connectivity.md).
 
 ---
@@ -167,11 +179,15 @@ The large commented-out block at the end is the previous version (with a
 
 **Popup** (right side, full height, 560 px, keyboard focus for the filter fields):
 
-1. Two `GraphCard`s: CPU, and memory + swap overlaid. Drawn by
+1. Disk space: one thin [`sysmon/FilesystemRow.qml`](../widgets/sysmon/FilesystemRow.qml)
+   per filesystem (mount point, 6 px bar in grey until `levelColor` turns it
+   amber/red, used / size · available), no card and no history.
+2. Two full-width `GraphCard`s stacked so their time axes line up: CPU, and
+   memory + swap overlaid. Drawn by
    [`sysmon/Graph.qml`](../widgets/sysmon/Graph.qml), a `Canvas` that plots
    0–100 series with the newest sample on the right; the x axis always spans
    `SystemStats.historyLength` samples (10 minutes).
-2. Tabs (`TabSwitcher`): Processes / Services.
+3. Tabs (`TabSwitcher`): Processes / Services.
 
 ### Processes page
 
@@ -185,8 +201,10 @@ The large commented-out block at the end is the previous version (with a
   ticks (100) and page size (4096) are hardcoded.
 - Memory = RSS pages × 4096.
 - Kernel threads (pid 2 and its children) are hidden.
-- Sort by CPU / Memory / Name / PID; tap the active sort again to reverse.
-  Filter matches name substring, exact PID, or exact user.
+- Columns: name (user underneath), PID, CPU, memory. Tapping a column header
+  sorts by it (name and PID ascending first, CPU and memory descending); tap
+  the active one again to reverse. Filter matches name substring, exact PID,
+  or exact user.
 - The `ListModel` is updated in place (`set`/`append`/`remove`) so the scroll
   position survives refreshes.
 - Tapping a row expands it: shows the full command line
@@ -261,6 +279,11 @@ while a running timer is close to finishing (`Timers.almostDone`).
   day.
 - The events section is hidden entirely if the helper isn't running
   (`CalendarEvents.ready` false); the calendar grid still works.
+- A sync button next to "Today" calls `CalendarEvents.sync()`, which syncs
+  every Akonadi resource holding calendars (Google, CalDAV, …). Its icon spins
+  while `CalendarEvents.syncing`; resources that couldn't sync (not configured,
+  offline) are listed above it in amber. New events arrive through the usual
+  `updated` refetch.
 
 Full calendar pipeline: [calendar.md](calendar.md).
 
@@ -270,11 +293,12 @@ Full calendar pipeline: [calendar.md](calendar.md).
 [`services/Timers.qml`](services.md#timers).
 
 - Running timers as cards: remaining time, label (or "5 min" etc.), progress
-  bar, **+1 min**, pause/resume and cancel. Amber when within the warning
+  bar, **+1 min**, a bell to turn the sound on/off at any time (highlighted
+  when on), pause/resume and cancel. Amber when within the warning
   threshold.
 - New timer: h / min / s fields with up/down buttons that wrap around and
   auto-repeat while held (`HoldButton`: first step on press, then every 90 ms
-  after 400 ms), presets (1, 3, 5, 10, 15, 30 min, 1 h), optional name (Enter
+  after 400 ms), presets (1, 3, 5, 10, 15, 30, 45 min, 1 h), optional name (Enter
   starts it), and a "play a sound" toggle.
 
 ### Stopwatch tab

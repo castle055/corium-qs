@@ -64,6 +64,17 @@ Request (stdin):
 `id` is echoed back unchanged and can be any JSON value. Dates are
 `YYYY-MM-DD`, both inclusive; the range may be at most 366 days.
 
+```json
+{"id": "sync", "type": "sync"}
+```
+
+asks every Akonadi resource whose type handles events (capability `Resource`,
+event mimetype: Google, CalDAV, local iCal files, birthdays, …) to
+`synchronize()`. It works before the first load. There's no reply as such:
+resources that are broken, not configured or offline get one `error` with the
+request's id each, and whatever does sync shows up as normal `changed`
+messages. Requests with any other `type` are rejected.
+
 Messages (stdout):
 
 ```json
@@ -75,7 +86,13 @@ Messages (stdout):
             "days":["2026-10-05"],"calendar":42}],
  "calendars":[{"id":42,"name":"University","color":"#3daee9"}]}
 {"type":"error","id":7,"message":"…"}      // id is null if it couldn't be tied to a request
+{"type":"syncing","syncing":true}
 ```
+
+`syncing` is sent whenever it changes: true while any calendar resource's
+status is `Running`, and for 3 s after a sync request (resources take a moment
+to report `Running`, so the button would otherwise flicker). It's also sent at
+startup if a resource is already syncing.
 
 Event fields:
 
@@ -174,6 +191,9 @@ converted to the system time zone.
   freshly built helper gets picked up without reloading.
 - `calendars` is converted from a list into an object keyed by id before
   being handed to the callback.
+- `sync()` sends a sync request with id `"sync"`; `syncing` mirrors the
+  helper's `syncing` messages (false when the helper stops), and errors with
+  id `"sync"` are collected in `syncProblems`, which is cleared on each sync.
 
 ## Tests
 

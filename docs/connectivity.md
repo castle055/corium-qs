@@ -1,12 +1,13 @@
-# Connectivity: Wi-Fi, Bluetooth, airplane mode
+# Connectivity: Wi-Fi, Bluetooth, VPN, airplane mode
 
 One bar button, [`widgets/Connectivity.qml`](../widgets/Connectivity.qml),
-with two tabs in its popup:
+with three tabs in its popup:
 
 | Part | Logic | UI |
 | --- | --- | --- |
 | Wi-Fi | [`services/Iwd.qml`](../services/Iwd.qml) | [`widgets/connectivity/WifiPage.qml`](../widgets/connectivity/WifiPage.qml) |
 | Bluetooth | Quickshell's `Quickshell.Bluetooth` (BlueZ) | [`widgets/connectivity/BluetoothPage.qml`](../widgets/connectivity/BluetoothPage.qml) |
+| VPN | [`services/Vpn.qml`](../services/Vpn.qml), root helper [`helpers/vpn/corium-vpn`](../helpers/vpn/corium-vpn) | [`widgets/connectivity/VpnPage.qml`](../widgets/connectivity/VpnPage.qml) |
 | Airplane mode | [`services/Rfkill.qml`](../services/Rfkill.qml) | its tile in `Connectivity.qml` |
 
 ## The bar button and popup
@@ -15,27 +16,31 @@ with two tabs in its popup:
 Bluetooth icon side by side. Bluetooth is white with a "connected" glyph when
 a device is connected, light grey when on, grey with a crossed-out glyph when
 off or when BlueZ isn't running. In airplane mode both are replaced by an
-airplane.
+airplane. While a VPN is connected (or connecting, pulsing), a shield follows
+them; it's hidden otherwise.
 
-**Popup** (400 px, keyboard focus for the password fields):
+**Popup** (400 px, keyboard focus for the text fields):
 
-1. Three **quick toggle tiles** (`QuickToggle`, inline in
-   `Connectivity.qml`): Wi-Fi, Bluetooth, Airplane. Each shows a glyph, a
+1. Four **quick toggle tiles** (`QuickToggle`, inline in
+   `Connectivity.qml`): Wi-Fi, Bluetooth, VPN, Airplane. Each shows a glyph, a
    name and a short status (network name, device name or count, On/Off) and
    is filled with the accent colour while on; tap to switch. The glyph pulses
    while switching, and a tile is dimmed and inert when there's nothing to
    switch (no iwd adapter, no BlueZ, no rfkill radios). The Wi-Fi and
    Bluetooth tiles call the pages' `togglePower(onFailure)`; on failure the
-   popup switches to that tab, where the error is shown. Under the tiles: a
+   popup switches to that tab, where the error is shown. The VPN tile calls
+   `vpnPage.toggle(showPage)`: it disconnects what's connected, or connects the
+   last used VPN, switching to the VPN tab when it needs a password or there's
+   no VPN yet. Under the tiles: a
    warning if a hardware switch is blocking the radios, or rfkill's error.
-2. Tabs (`TabSwitcher`): **Wi-Fi** / **Bluetooth**, the latter with a count of
-   connected devices. The selected tab (`page`) is kept between openings.
+2. Tabs (`TabSwitcher`): **Wi-Fi** / **Bluetooth** / **VPN**, Bluetooth with a
+   count of connected devices. The selected tab (`page`) is kept between openings.
 3. The page, headed by its status line and its scan button (the power
    switch is the tile). Each one takes `active` (`popupVisible && visible`), and its
    `reset()` is called whenever the popup opens (back to the list).
 
 Each page owns its `statusIcon`; the bar reads it from there
-(`wifiPage.statusIcon`, `bluetoothPage.statusIcon`) so the bar and the page
+(`wifiPage.statusIcon`, `bluetoothPage.statusIcon`, `vpnPage.statusIcon`) so the bar and the page
 header can't disagree.
 
 ---
@@ -259,6 +264,111 @@ D-Bus service that shows PINs and confirmation prompts), so BlueZ pairs as
 mice, controllers and phones (the phone asks to confirm), but not for devices
 that make you type or compare a PIN, typically keyboards. Pair those once with
 `bluetoothctl` (from `bluez-utils`); after that they connect from here.
+
+---
+
+## VPN
+
+Not tied to one VPN: [`services/Vpn.qml`](../services/Vpn.qml) keeps a list of
+**profiles**, each of one of three types, and the bar treats them all alike.
+
+| Type | Program | Sign-in |
+| --- | --- | --- |
+| `globalprotect` | `gpclient` (`globalprotect-openconnect`, 2.x or 3.x) | SSO in your default browser; or username + password |
+| `openconnect` | `openconnect`, `--protocol` anyconnect, fortinet, pulse, nc, f5 or array | username + password |
+| `wireguard` | `wg-quick` (`wireguard-tools`), config in `/etc/wireguard/<name>.conf` | none (keys are in the config) |
+
+Profile: `{ id, name, type, interface, server, gateway, user, asGateway, hip,
+protocol }`, saved in `vpn.json` in the state dir. Passwords are never saved;
+they're asked for on each connect and passed on stdin.
+
+### State: one interface per profile
+
+Each profile has its own network interface: `vpn0`, `vpn1`, … (picked when
+it's created, passed to gpclient / openconnect as `--interface`), or the
+config name for WireGuard. **A profile is connected while its interface
+exists.** `links` comes from `ip -j link show`, re-read 100 ms after each line
+of `ip monitor link` (restarted 3 s after it exits). Nothing tracks the
+processes, so a tunnel started from a terminal with the same interface name
+shows as connected too, and one that drops shows as disconnected right away.
+
+`pending[id]` is `connecting` / `disconnecting` while the helper runs, and
+`state(profile)` combines the two. `connectedSince` is when an interface was
+first seen; unknown for ones that were already up when the shell started.
+
+`details(profile, cb)` reads the addresses (`ip -j addr`), routes in all
+tables (`ip -j route show table all`; wg-quick puts its default route in a
+table of its own), DNS servers and search domains (`resolvectl`). "All
+traffic" means there's a `default` route or the `0.0.0.0/1` + `128.0.0.0/1`
+pair through the tunnel; otherwise it's split, and the page shows how many
+networks go through it.
+
+### Root: the corium-vpn helper
+
+Creating tunnels and changing routes needs root, so `connect` and
+`disconnect` run `pkexec /usr/local/bin/corium-vpn up|down <type> <ifname> …`.
+Because pkexec gives it root, the helper is installed root-owned outside this
+repo and accepts only the options the bar uses. It passes nothing that would
+make gpclient or openconnect run another program or read a file chosen by the
+caller (no `--script`, `--csd-wrapper`, `--hip=<path>`), checks the interface
+name and server address, and only reads WireGuard configs from root-owned
+`/etc/wireguard`, since those can contain `PostUp` commands.
+Installing it and the optional polkit rule (no password prompt for wheel users
+at the machine): [helpers/README.md](../helpers/README.md#corium-vpn).
+
+What the helper runs:
+
+- **GlobalProtect:** `gpclient connect --interface <if> --browser default
+  [--gateway G | --auto-gateway | --as-gateway] [--user U --passwd-on-stdin]
+  [--hip] -- <portal>`. gpclient runs its sign-in (`gpauth`) as you, finding
+  your desktop session through `PKEXEC_UID`, so the SSO page opens in your
+  normal browser. `--auto-gateway` stops it from asking which gateway to use,
+  which nobody could answer.
+  - gpclient 3.x (has `--background`): also `--background --log-file
+    /run/corium-vpn/<if>.log` and `--lock-file /run/corium-vpn/<if>.lock`, so
+    it returns once the tunnel is up and each tunnel has its own lock.
+  - gpclient 2.x stays in the foreground, so the helper starts it with
+    `setsid`, output to the log (anything holding the helper's stdout would
+    keep the bar waiting), and returns when the interface appears, or with
+    the log's last lines if gpclient exits first. 2.x has one lock file, so
+    only one GlobalProtect tunnel at a time.
+
+  Down: `gpclient --lock-file … disconnect`, or plain `gpclient disconnect`
+  without a lock file (2.x, or connected from a terminal).
+- **OpenConnect:** `openconnect --background --non-inter --passwd-on-stdin
+  --pid-file /run/corium-vpn/<if>.pid --interface <if> --protocol P --user U
+  -- <server>`. Down: SIGTERM to that pid (it logs off first). `--non-inter`
+  makes logins that ask for more than a password (an OTP, a group choice, a
+  web page) fail instead of hanging; those aren't supported here.
+- **WireGuard:** `wg-quick up|down <name>`.
+
+`down` waits up to 10 s for the interface to go away. Errors exit with 2, so
+pkexec's 126 (cancelled) and 127 (not authorized, or helper missing) stay
+distinguishable; `failureMessage()` turns them and the last line of the VPN
+program's output into the message shown.
+
+The connect call has **no timeout**: an SSO login takes as long as you take
+in the browser, and the helper runs as root, so it couldn't be stopped from
+here anyway.
+
+### UI ([`widgets/connectivity/VpnPage.qml`](../widgets/connectivity/VpnPage.qml))
+
+Three pages inside the tab, `list`, `details` and `edit`.
+
+- **Header**: status text, a warning while `/usr/local/bin/corium-vpn` isn't
+  installed (rechecked whenever the tab is shown), and the last message.
+- **List**: one row per profile (name, type and server, state). Tap →
+  connect, or the details page if it's connected, busy or needs a password.
+  "Add VPN…" opens the form.
+- **Details**: Connect/Disconnect, a password field when the profile has a
+  username, Edit and Remove (asks to confirm; only removes it from the list).
+  While connected, a card from `Vpn.details()`: interface, addresses, DNS,
+  search domains, traffic, since. Re-read 1.5 s after any interface change.
+- **Form**: name, type, then per type: portal/server, username (optional for
+  GlobalProtect: empty means SSO), gateway, "connect to a gateway directly"
+  and "send a HIP report" for GlobalProtect; protocol for OpenConnect; the
+  config name for WireGuard. `Vpn.saveProfile()` validates (same rules as the
+  helper) and refuses to change a connected profile.
 
 ---
 

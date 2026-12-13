@@ -8,15 +8,20 @@ silently stops working after a system update or on a new machine.
 | Program | Package (Arch) | Called from | What breaks without it |
 | --- | --- | --- | --- |
 | `quickshell` | quickshell | — | everything |
-| Hyprland (via `Quickshell.Hyprland`; `hyprctl` only for debugging) | hyprland | Workspaces, OpenNotebooks | workspaces, notebook tabs |
+| Hyprland (via `Quickshell.Hyprland`; `hyprctl` only for debugging) | hyprland | Workspaces, OpenNotebooks, Xournalpp | workspaces, notebook tabs, knowing which volumes are open |
 | `date` | coreutils | widgets/Time.qml | bar clock |
-| `cat`, `sh`, `test`, `mkdir`, `cp`, `find`, `rm`, `xargs`, `tr` | coreutils / findutils | various | lots |
+| `cat`, `sh`, `test`, `mkdir`, `cp`, `mv`, `mktemp`, `stat`, `readlink`, `find`, `rm`, `xargs`, `tr`, `sed` | coreutils / findutils / sed | various | lots |
 | `busctl` | systemd | Iwd | Wi-Fi state |
 | `gdbus` | glib2 | Iwd | Wi-Fi actions and live updates |
 | `iwctl` (and `iwd` running) | iwd | Iwd | connecting with a new password |
 | `rfkill` | util-linux | Iwd, Rfkill | turning Wi-Fi on when soft-blocked, airplane mode |
-| `ip` | iproute2 | Iwd | Wi-Fi connection details (addresses, gateway) |
-| `resolvectl` | systemd | Iwd | Wi-Fi connection details (DNS) |
+| `ip` | iproute2 | Iwd, Vpn | Wi-Fi connection details (addresses, gateway), which VPNs are up |
+| `resolvectl` | systemd | Iwd, Vpn | Wi-Fi and VPN connection details (DNS) |
+| `pkexec` (+ the polkit rule from `helpers/vpn`, or a polkit agent) | polkit | Vpn | connecting and disconnecting VPNs |
+| `corium-vpn`, installed to `/usr/local/bin` | `helpers/vpn/` (see [helpers/README.md](../helpers/README.md#corium-vpn)) | Vpn | connecting and disconnecting VPNs |
+| `gpclient`, `gpauth` | globalprotect-openconnect | corium-vpn | GlobalProtect VPNs |
+| `openconnect` | openconnect | corium-vpn | AnyConnect, Fortinet, … VPNs |
+| `wg-quick` | wireguard-tools | corium-vpn | WireGuard VPNs |
 | BlueZ (via `Quickshell.Bluetooth`; `bluetooth.service` running) | bluez | BluetoothPage | Bluetooth tab |
 | `pkexec` + a polkit agent (e.g. `hyprpolkitagent`) | polkit | Iwd | saving 802.1X networks |
 | `openssl` | openssl | Iwd | 802.1X with a CA certificate file |
@@ -29,7 +34,9 @@ silently stops working after a system update or on a new machine.
 | `systemctl`, `journalctl` | systemd | ServicesPage | services tab |
 | `ps`, `kill` | procps-ng, util-linux | ProcessesPage | processes tab |
 | `xournalpp`, `xournalpp-thumbnailer` | xournalpp | Xournalpp | notebooks |
-| `pdftoppm`, `pdfinfo` | poppler | Xournalpp | PDF thumbnails / page counts |
+| `pdftoppm`, `pdfinfo` | poppler | Xournalpp | PDF thumbnails / page counts / "Use this title" |
+| `gio` | glib2 | Xournalpp | moving notebooks, folders and volumes to the trash |
+| `xdg-open` | xdg-utils | Xournalpp | "Show in files" in the notebook editors |
 | `gzip`, `xmllint` | gzip, libxml2 | Xournalpp | `.xopp` page counts |
 | `pkill` + a running `wvkbd-deskintl` | procps-ng, wvkbd | OnScreenKeyboardToggle | OSK toggle |
 | `screenshot` | personal script, `~/.local/bin/scripts/screenshot` | ScreenshotTool | screenshot button |
@@ -48,10 +55,12 @@ workspace data come from Quickshell's built-in integrations.
 | `~/.local/share/quickshell/corium/notebook-templates/*.xopp` | Xournalpp | global templates (`default.xopp` is the fallback) |
 | `/proc/stat`, `/proc/meminfo` | SystemStats | CPU / memory / swap |
 | `/proc/<pid>/stat`, `/proc/<pid>/cmdline` | ProcessesPage | process list |
+| `/proc/<pid>/cmdline`, `/proc/<pid>/cwd` | Xournalpp | which file each Xournal++ window has open |
 | `~/.config/systemd/user/*.service` | ServicesPage | "My services" grouping |
 | `~/.config/korganizerrc` | corium-calendar | which calendars are ticked |
 | `/etc/ssl/certs/ca-certificates.crt` | Iwd | system CA bundle for 802.1X |
 | `/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga` | Timers | alarm sound |
+| `/etc/wireguard/<name>.conf` | corium-vpn (`wg-quick`, as root) | WireGuard VPN configs |
 
 ## Files written
 
@@ -61,6 +70,9 @@ workspace data come from Quickshell's built-in integrations.
 | `~/.local/state/quickshell/by-shell/<hash>/timers.json` | Timers |
 | `~/.local/state/quickshell/by-shell/<hash>/stopwatch.json` | Stopwatch |
 | `~/.local/state/quickshell/by-shell/<hash>/airplane.json` | Rfkill (radios to turn back on after airplane mode) |
+| `~/.local/state/quickshell/by-shell/<hash>/notebooks.json` | Xournalpp (recently opened volumes) |
+| `~/.local/state/quickshell/by-shell/<hash>/vpn.json` | Vpn (VPN profiles, no passwords) |
+| `/run/corium-vpn/<ifname>.{lock,log,pid}` | corium-vpn (as root) |
 | `~/.cache/quickshell/corium/notebook-thumbnails/*.png` | Xournalpp |
 | `~/.cache/quickshell/corium/ca-<ssidhex>.pem` | Iwd (staging) |
 | `/var/lib/iwd/<ssid>.8021x`, `/var/lib/iwd/certs/<ssidhex>.pem` | Iwd via pkexec |
@@ -72,9 +84,15 @@ These live in `~/.config/hypr/hyprland.lua`, not here, but the bar depends on
 them:
 
 - **Autostart:** `hl.exec_cmd("quickshell -c corium")` on `hyprland.start`.
+- **Virtual mouse:** `helpers/build/pointer/corium-pointer`, also started on
+  `hyprland.start`. Without it, the stylus can't press anything outside the
+  surface it was on while the keyboard dock is detached. See
+  [helpers/README.md](../helpers/README.md#corium-pointer).
 - **Notebook workspaces:** the `window.open` hook that moves each Xournal++
   window to `name:doc:xournal-<pid>`. Without it, the open-notebooks tabs stay
-  empty. See [notebooks.md](notebooks.md#open-notebook-tabs).
+  empty, and the launcher can't tell which volumes are open: opening one again
+  starts a second window, and every open ends in the "hasn't opened" message
+  instead of closing the popup. See [notebooks.md](notebooks.md#open-notebook-tabs).
 - **Blur rule for the `launcher` layer namespace.** This was for the old
   `LauncherWindow.qml` (since deleted). The current popups (`OrganicPopUp`) don't set a
   namespace, so the rule doesn't match anything now.

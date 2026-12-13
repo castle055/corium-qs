@@ -70,6 +70,8 @@ An `Item` that is the bar slot. It:
   screen of the bar window the button sits in (via the `QsWindow.window`
   attached property), so with several monitors each popup opens on its own
   bar's screen.
+- registers itself in the `PopupState` service while open. Only one popup is
+  open at a time (across all bars): opening one closes the previous one.
 
 To close the popup from inside its content (e.g. after an action), set
 `root.popupVisible = false` on the `BarPopupButton`. It has no `dismissed()`
@@ -96,6 +98,12 @@ A `PanelWindow` anchored to all four edges on the `Top` layer with
 
 - a `MouseArea` behind everything emits `dismissed()` on any click outside the
   panel (tap-outside-to-close);
+- its input `mask` leaves out the bar strip (top 48 px), so bar clicks reach
+  the bar. A `MouseArea` on top of the bar in `Bar.qml` closes the open popup
+  on any press and lets the press through, so clicking another popup button
+  swaps popups. A press on the open popup's own button is swallowed, so it
+  just closes. Presses on the on-screen keyboard toggle are ignored, so the
+  keyboard can be toggled while a popup asks for text;
 - a second `MouseArea` the size of the panel swallows clicks inside it;
 - a `Shape` draws the black panel. Its top edge sits at `y: 48` (bar bottom)
   with a **concave** corner where it meets the bar and **convex** rounded
@@ -113,7 +121,7 @@ otherwise `None`.
 
 The bar height (48 px) is hardcoded in many places rather than shared:
 `Bar.qml` (`implicitHeight`), `BarPopupButton.qml`, `OrganicPopUp.qml`
-(`y: 48`, `height - 48`), and the full-height popups
+(`y: 48`, `height - 48`, the input mask), and the full-height popups
 (`screen.height - 48` in NotebookLauncher, AppLauncher, SysMonitor). Change
 all of them together if you change the bar height (`grep -rn 48 widgets`).
 
@@ -179,6 +187,7 @@ fresh state).
 | `launcher.json` | `LauncherState` | `FileView` + `JsonAdapter`, `onAdapterUpdated: writeAdapter()` |
 | `timers.json` | `Timers` | same |
 | `stopwatch.json` | `Stopwatch` | plain `setText(JSON.stringify(...))`, read synchronously at startup (the comment in the file explains why `JsonAdapter` wasn't reliable there) |
+| `notebooks.json` | `Xournalpp` (recent volumes) | `FileView` + `JsonAdapter`, but kept in a plain array and written through, because reading the adapter's list right after assigning it in the same handler can give a stale value (see [services.md](services.md#xournalpp)) |
 
 Timers and the stopwatch store **wall-clock timestamps**, not tick counts, so
 they keep running correctly through reloads and while Quickshell is not running.
@@ -238,7 +247,7 @@ every popup looks and behaves the same:
 | [`Chip`](../widgets/utils/Chip.qml) | Selectable button for filters, sort orders, presets | `text`, `selected`, `textSize`, `idleColor` (use `#262626` on `#1c1c1c` cards); signal `clicked` |
 | [`IconButton`](../widgets/utils/IconButton.qml) | Round, borderless glyph button | `text`, `textSize`; signal `clicked` |
 | [`Toggle`](../widgets/utils/Toggle.qml) | On/off switch | `checked`; signal `toggled` (it doesn't flip `checked` itself) |
-| [`InputField`](../widgets/utils/InputField.qml) | Text field (search, filter, name, form input) | everything from `TextField` |
+| [`InputField`](../widgets/utils/InputField.qml) | Text field (search, filter, name, form input); dimmed when disabled | everything from `TextField` |
 | [`PasswordField`](../widgets/utils/PasswordField.qml) | `InputField` with hidden text and a show/hide eye | `revealed` |
 | [`TabSwitcher`](../widgets/utils/TabSwitcher.qml) | Row of equal tabs for switching popup pages | `model: [{ value, label }]`, `current`; signal `activated(value)` |
 | [`FillSlider`](../widgets/utils/FillSlider.qml) | Thick slider whose whole track is the handle | `icon`, `label`, plus `Slider`'s |
