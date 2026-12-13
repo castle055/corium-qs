@@ -7,7 +7,8 @@ import Quickshell.Io
 
 /**
  * CPU, memory and swap usage, sampled from /proc every couple of seconds,
- * with a rolling history for graphs.
+ * with a rolling history for graphs. Filesystem space comes from `df`, less
+ * often.
  *
  * Percentages are 0–100. Memory "used" is total minus available, as `free`
  * reports it, so caches the kernel can drop don't count.
@@ -28,6 +29,10 @@ Singleton {
     property real memoryUsed: 0
     property real swapTotal: 0
     property real swapUsed: 0
+
+    // [{ mount, size, used, available }], sizes in bytes, ordered by mount
+    // point. Available is what df reports, so it excludes reserved blocks.
+    property var filesystems: []
 
     property int cores: 1
 
@@ -91,6 +96,24 @@ Singleton {
         root.swapHistory = push(root.swapHistory, root.swap)
     }
 
+    function parseFilesystems(text) {
+        // One entry per device, so bind mounts and btrfs subvolumes show once
+        // (under their shortest mount point).
+        const byDevice = {}
+        for (const line of text.split("\n").slice(1)) {
+            const match = /^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/.exec(line.trim())
+            // Boot and EFI partitions aren't worth watching.
+            if (!match || Number(match[2]) === 0 || /^\/(boot|efi)(\/|$)/.test(match[5]))
+                continue
+            const fs = { mount: match[5], size: Number(match[2]), used: Number(match[3]),
+                         available: Number(match[4]) }
+            const old = byDevice[match[1]]
+            if (!old || fs.mount.length < old.mount.length)
+                byDevice[match[1]] = fs
+        }
+        root.filesystems = Object.values(byDevice).sort((a, b) => a.mount.localeCompare(b.mount))
+    }
+
     Process {
         id: reader
 
@@ -107,5 +130,26 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: reader.running = true
+    }
+
+    Process {
+        id: dfReader
+
+        command: ["df", "-l", "-B1", "--output=source,size,used,avail,target",
+                  "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "ramfs",
+                  "-x", "overlay", "-x", "squashfs"]
+
+        stdout: StdioCollector {
+            onStreamFinished: root.parseFilesystems(text)
+        }
+    }
+
+    // Free space changes slowly.
+    Timer {
+        interval: 30000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: dfReader.running = true
     }
 }

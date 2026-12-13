@@ -7,7 +7,7 @@ import "../services"
 
 // CPU, memory and swap as three small bars, filled from the bottom. They keep
 // their colour while things are fine and turn amber, then red, when the
-// system is running short. Opens graphs, processes and services.
+// system is running short. Opens graphs, disk space, processes and services.
 BarPopupButton {
     id: root
 
@@ -80,16 +80,35 @@ BarPopupButton {
             anchors.fill: parent
             anchors.margins: 16
 
-            // Graphs
+            // Disk space: one thin bar per filesystem, no history.
 
-            Row {
-                id: graphs
+            Column {
+                id: disks
 
                 width: parent.width
-                spacing: 12
+                spacing: 4
+
+                Repeater {
+                    model: SystemStats.filesystems
+
+                    delegate: FilesystemRow {
+                        fillColor: root.levelColor(percent, "#777777")
+                    }
+                }
+            }
+
+            // Graphs, stacked so their time axes line up.
+
+            Column {
+                id: graphs
+
+                anchors.top: disks.bottom
+                anchors.topMargin: 12
+                width: parent.width
+                spacing: 8
 
                 GraphCard {
-                    width: (parent.width - 12) / 2
+                    width: parent.width
                     title: "CPU"
                     value: Math.round(SystemStats.cpu) + "%"
                     valueColor: root.levelColor(SystemStats.cpu, "white")
@@ -98,7 +117,7 @@ BarPopupButton {
                 }
 
                 GraphCard {
-                    width: (parent.width - 12) / 2
+                    width: parent.width
                     title: "Memory"
                     value: Math.round(SystemStats.memory) + "%"
                     valueColor: root.levelColor(SystemStats.memory, "white")
@@ -199,6 +218,7 @@ BarPopupButton {
         }
     }
 
+    // Title and value, a legend, then a graph across the full width.
     component GraphCard: Rectangle {
         id: card
 
@@ -209,27 +229,58 @@ BarPopupButton {
         property var details: []
         property alias series: graph.series
 
-        height: 172
+        height: column.implicitHeight + 20
         radius: 12
         color: "#1c1c1c"
 
         Column {
-            id: header
+            id: column
 
             x: 12
             y: 10
             width: parent.width - 24
-            spacing: 2
+            spacing: 6
 
             Item {
                 width: parent.width
                 height: valueText.height
 
-                Text {
-                    anchors.baseline: valueText.baseline
-                    text: card.title
-                    color: "#aaaaaa"
-                    font.pixelSize: 13
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 12
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: card.title
+                        color: "#aaaaaa"
+                        font.pixelSize: 13
+                    }
+
+                    Repeater {
+                        model: card.details
+
+                        delegate: Row {
+                            required property var modelData
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 6
+
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: parent.modelData.color
+                            }
+
+                            Text {
+                                text: parent.modelData.text
+                                color: "#aaaaaa"
+                                font.pixelSize: 11
+                                font.features: { "tnum": 1 }
+                            }
+                        }
+                    }
                 }
 
                 Text {
@@ -238,47 +289,19 @@ BarPopupButton {
                     anchors.right: parent.right
                     text: card.value
                     color: card.valueColor
-                    font.pixelSize: 20
+                    font.pixelSize: 18
                     font.bold: true
                     font.features: { "tnum": 1 }
                 }
             }
 
-            Repeater {
-                model: card.details
+            Graph {
+                id: graph
 
-                delegate: Row {
-                    required property var modelData
-                    spacing: 6
-
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: parent.modelData.color
-                    }
-
-                    Text {
-                        text: parent.modelData.text
-                        color: "#aaaaaa"
-                        font.pixelSize: 11
-                    }
-                }
+                width: parent.width
+                height: 64
+                capacity: SystemStats.historyLength
             }
-        }
-
-        Graph {
-            id: graph
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: 10
-            anchors.top: header.bottom
-            anchors.topMargin: 8
-
-            capacity: SystemStats.historyLength
         }
     }
 }
