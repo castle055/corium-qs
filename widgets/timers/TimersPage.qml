@@ -18,7 +18,7 @@ Column {
     property bool sound: false
     readonly property int duration: ((hours * 60 + minutes) * 60 + seconds) * 1000
 
-    readonly property var presets: [1, 3, 5, 10, 15, 30, 60]
+    readonly property var presets: [1, 3, 5, 10, 15, 30, 45, 60]
 
     function icon(codepoint) {
         return String.fromCodePoint(codepoint)
@@ -86,7 +86,6 @@ Column {
                         width: parent.width
                         text: (card.modelData.label || Timers.describe(card.modelData.duration))
                               + (card.modelData.paused ? " · Paused" : "")
-                              + (card.modelData.sound ? "  " + page.icon(0xF009A) : "")
                         color: "#aaaaaa"
                         font.pixelSize: 12
                         elide: Text.ElideRight
@@ -107,6 +106,16 @@ Column {
                         textSize: 13
                         text: "+1 min"
                         onClicked: Timers.addTime(card.modelData.id, 60000)
+                    }
+
+                    // Sound on/off, changeable while the timer runs.
+                    Chip {
+                        idleColor: "#262626"
+                        width: 44
+                        text: page.icon(card.modelData.sound ? 0xF009A : 0xF009B)
+                        textSize: 20
+                        selected: card.modelData.sound
+                        onClicked: Timers.setSound(card.modelData.id, !card.modelData.sound)
                     }
 
                     Chip {

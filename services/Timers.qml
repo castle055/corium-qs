@@ -102,6 +102,10 @@ Singleton {
         }))
     }
 
+    function setSound(id, sound) {
+        update(id, t => Object.assign({}, t, { sound: sound }))
+    }
+
     function cancel(id) {
         save(timers.filter(t => t.id !== id))
     }
