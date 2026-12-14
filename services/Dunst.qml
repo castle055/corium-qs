@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 /**
  * The dunst notification daemon's history and do-not-disturb state, for the
@@ -100,9 +101,74 @@ Singleton {
         run(["history-clear"])
     }
 
-    // Shows it again as a notification (dunst takes it out of the history).
-    function reshow(id) {
-        run(["history-pop", String(id)])
+    // What clicking a notification in the history does. Its own action
+    // can't be run any more: once a notification has closed, dunst no longer
+    // sends ActionInvoked for it, and apps (Discord, browsers, …) have
+    // stopped listening anyway. So it brings up the app that sent it: its
+    // most recently used window (switching workspace if needed), or, with no
+    // window (e.g. only in the tray), its desktop entry is launched. Then the
+    // notification is removed from the history.
+    function activate(notification) {
+        const appName = notification.appName
+        const entry = appName ? DesktopEntries.heuristicLookup(appName) : null
+        const keys = [appName, entry?.id ?? "", entry?.startupClass ?? ""]
+            .map(normalize).filter(key => key.length >= 3)
+        findWindow(keys, (address) => {
+            if (address)
+                Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + address + "\" })")
+            else if (entry)
+                entry.execute()
+        })
+        remove(notification.id)
+    }
+
+    // "org.mozilla.Thunderbird" → "orgmozillathunderbird"
+    function normalize(text) {
+        return text.toLowerCase().replace(/[^a-z0-9]/g, "")
+    }
+
+    // Whether a window class belongs to an app known by `keys` (normalized
+    // app name, desktop entry id, startup class): equal, or one inside the
+    // other ("thunderbird" in "orgmozillathunderbird").
+    function classMatches(windowClass, keys) {
+        const name = normalize(windowClass)
+        return name.length > 0 && keys.some(key => name === key || name.includes(key) || key.includes(name))
+    }
+
+    // Calls back with the address ("0x…") of the most recently focused window
+    // matching `keys`, or "".
+    function findWindow(keys, callback) {
+        if (keys.length === 0) {
+            callback("")
+            return
+        }
+        windowLookup.keys = keys
+        windowLookup.callback = callback
+        windowLookup.running = true
+    }
+
+    Process {
+        id: windowLookup
+
+        property var keys: []
+        property var callback: null
+
+        command: ["hyprctl", "clients", "-j"]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let clients = []
+                try {
+                    clients = JSON.parse(text)
+                } catch (e) {}
+                const found = clients
+                    .filter(c => root.classMatches(c.class, windowLookup.keys)
+                                 || root.classMatches(c.initialClass, windowLookup.keys))
+                    .sort((a, b) => a.focusHistoryID - b.focusHistoryID)[0]
+                if (windowLookup.callback)
+                    windowLookup.callback(found ? found.address : "")
+            }
+        }
     }
 
     function setPaused(value) {

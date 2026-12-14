@@ -11,7 +11,8 @@ import "../services"
 // dunst's notification history (both machines run dunst). The bar shows a bell (with a badge
 // counting notifications that arrived since the popup was last opened), or
 // a crossed-out bell while do-not-disturb is on. The popup lists the history,
-// newest first; each can be shown again or removed, and there's a
+// newest first; clicking one brings up the app that sent it, × removes it,
+// and there's a
 // do-not-disturb switch and "Clear all". See services/Dunst.qml.
 BarPopupButton {
     id: root
@@ -211,8 +212,8 @@ BarPopupButton {
         }
     }
 
-    // One notification: icon, app and age, summary and body. Click to show it
-    // again (dunst then takes it out of the history); × removes it.
+    // One notification: icon, app and age, summary and body. Click to bring
+    // up the app that sent it (Dunst.activate); × just removes it.
     component NotificationCard: Rectangle {
         id: card
 
@@ -230,7 +231,10 @@ BarPopupButton {
 
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: Dunst.reshow(card.modelData.id)
+            onClicked: {
+                Dunst.activate(card.modelData)
+                root.popupVisible = false
+            }
         }
 
         RowLayout {

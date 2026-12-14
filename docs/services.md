@@ -427,11 +427,24 @@ history          [{ id, appName, summary, body, iconPath, urgency, time }] newes
 paused / waiting do-not-disturb, and how many it's holding back
 available        dunst answered the last reread
 unseen           how many in history are newer than the last one seen; markSeen()
-remove(id) / clear() / reshow(id) / setPaused(bool)    via dunstctl
+remove(id) / clear() / setPaused(bool)    via dunstctl
+activate(notification)   bring up the app that sent it, then remove it (see below)
 ```
 
 dunst stamps notifications with the monotonic clock in µs; the uptime read
 with the history turns that into a wall-clock `time`.
+
+**Clicking a notification** can't run its action: once a notification has
+closed, dunst doesn't send `ActionInvoked` for it any more (re-showing it
+with `history-pop` and invoking the action sends nothing), and apps have
+stopped listening by then. So `activate()` brings up the app instead: it
+matches the notification's app name, and the id and startup class of the
+desktop entry `DesktopEntries.heuristicLookup` finds for it, against
+`hyprctl clients -j` window classes (normalized; equal or one inside the
+other, so "Thunderbird" finds `org.mozilla.Thunderbird`), focuses the most
+recently used match (`focusHistoryID`), and with no window launches the
+desktop entry (which brings single-instance apps like Discord out of the
+tray).
 
 ---
 

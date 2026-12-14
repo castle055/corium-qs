@@ -344,8 +344,10 @@ top-right 10 px under the bar.
   how many are waiting), the history newest first, and "Clear all". Each
   card has the icon dunst used (or the app's from the theme), app name, age,
   summary and body (markup stripped); critical ones have a red border.
-  Clicking a card shows it again (`dunstctl history-pop`, which takes it out
-  of the history), × removes it (`history-rm`). Grows with the list up to
+  Clicking a card brings up the app that sent it (its most recent window,
+  or its desktop entry if it has none; see
+  [services.md](services.md#dunst)) and removes it from the history; ×
+  only removes it (`history-rm`). Grows with the list up to
   two thirds of the screen, then scrolls.
 - Only closed or expired notifications are in dunst's history, so one that's
   still on screen isn't listed (or counted) yet.
