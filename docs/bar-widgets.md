@@ -324,6 +324,26 @@ activates, right click opens the item's menu (positioned under the icon via
 the bar). Tooltip is title + description.
 
 
+
+---
+
+## Email (desktop)
+
+[`widgets/Email.qml`](../widgets/Email.qml) — Thunderbird, replacing the
+waybar `custom/email` module and working the same way, from the
+[`Thunderbird`](services.md#thunderbird) service. A Hyprland window rule
+(`hyprland.lua`) puts Thunderbird on the `special:email` workspace, so it
+lives in a scratchpad.
+
+- **Click**: if Thunderbird is running, show or hide the scratchpad
+  (`hl.dsp.workspace.toggle_special("email")`); otherwise start
+  `/usr/bin/thunderbird`. (The keybinding in `kb/main.lua` does the same.)
+- **Look** (waybar's three classes): a blue pill behind a dark envelope while
+  the scratchpad is showing (`special-active`), a white envelope while
+  Thunderbird runs (`special-inactive`), a grey one when it doesn't
+  (`special-closed`). The envelope is filled while there's unread mail.
+- **Badge**: unread messages in all inboxes, as Thunderbird last wrote them
+  to its folder summaries.
 ---
 
 ## Notifications

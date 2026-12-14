@@ -62,6 +62,7 @@ shell.qml (Scope)
          │  ├─ Media                (MPRIS; hidden when nothing has a track)
          │  ├─ NetworkStatus, Audio, Temperatures, SysMonitor   (NetworkStatus, Temperatures: desktop only)
          │  ├─ SysTray
+         │  ├─ Email                (Thunderbird scratchpad, unread badge; desktop only)
          │  ├─ Notifications        (dunst history)
          │  └─ Clock
          └─ PopupCloser
@@ -195,6 +196,8 @@ with `SplitParser`:
 - `Iwd`: `gdbus monitor --system --dest net.connman.iwd` — any line → debounced refresh.
 - `CalendarEvents`: `corium-calendar serve` — JSON-lines protocol.
 - `Sensors` (desktop): `nvidia-smi … -lms 3000` — one CSV line per sample.
+- `Thunderbird` (desktop): `inotifywait -m` on the profile's account folders
+  — an inbox summary written → debounced recount of unread messages.
 - `Dunst`: `gdbus monitor --session --dest org.freedesktop.Notifications`
   — any line → debounced reread of the history.
 

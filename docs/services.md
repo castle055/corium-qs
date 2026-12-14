@@ -20,6 +20,7 @@ exposes and how it gets its data. The two large ones have their own pages:
 | [`SystemStats`](#systemstats) | SysMonitor, ProcessesPage | — |
 | [`Network`](#network) | NetworkStatus (desktop) | — |
 | [`Sensors`](#sensors) | Temperatures (desktop) | — |
+| [`Thunderbird`](#thunderbird) | Email (desktop) | — |
 | [`Dunst`](#dunst) | Notifications | — (dunst's own history) |
 | [`PopupState`](#popupstate) | BarPopupButton, PopupCloser | — |
 
@@ -409,6 +410,36 @@ cpuHistory/gpuHistory    °C, 200 samples (10 min), NaN where there was no readi
 
 The desktop's Ryzen needs the `k10temp` module loaded for a CPU reading
 (`/etc/modules-load.d/k10temp.conf`).
+
+---
+
+## Thunderbird
+
+[`services/Thunderbird.qml`](../services/Thunderbird.qml) — Thunderbird for
+the desktop's email button. Nothing is polled.
+
+```
+running        a Thunderbird window exists (Hyprland toplevels)
+shown          special:email is showing on some monitor
+unread         unread messages over all inboxes; accounts: [{ account, unread }]
+profileDir     the profile in use
+toggle()       toggle_special("email") if running, else start /usr/bin/thunderbird
+```
+
+- **Shown** comes from Hyprland's `activespecial>>special:email,DP-1` events
+  (`Hyprland.rawEvent`), seeded by one `hyprctl monitors -j` at startup.
+- **Profile**: the `Default=` of `~/.thunderbird/installs.ini`, else the
+  profile `profiles.ini` marks `Default=1`.
+- **Unread**: Thunderbird keeps each folder's unread count in its summary
+  file (`ImapMail/<account>/INBOX.msf`, `Mail/<account>/Inbox.msf`, Mork
+  format) as the `numNewMsgs` column. Mork only appends, so the last value
+  written is the current one; the column's id differs per file, values are
+  hex and may be references to atoms defined earlier. A small Python script
+  (`python3 -I -c`) reads them; the "smart mailboxes" unified inbox is
+  skipped, since it totals the others. `inotifywait -m` on the account
+  folders (only those that exist) reports summaries being written, and each
+  burst triggers one recount. It's as current as Thunderbird keeps the
+  summaries, usually within minutes.
 
 ---
 

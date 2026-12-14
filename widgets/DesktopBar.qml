@@ -87,6 +87,10 @@ Scope {
                     panelWindow: bar
                 }
 
+                Email {
+                    Layout.fillHeight: true
+                }
+
                 Notifications {
                     Layout.fillHeight: true
                     screen: bar.screen

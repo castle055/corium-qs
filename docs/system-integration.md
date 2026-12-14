@@ -38,6 +38,7 @@ silently stops working after a system update or on a new machine.
 | `nvidia-smi` | nvidia-utils | Sensors (desktop) | GPU temperature, load, power, fan, memory |
 | `kitty`, `nvim` | kitty, neovim | Notebooks (desktop) | editing Markdown notes (floating window via `hl.dsp.exec_cmd`) |
 | `dunst`, `dunstctl`, `gdbus` | dunst, glib2 | Dunst | notification history, do-not-disturb, change events |
+| `thunderbird`, `python3`, `inotifywait` | thunderbird, python, inotify-tools | Thunderbird (desktop) | email button, unread count from the profile's folder summaries |
 | `mmdc`, a Chrome/Chromium | mermaid-cli, google-chrome | Notebooks (desktop) | drawing Mermaid diagrams in note previews (optional) |
 | MPRIS players (D-Bus) | — | Media (desktop) | what's playing, playback control |
 | `grep`, `find` | grep, findutils | Notebooks | searching note text, resolving `[[links]]` and image embeds |
@@ -61,6 +62,7 @@ workspace data come from Quickshell's built-in integrations.
 | `~/Notes/Notebooks/**` | notebook components | notebooks, `notebook.json`, volumes |
 | `~/Notes/**/*.pdf`, `*.md`, images | notebook components (desktop) | the PDF and note browser, embedded images |
 | `/etc/hostname` | Host | which bar layout to use |
+| `~/.thunderbird/installs.ini`, `profiles.ini`, `<profile>/ImapMail/*/INBOX.msf` | Thunderbird (desktop) | the profile in use, unread counts (read only) |
 | `/sys/class/net/*`, `/etc/resolv.conf` | Network (desktop) | interface type and speed, nameservers |
 | `/sys/class/hwmon/*` | Sensors (desktop) | temperatures (needs `k10temp` loaded on AMD CPUs) |
 | `~/.local/share/quickshell/corium/notebook-templates/*.xopp` | Notebooks | global templates (`default.xopp` is the fallback) |
