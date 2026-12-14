@@ -323,6 +323,32 @@ activates, right click opens the item's menu (positioned under the icon via
 `display(panelWindow, x, y)`, hence the `panelWindow` property passed from
 the bar). Tooltip is title + description.
 
+
+---
+
+## Notifications
+
+[`widgets/Notifications.qml`](../widgets/Notifications.qml) — on both
+bars, between the tray and the clock: dunst's notification history, from the [`Dunst`](services.md#dunst) service. dunst
+itself still shows the notifications; its config
+(`~/.config/dunst/dunstrc`) is styled like the bar: black cards with 12 px
+corners and a `#262626` border, Noto Sans, the app name small and grey, the
+summary bold, the body `#aaaaaa`, `#80bfff` progress bars, red for critical,
+top-right 10 px under the bar.
+
+- **Bar**: a bell between the tray and the clock; filled with a blue badge
+  counting notifications that reached the history since the popup was last
+  opened, outlined when there are none, crossed out and grey while
+  do-not-disturb is on. Hidden if dunst isn't answering.
+- **Popup**: a do-not-disturb switch (`dunstctl set-paused`; while on it says
+  how many are waiting), the history newest first, and "Clear all". Each
+  card has the icon dunst used (or the app's from the theme), app name, age,
+  summary and body (markup stripped); critical ones have a red border.
+  Clicking a card shows it again (`dunstctl history-pop`, which takes it out
+  of the history), × removes it (`history-rm`). Grows with the list up to
+  two thirds of the screen, then scrolls.
+- Only closed or expired notifications are in dunst's history, so one that's
+  still on screen isn't listed (or counted) yet.
 ---
 
 ## Clock

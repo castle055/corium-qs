@@ -40,6 +40,7 @@ From left to right:
 - **System monitor**: CPU, memory and swap bars, with graphs, a process list
   and a page for managing `systemd --user` services.
 - **System tray**.
+- **Notifications**: dunst's history, with do-not-disturb.
 - **Clock**: popup with a calendar showing KOrganizer events, timers and a stopwatch.
 
 Most popups have large controls so they're usable by touch.
@@ -50,7 +51,9 @@ The desktop gets its own, slimmer layout (`widgets/DesktopBar.qml`): the
 notebook launcher becomes a read-only browser for the PDFs and Markdown notes
 anywhere under `~/Notes` (PDFs open in the default viewer; notes are previewed
 in the popup, Mermaid diagrams included, edited in nvim in a floating kitty, and
-searched by their text); a media widget shows what's playing; the open-notebook tabs are
+searched by their text); a media widget shows what's playing; a bell next to
+the clock opens dunst's notification history (with do-not-disturb), and dunst
+itself is styled to match; the open-notebook tabs are
 replaced by tabs for the windows on the monitor's workspace; each monitor's
 bar shows its own 10 workspaces (numbered 1–10 on both monitors); a network
 popup (wired details, and the same VPN tab as the tablet) and a temperatures

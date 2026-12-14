@@ -87,6 +87,11 @@ Scope {
                     panelWindow: bar
                 }
 
+                Notifications {
+                    Layout.fillHeight: true
+                    screen: bar.screen
+                }
+
                 Clock {
                     Layout.fillHeight: true
                 }

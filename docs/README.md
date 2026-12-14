@@ -55,6 +55,7 @@ widgets/
   OpenNotebooks.qml           tabs for open Xournal++ windows (doc:* workspaces), tablet
   WindowList.qml              tabs for the windows on the monitor's workspace, desktop
   Media.qml                   what's playing (MPRIS), desktop
+  Notifications.qml           dunst notification history and do-not-disturb
   NetworkStatus.qml           network details, throughput and VPNs, desktop
   Temperatures.qml            CPU / GPU / drive temperatures, desktop
   ScreenshotTool.qml          runs `screenshot`
@@ -87,6 +88,7 @@ services/
   SystemStats.qml             CPU / memory / swap sampling
   Network.qml                 network interfaces, addresses and throughput (desktop)
   Sensors.qml                 hwmon and nvidia-smi temperatures (desktop)
+  Dunst.qml                   dunst's notification history, via dunstctl
   Notebooks.qml               browse, search, recents, create volumes, thumbnails, page counts
   Xournalpp.qml               opening volumes in Xournal++ and tracking its windows (tablet)
 helpers/                      native helpers: corium-calendar (CMake project), corium-vpn (root script)

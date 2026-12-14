@@ -20,6 +20,7 @@ exposes and how it gets its data. The two large ones have their own pages:
 | [`SystemStats`](#systemstats) | SysMonitor, ProcessesPage | — |
 | [`Network`](#network) | NetworkStatus (desktop) | — |
 | [`Sensors`](#sensors) | Temperatures (desktop) | — |
+| [`Dunst`](#dunst) | Notifications | — (dunst's own history) |
 | [`PopupState`](#popupstate) | BarPopupButton, PopupCloser | — |
 
 State files live in `~/.local/state/quickshell/by-shell/<hash>/`. Deleting one
@@ -408,6 +409,29 @@ cpuHistory/gpuHistory    °C, 200 samples (10 min), NaN where there was no readi
 
 The desktop's Ryzen needs the `k10temp` module loaded for a CPU reading
 (`/etc/modules-load.d/k10temp.conf`).
+
+---
+
+## Dunst
+
+[`services/Dunst.qml`](../services/Dunst.qml) — dunst's notification history
+and do-not-disturb state. It doesn't poll: a long-running `gdbus monitor` on
+`org.freedesktop.Notifications` prints a line for every signal dunst sends
+(PropertiesChanged for `historyLength`, `displayedLength`, `paused`, …), and
+each burst triggers one reread (`dunstctl history`, `is-paused`,
+`count waiting`, and `/proc/uptime`). If dunst goes away the monitor is
+restarted every 5 s.
+
+```
+history          [{ id, appName, summary, body, iconPath, urgency, time }] newest first; markup stripped
+paused / waiting do-not-disturb, and how many it's holding back
+available        dunst answered the last reread
+unseen           how many in history are newer than the last one seen; markSeen()
+remove(id) / clear() / reshow(id) / setPaused(bool)    via dunstctl
+```
+
+dunst stamps notifications with the monotonic clock in µs; the uptime read
+with the history turns that into a wall-clock `time`.
 
 ---
 

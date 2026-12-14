@@ -37,6 +37,7 @@ silently stops working after a system update or on a new machine.
 | `ip` | iproute2 | Network (desktop) | interfaces, addresses, counters, default route |
 | `nvidia-smi` | nvidia-utils | Sensors (desktop) | GPU temperature, load, power, fan, memory |
 | `kitty`, `nvim` | kitty, neovim | Notebooks (desktop) | editing Markdown notes (floating window via `hl.dsp.exec_cmd`) |
+| `dunst`, `dunstctl`, `gdbus` | dunst, glib2 | Dunst | notification history, do-not-disturb, change events |
 | `mmdc`, a Chrome/Chromium | mermaid-cli, google-chrome | Notebooks (desktop) | drawing Mermaid diagrams in note previews (optional) |
 | MPRIS players (D-Bus) | — | Media (desktop) | what's playing, playback control |
 | `grep`, `find` | grep, findutils | Notebooks | searching note text, resolving `[[links]]` and image embeds |

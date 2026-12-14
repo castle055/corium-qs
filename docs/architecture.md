@@ -49,6 +49,7 @@ shell.qml (Scope)
 │        │  ├─ ScreenshotTool, OnScreenKeyboardToggle
 │        │  ├─ Connectivity, Brightness, Audio, Battery, SysMonitor   (BarPopupButtons)
 │        │  ├─ SysTray
+│        │  ├─ Notifications        (dunst history)
 │        │  └─ Clock                (BarPopupButton)
 │        └─ PopupCloser             (ignores the keyboard toggle)
 └─ widgets/DesktopBar.qml (Scope)         Host.desktop
@@ -61,6 +62,7 @@ shell.qml (Scope)
          │  ├─ Media                (MPRIS; hidden when nothing has a track)
          │  ├─ NetworkStatus, Audio, Temperatures, SysMonitor   (NetworkStatus, Temperatures: desktop only)
          │  ├─ SysTray
+         │  ├─ Notifications        (dunst history)
          │  └─ Clock
          └─ PopupCloser
 ```
@@ -193,6 +195,8 @@ with `SplitParser`:
 - `Iwd`: `gdbus monitor --system --dest net.connman.iwd` — any line → debounced refresh.
 - `CalendarEvents`: `corium-calendar serve` — JSON-lines protocol.
 - `Sensors` (desktop): `nvidia-smi … -lms 3000` — one CSV line per sample.
+- `Dunst`: `gdbus monitor --session --dest org.freedesktop.Notifications`
+  — any line → debounced reread of the history.
 
 Both restart the child on a timer if it exits.
 
