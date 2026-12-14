@@ -10,6 +10,8 @@ Rectangle {
 
     required property string directory
     required property string name
+    // Passed to Notebooks.folderSummary, so empty folders aren't counted.
+    property var contentDirs: null
 
     // "2 notebooks", "1 folder · 3 notebooks", "Empty"; "" until counted.
     property string summary: ""
@@ -23,7 +25,7 @@ Rectangle {
 
     function countContents() {
         const dir = directory
-        Xournalpp.folderSummary(dir, (counts) => {
+        Notebooks.folderSummary(dir, contentDirs, (counts) => {
             // Gone (the listing changed) or reused for another folder.
             if (!root || dir !== root.directory)
                 return
@@ -32,11 +34,15 @@ Rectangle {
                 parts.push(counts.folders + (counts.folders === 1 ? " folder" : " folders"))
             if (counts.notebooks > 0)
                 parts.push(counts.notebooks + (counts.notebooks === 1 ? " notebook" : " notebooks"))
+            const documents = Notebooks.describeDocuments(counts.documents)
+            if (documents)
+                parts.push(documents)
             root.summary = parts.length > 0 ? parts.join(" · ") : "Empty"
         })
     }
 
     onDirectoryChanged: countContents()
+    onContentDirsChanged: countContents()
     Component.onCompleted: countContents()
 
     MouseArea {
@@ -81,6 +87,7 @@ Rectangle {
         }
 
         IconButton {
+            visible: !Host.documentsReadOnly
             text: String.fromCodePoint(0xF01D9)
             onClicked: root.menuRequested()
         }

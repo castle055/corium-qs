@@ -8,7 +8,7 @@ silently stops working after a system update or on a new machine.
 | Program | Package (Arch) | Called from | What breaks without it |
 | --- | --- | --- | --- |
 | `quickshell` | quickshell | — | everything |
-| Hyprland (via `Quickshell.Hyprland`; `hyprctl` only for debugging) | hyprland | Workspaces, OpenNotebooks, Xournalpp | workspaces, notebook tabs, knowing which volumes are open |
+| Hyprland (via `Quickshell.Hyprland`; `hyprctl` only for debugging) | hyprland | Workspaces, OpenNotebooks, WindowList, Xournalpp | workspaces, notebook tabs, window list, knowing which volumes are open |
 | `date` | coreutils | widgets/Time.qml | bar clock |
 | `cat`, `sh`, `test`, `mkdir`, `cp`, `mv`, `mktemp`, `stat`, `readlink`, `find`, `rm`, `xargs`, `tr`, `sed` | coreutils / findutils / sed | various | lots |
 | `busctl` | systemd | Iwd | Wi-Fi state |
@@ -34,10 +34,14 @@ silently stops working after a system update or on a new machine.
 | `systemctl`, `journalctl` | systemd | ServicesPage | services tab |
 | `ps`, `kill` | procps-ng, util-linux | ProcessesPage | processes tab |
 | `xournalpp`, `xournalpp-thumbnailer` | xournalpp | Xournalpp | notebooks |
-| `pdftoppm`, `pdfinfo` | poppler | Xournalpp | PDF thumbnails / page counts / "Use this title" |
-| `gio` | glib2 | Xournalpp | moving notebooks, folders and volumes to the trash |
-| `xdg-open` | xdg-utils | Xournalpp | "Show in files" in the notebook editors |
-| `gzip`, `xmllint` | gzip, libxml2 | Xournalpp | `.xopp` page counts |
+| `ip` | iproute2 | Network (desktop) | interfaces, addresses, counters, default route |
+| `nvidia-smi` | nvidia-utils | Sensors (desktop) | GPU temperature, load, power, fan, memory |
+| `kitty`, `nvim` | kitty, neovim | Notebooks (desktop) | editing Markdown notes (floating window via `hl.dsp.exec_cmd`) |
+| `grep`, `find` | grep, findutils | Notebooks | searching note text, resolving `[[links]]` and image embeds |
+| `pdftoppm`, `pdfinfo` | poppler | Notebooks | PDF thumbnails / page counts / "Use this title" |
+| `gio` | glib2 | Notebooks | moving notebooks, folders and volumes to the trash |
+| `xdg-open` | xdg-utils | Notebooks | "Show in files" in the notebook editors; opening PDFs on the desktop (in the default viewer, e.g. Zathura) |
+| `gzip`, `xmllint` | gzip, libxml2 | Notebooks | `.xopp` page counts |
 | `pkill` + a running `wvkbd-deskintl` | procps-ng, wvkbd | OnScreenKeyboardToggle | OSK toggle |
 | `screenshot` | personal script, `~/.local/bin/scripts/screenshot` | ScreenshotTool | screenshot button |
 | `corium-calendar` | built from `helpers/` | CalendarEvents | calendar events |
@@ -52,7 +56,11 @@ workspace data come from Quickshell's built-in integrations.
 | Path | By | Why |
 | --- | --- | --- |
 | `~/Notes/Notebooks/**` | notebook components | notebooks, `notebook.json`, volumes |
-| `~/.local/share/quickshell/corium/notebook-templates/*.xopp` | Xournalpp | global templates (`default.xopp` is the fallback) |
+| `~/Notes/**/*.pdf`, `*.md`, images | notebook components (desktop) | the PDF and note browser, embedded images |
+| `/etc/hostname` | Host | which bar layout to use |
+| `/sys/class/net/*`, `/etc/resolv.conf` | Network (desktop) | interface type and speed, nameservers |
+| `/sys/class/hwmon/*` | Sensors (desktop) | temperatures (needs `k10temp` loaded on AMD CPUs) |
+| `~/.local/share/quickshell/corium/notebook-templates/*.xopp` | Notebooks | global templates (`default.xopp` is the fallback) |
 | `/proc/stat`, `/proc/meminfo` | SystemStats | CPU / memory / swap |
 | `/proc/<pid>/stat`, `/proc/<pid>/cmdline` | ProcessesPage | process list |
 | `/proc/<pid>/cmdline`, `/proc/<pid>/cwd` | Xournalpp | which file each Xournal++ window has open |
@@ -70,13 +78,13 @@ workspace data come from Quickshell's built-in integrations.
 | `~/.local/state/quickshell/by-shell/<hash>/timers.json` | Timers |
 | `~/.local/state/quickshell/by-shell/<hash>/stopwatch.json` | Stopwatch |
 | `~/.local/state/quickshell/by-shell/<hash>/airplane.json` | Rfkill (radios to turn back on after airplane mode) |
-| `~/.local/state/quickshell/by-shell/<hash>/notebooks.json` | Xournalpp (recently opened volumes) |
+| `~/.local/state/quickshell/by-shell/<hash>/notebooks.json` | Notebooks (recently opened volumes) |
 | `~/.local/state/quickshell/by-shell/<hash>/vpn.json` | Vpn (VPN profiles, no passwords) |
 | `/run/corium-vpn/<ifname>.{lock,log,pid}` | corium-vpn (as root) |
-| `~/.cache/quickshell/corium/notebook-thumbnails/*.png` | Xournalpp |
+| `~/.cache/quickshell/corium/notebook-thumbnails/*.png` | Notebooks |
 | `~/.cache/quickshell/corium/ca-<ssidhex>.pem` | Iwd (staging) |
 | `/var/lib/iwd/<ssid>.8021x`, `/var/lib/iwd/certs/<ssidhex>.pem` | Iwd via pkexec |
-| New `NN_Untitled.xopp` files in notebook folders | Xournalpp |
+| New `NN_Untitled.xopp` files in notebook folders | Notebooks |
 
 ## Hyprland config coupling
 
@@ -103,12 +111,14 @@ The bar also sends Hyprland dispatches in the Lua-config syntax
 
 ## Hardcoded assumptions
 
-- Notebook root `~/Notes/Notebooks` (`widgets/NotebookLauncher.qml`).
-- Workspaces 1–5 (`widgets/Workspaces.qml`).
+- Everything that differs per machine is in `services/Host.qml`: the desktop's
+  hostname (`base`), the notebook root (`~/Notes/Notebooks` on the tablet,
+  `~/Notes` on the desktop), the bar height, and the workspaces each bar shows
+  (1–5 on the tablet; on the desktop 1–10 on HDMI-A-1 and 11–20 on DP-1,
+  matching the Hyprland workspace rules).
 - Audio outputs with "DisplayPort" in their description are hidden
   (`widgets/Audio.qml`).
 - Calendar weeks start on Monday via `en_GB` locale (`widgets/Clock.qml`).
 - 100 clock ticks/s and 4 KiB pages (`widgets/sysmon/ProcessesPage.qml`).
-- Bar height 48 px in several files (see [architecture.md](architecture.md#the-magic-number-48)).
 - `.qmlls.ini` has a machine-specific `buildDir` under
   `/run/user/1000/quickshell/vfs/<hash>`; it's for the language server only.

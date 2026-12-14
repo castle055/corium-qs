@@ -1,13 +1,14 @@
 import Quickshell
 import QtQuick
+import "../services"
 
 Item {
     id: root
 
     property bool keyboardVisible: false
 
-    implicitWidth: 48
-    implicitHeight: 48
+    implicitWidth: Host.barHeight
+    implicitHeight: Host.barHeight
 
     function toggleKeyboard() {
         Quickshell.execDetached([

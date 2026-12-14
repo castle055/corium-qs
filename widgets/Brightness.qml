@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "utils"
+import "../services"
 
 BarPopupButton {
     id: root
@@ -12,7 +13,7 @@ BarPopupButton {
     readonly property int percent: Math.round(root.brightness / root.maximum * 100)
 
     implicitWidth: 60
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
 
     Process {
         id: getBrightness

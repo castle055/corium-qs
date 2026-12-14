@@ -30,7 +30,33 @@ Item {
     property bool searching: false
     property var searchIndex: null
 
+    // From Notebooks.listContentDirs: the folders worth showing, or null for all.
+    property var contentDirs: null
+
+    // Whether the popup is open; only then does it answer Notebooks.noteRequested
+    // (there's a browser per screen).
+    property bool active: false
+
+    // The Markdown note being previewed over the browser, or "".
+    property string notePath: ""
+
+    function openNote(path) {
+        notePath = path
+    }
+
+    function closeNote() {
+        notePath = ""
+    }
+
+    // When the popup opens: Recent, and which folders have documents.
+    function refresh() {
+        Notebooks.refreshRecents()
+        Notebooks.listContentDirs(basePath, (dirs) => root.contentDirs = dirs)
+    }
+
     function openEditor(target) {
+        if (Host.documentsReadOnly)
+            return
         editing = target
         editorOpen = true
     }
@@ -44,7 +70,7 @@ Item {
         searchIndex = null
         searchField.text = ""
         searchField.forceActiveFocus()
-        Xournalpp.buildIndex(basePath, (index) => root.searchIndex = index)
+        Notebooks.buildIndex(basePath, (index) => root.searchIndex = index)
     }
 
     function stopSearch() {
@@ -55,6 +81,7 @@ Item {
 
     // Back to the browser, for when the popup closes.
     function reset() {
+        closeNote()
         closeEditor()
         stopSearch()
     }
@@ -70,7 +97,12 @@ Item {
     }
 
     Connections {
-        target: Xournalpp
+        target: Notebooks
+
+        function onNoteRequested(path) {
+            if (root.active)
+                root.openNote(path)
+        }
 
         function onOpenTimedOut(path) {
             root.showMessage("Xournal++ hasn't opened “" + path.substring(path.lastIndexOf("/") + 1)
@@ -132,7 +164,8 @@ Item {
                 Layout.fillWidth: true
                 Layout.rightMargin: 10
                 visible: root.searching
-                placeholderText: "Search notebooks and volumes"
+                placeholderText: Host.documentsAnywhere ? "Search folders, notebooks and files"
+                                                         : "Search notebooks and volumes"
 
                 Keys.onEscapePressed: root.stopSearch()
                 onAccepted: results.activateFirst()
@@ -163,7 +196,7 @@ Item {
 
                 RecentStrip {
                     width: parent.width
-                    visible: root.atRoot && Xournalpp.recentVolumes.length > 0
+                    visible: root.atRoot && Notebooks.recentVolumes.length > 0
                     onEdit: (target) => root.openEditor(target)
                 }
 
@@ -172,6 +205,7 @@ Item {
 
                     width: parent.width
                     directory: root.currentPath
+                    contentDirs: root.contentDirs
                     onChangeDir: (dir) => root.goTo(dir)
                     onEdit: (target) => root.openEditor(target)
                     onFocusAt: (y) => {
@@ -191,8 +225,9 @@ Item {
 
             index: root.searchIndex
             query: searchField.text
+            basePath: root.basePath
 
-            onOpenVolume: (path) => Xournalpp.open(path)
+            onOpenVolume: (path) => Notebooks.open(path)
             onGoToFolder: (path) => {
                 root.stopSearch()
                 root.goTo(path)
@@ -206,7 +241,10 @@ Item {
 
         // New things go in the folder being shown.
         Rectangle {
+            id: footer
+
             Layout.fillWidth: true
+            visible: !Host.documentsReadOnly
             implicitHeight: 68
             color: "black"
 
@@ -249,7 +287,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 12
-        anchors.bottomMargin: 68 + 12
+        anchors.bottomMargin: (footer.visible ? footer.height : 0) + 12
         height: messageText.implicitHeight + 24
         visible: text.length > 0
         radius: 10
@@ -335,6 +373,18 @@ Item {
             target: root.editing
             basePath: root.basePath
             onClosed: root.closeEditor()
+        }
+    }
+
+    // A note's preview, over everything.
+    Loader {
+        anchors.fill: parent
+        active: root.notePath !== ""
+
+        sourceComponent: NotePreview {
+            path: root.notePath
+            basePath: root.basePath
+            onClosed: root.closeNote()
         }
     }
 }

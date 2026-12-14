@@ -7,6 +7,8 @@ Item {
     id: root
 
     required property string directory
+    // Only directories in this Set are listed (null: all of them).
+    property var contentDirs: null
 
     /*
      * The model exposed to the view.
@@ -99,12 +101,13 @@ Item {
             for (let i = 0; i < classifiers.count; ++i) {
                 const entry = classifiers.objectAt(i);
 
-                if (entry && entry.ready && !entry.isNotebook) {
+                if (entry && entry.ready && !entry.isNotebook
+                        && (!root.contentDirs || root.contentDirs.has(entry.path))) {
                     result.push(entry)
                 }
             }
 
-            return result.sort((a, b) => Xournalpp.naturalCompare(a.displayName, b.displayName));
+            return result.sort((a, b) => Notebooks.naturalCompare(a.displayName, b.displayName));
         }
 
         objectProp: "path"
@@ -121,13 +124,14 @@ Item {
             for (let i = 0; i < classifiers.count; ++i) {
                 const entry = classifiers.objectAt(i);
 
-                if (entry && entry.ready && entry.isNotebook) {
+                if (entry && entry.ready && entry.isNotebook
+                        && (!root.contentDirs || root.contentDirs.has(entry.path))) {
                     result.push(entry)
                 }
             }
 
             //console.log(JSON.stringify(result))
-            return result.sort((a, b) => Xournalpp.naturalCompare(a.displayName, b.displayName));
+            return result.sort((a, b) => Notebooks.naturalCompare(a.displayName, b.displayName));
         }
 
         objectProp: "path"

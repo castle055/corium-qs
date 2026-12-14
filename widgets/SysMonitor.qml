@@ -14,7 +14,7 @@ BarPopupButton {
     property var screen
 
     implicitWidth: content.implicitWidth + 24
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
 
     fullHeight: true
     // The pages have filter fields.
@@ -74,7 +74,7 @@ BarPopupButton {
 
     popup: Item {
         implicitWidth: 560
-        implicitHeight: root.screen ? root.screen.height - 48 : 800
+        implicitHeight: root.screen ? root.screen.height - Host.barHeight : 800
 
         Item {
             anchors.fill: parent
@@ -214,93 +214,6 @@ BarPopupButton {
 
             Behavior on color {
                 ColorAnimation { duration: 400 }
-            }
-        }
-    }
-
-    // Title and value, a legend, then a graph across the full width.
-    component GraphCard: Rectangle {
-        id: card
-
-        property string title
-        property string value
-        property color valueColor: "white"
-        // [{ color, text }]
-        property var details: []
-        property alias series: graph.series
-
-        height: column.implicitHeight + 20
-        radius: 12
-        color: "#1c1c1c"
-
-        Column {
-            id: column
-
-            x: 12
-            y: 10
-            width: parent.width - 24
-            spacing: 6
-
-            Item {
-                width: parent.width
-                height: valueText.height
-
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 12
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: card.title
-                        color: "#aaaaaa"
-                        font.pixelSize: 13
-                    }
-
-                    Repeater {
-                        model: card.details
-
-                        delegate: Row {
-                            required property var modelData
-
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 6
-
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: parent.modelData.color
-                            }
-
-                            Text {
-                                text: parent.modelData.text
-                                color: "#aaaaaa"
-                                font.pixelSize: 11
-                                font.features: { "tnum": 1 }
-                            }
-                        }
-                    }
-                }
-
-                Text {
-                    id: valueText
-
-                    anchors.right: parent.right
-                    text: card.value
-                    color: card.valueColor
-                    font.pixelSize: 18
-                    font.bold: true
-                    font.features: { "tnum": 1 }
-                }
-            }
-
-            Graph {
-                id: graph
-
-                width: parent.width
-                height: 64
-                capacity: SystemStats.historyLength
             }
         }
     }

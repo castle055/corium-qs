@@ -1,11 +1,12 @@
 import Quickshell
 import QtQuick
+import "../services"
 
 Item {
     id: root
 
-    implicitWidth: 48
-    implicitHeight: 48
+    implicitWidth: Host.barHeight
+    implicitHeight: Host.barHeight
 
     Rectangle {
         anchors.fill: parent

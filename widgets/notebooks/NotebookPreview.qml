@@ -39,7 +39,7 @@ Item {
         folder: "file://" + root.directory
         showDirs: false
         showFiles: true
-        nameFilters: ["*.xopp", "*.XOPP", "*.pdf", "*.PDF"]
+        nameFilters: Notebooks.documentNameFilters
         sortField: FolderListModel.Name
         sortCaseSensitive: false
 
@@ -70,7 +70,7 @@ Item {
                 modified: files.get(i, "fileModified")
             })
         }
-        return result.sort((a, b) => Xournalpp.naturalCompare(a.name, b.name))
+        return result.sort((a, b) => Notebooks.naturalCompare(a.name, b.name))
     }
 
     // "7 volumes · updated 2 h ago"
@@ -82,19 +82,18 @@ Item {
             if (volume.modified > latest)
                 latest = volume.modified
         }
-        return (volumes.length === 1 ? "1 volume" : volumes.length + " volumes")
-               + " · updated " + Xournalpp.relativeTime(latest)
+        return Notebooks.describeDocuments(volumes.map(volume => volume.name)) + " · updated " + Notebooks.relativeTime(latest)
     }
 
     onVolumesChanged: positionStrip()
 
     function nextVolumeNumber() {
-        return Xournalpp.nextVolumeNumber(volumes.map(volume => volume.name))
+        return Notebooks.nextVolumeNumber(volumes.map(volume => volume.name))
     }
 
     // The volume opened most recently, or else the one changed most recently.
     function mostRecentIndex() {
-        for (const recent of Xournalpp.recents) {
+        for (const recent of Notebooks.recents) {
             const index = volumes.findIndex(volume => volume.path === recent)
             if (index >= 0)
                 return index
@@ -181,6 +180,7 @@ Item {
             }
 
             IconButton {
+                visible: !Host.documentsReadOnly
                 text: String.fromCodePoint(0xF067)
                 textSize: 18
                 onClicked: root.edit({
@@ -195,6 +195,7 @@ Item {
             // Overhangs into the card's padding, so it lines up with the
             // thumbnails' edge.
             IconButton {
+                visible: !Host.documentsReadOnly
                 Layout.rightMargin: -10
                 text: String.fromCodePoint(0xF01D9)
                 onClicked: root.edit({ kind: "notebook", path: root.directory, metadata: root.metadata ?? {} })
@@ -259,7 +260,7 @@ Item {
 
                 width: parent.width
                 visible: root.volumes.length === 0
-                text: "No volumes yet. Tap + to start one."
+                text: Host.documentsReadOnly ? "Nothing here yet." : "No volumes yet. Tap + to start one."
                 color: "#aaaaaa"
                 font.pixelSize: 13
                 wrapMode: Text.Wrap

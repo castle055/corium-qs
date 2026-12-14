@@ -15,15 +15,15 @@ Sheet {
 
     readonly property string fileName: target.path.substring(target.path.lastIndexOf("/") + 1)
     readonly property string directory: target.path.substring(0, target.path.lastIndexOf("/"))
-    readonly property var parts: Xournalpp.parseVolumeName(fileName)
+    readonly property var parts: Notebooks.parseVolumeName(fileName)
     readonly property bool isPdf: parts.extension.toLowerCase() === ".pdf"
-    readonly property bool isOpen: Xournalpp.openFiles[target.path] !== undefined
+    readonly property bool isOpen: Notebooks.openFiles[target.path] !== undefined
 
     // Only rename when a field was actually changed, so saving an untouched
     // name doesn't turn spaces in the file name into underscores.
     readonly property bool renamed: numberField.text !== parts.number || titleField.text.trim() !== parts.title
     readonly property string newFileName: renamed
-                                          ? Xournalpp.volumeFileName(numberField.text, titleField.text, parts.extension)
+                                          ? Notebooks.volumeFileName(numberField.text, titleField.text, parts.extension)
                                           : fileName
 
     // undefined while it's being read, -1 if it couldn't be.
@@ -45,23 +45,23 @@ Sheet {
         const problem = isOpen ? "Close it in Xournal++ first: it would keep saving under the old name."
                       : titleField.text.trim().length === 0 ? "The title can't be empty."
                       : !/^(\d{2,3})?$/.test(numberField.text) ? "The number must have two or three digits, or be empty."
-                      : Xournalpp.nameError(newFileName)
+                      : Notebooks.nameError(newFileName)
         if (problem) {
             error = problem
             return
         }
         error = ""
         busy = true
-        Xournalpp.move(target.path, directory + "/" + newFileName, finish)
+        Notebooks.move(target.path, directory + "/" + newFileName, finish)
     }
 
     function duplicate() {
         // As the next volume, so it lands at the end of the strip.
-        const number = parts.number ? Xournalpp.formatVolumeNumber(nextNumber) : ""
-        const copyName = Xournalpp.volumeFileName(number, parts.title + " copy", parts.extension)
+        const number = parts.number ? Notebooks.formatVolumeNumber(nextNumber) : ""
+        const copyName = Notebooks.volumeFileName(number, parts.title + " copy", parts.extension)
         error = ""
         busy = true
-        Xournalpp.copy(target.path, directory + "/" + copyName, finish)
+        Notebooks.copy(target.path, directory + "/" + copyName, finish)
     }
 
     function finish(problem) {
@@ -80,20 +80,20 @@ Sheet {
         titleField.cursorPosition = 0
 
         // Each checks the editor is still open when the answer comes.
-        Xournalpp.getPageCount(target.path, (count) => {
+        Notebooks.getPageCount(target.path, (count) => {
             if (editor)
                 editor.pageCount = count
         })
-        Xournalpp.fileInfo(target.path, (info) => {
+        Notebooks.fileInfo(target.path, (info) => {
             if (editor)
                 editor.info = info
         })
-        Xournalpp.listVolumes(directory, (names) => {
+        Notebooks.listVolumes(directory, (names) => {
             if (editor)
-                editor.nextNumber = Xournalpp.nextVolumeNumber(names)
+                editor.nextNumber = Notebooks.nextVolumeNumber(names)
         })
         if (isPdf) {
-            Xournalpp.pdfTitle(target.path, (title) => {
+            Notebooks.pdfTitle(target.path, (title) => {
                 if (editor)
                     editor.pdfTitle = title.replace(/\//g, "-").replace(/\s+/g, " ").trim()
             })
@@ -166,7 +166,7 @@ Sheet {
                 text: editor.isOpen ? "Switch to it" : "Open"
                 primary: true
                 onClicked: {
-                    Xournalpp.open(editor.target.path)
+                    Notebooks.open(editor.target.path)
                     editor.closed()
                 }
             }

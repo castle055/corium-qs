@@ -4,19 +4,35 @@ import Quickshell.Hyprland
 import "../services"
 
 Row {
+    id: root
+
+    // Workspaces firstId … firstId + count - 1.
+    property int firstId: 1
+    property int count: 5
+    property int cellWidth: 40
+
     spacing: 0
 
+    // Scroll through the open workspaces.
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: (event) => {
+            const step = event.angleDelta.y < 0 ? "e+1" : "e-1"
+            Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + step + "\" })")
+        }
+    }
+
     Repeater {
-        model: 5
+        model: root.count
 
         Rectangle {
             required property int index
 
-            width: 40
-            height: 48
+            width: root.cellWidth
+            height: Host.barHeight
             radius: 0
 
-            property int workspaceId: index + 1
+            property int workspaceId: root.firstId + index
 
             // Find the real Hyprland workspace, if it exists.
             property var workspace: {
@@ -43,7 +59,7 @@ Row {
 
             Text {
                 anchors.centerIn: parent
-                text: workspaceId
+                text: index + 1
                 color: focused? "#000000": occupied? "#888888": "#333333"
             }
 

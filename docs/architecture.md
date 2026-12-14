@@ -33,26 +33,42 @@ Widgets (such as the tray's native menus).
 
 ## Object tree
 
+`shell.qml` loads one of two bar layouts, picked by the
+[`Host`](services.md#host) service (hostname, or `$CORIUM_HOST`):
+
 ```
 shell.qml (Scope)
-└─ widgets/Bar.qml (Scope)
+├─ widgets/TabletBar.qml (Scope)          Host.tablet
+│  └─ Variants over Quickshell.screens
+│     └─ PanelWindow "bar"  — anchored top/left/right, Host.barHeight (48 px) tall, black
+│        ├─ RowLayout
+│        │  ├─ NotebookLauncher ─┐ (BarPopupButton, popup on the left, full height)
+│        │  ├─ AppLauncher      ─┘ (BarPopupButton, popup on the left, full height)
+│        │  ├─ Workspaces           (1–5)
+│        │  ├─ OpenNotebooks        (fills remaining width)
+│        │  ├─ ScreenshotTool, OnScreenKeyboardToggle
+│        │  ├─ Connectivity, Brightness, Audio, Battery, SysMonitor   (BarPopupButtons)
+│        │  ├─ SysTray
+│        │  └─ Clock                (BarPopupButton)
+│        └─ PopupCloser             (ignores the keyboard toggle)
+└─ widgets/DesktopBar.qml (Scope)         Host.desktop
    └─ Variants over Quickshell.screens
-      └─ PanelWindow "bar"  — anchored top/left/right, 48 px tall, black
-         └─ RowLayout
-            ├─ NotebookLauncher ─┐ (BarPopupButton, popup on the left, full height)
-            ├─ AppLauncher      ─┘ (BarPopupButton, popup on the left, full height)
-            ├─ Workspaces
-            ├─ OpenNotebooks        (fills remaining width)
-            ├─ ScreenshotTool, OnScreenKeyboardToggle
-            ├─ Connectivity, Brightness, Audio, Battery, SysMonitor   (BarPopupButtons)
-            ├─ SysTray
-            └─ Clock                (BarPopupButton)
+      └─ PanelWindow "bar"  — 34 px tall
+         ├─ RowLayout
+         │  ├─ NotebookLauncher, AppLauncher   (read-only PDF browser over ~/Notes)
+         │  ├─ Workspaces           (the monitor's 10: 1–10 or 11–20)
+         │  ├─ WindowList           (windows on the monitor's workspace; fills remaining width)
+         │  ├─ NetworkStatus, Audio, Temperatures, SysMonitor   (NetworkStatus, Temperatures: desktop only)
+         │  ├─ SysTray
+         │  └─ Clock
+         └─ PopupCloser
 ```
 
 Each `BarPopupButton` owns an `OrganicPopUp`, which is its *own*
 `PanelWindow`. So every popup-capable widget has a (normally invisible)
 full-screen layer surface. Order in the bar is just the order in
-[`Bar.qml`](../widgets/Bar.qml); rearrange items there.
+[`TabletBar.qml`](../widgets/TabletBar.qml) or
+[`DesktopBar.qml`](../widgets/DesktopBar.qml); rearrange items there.
 
 ## The popup pattern
 
@@ -98,14 +114,16 @@ A `PanelWindow` anchored to all four edges on the `Top` layer with
 
 - a `MouseArea` behind everything emits `dismissed()` on any click outside the
   panel (tap-outside-to-close);
-- its input `mask` leaves out the bar strip (top 48 px), so bar clicks reach
-  the bar. A `MouseArea` on top of the bar in `Bar.qml` closes the open popup
+- its input `mask` leaves out the bar strip (top `Host.barHeight` px), so bar
+  clicks reach the bar. A
+  [`PopupCloser`](../widgets/utils/PopupCloser.qml) on top of the bar closes the open popup
   on any press and lets the press through, so clicking another popup button
   swaps popups. A press on the open popup's own button is swallowed, so it
-  just closes. Presses on the on-screen keyboard toggle are ignored, so the
-  keyboard can be toggled while a popup asks for text;
+  just closes. Presses on the items in its `ignored` list (the tablet's
+  on-screen keyboard toggle) leave it open, so the keyboard can be toggled
+  while a popup asks for text;
 - a second `MouseArea` the size of the panel swallows clicks inside it;
-- a `Shape` draws the black panel. Its top edge sits at `y: 48` (bar bottom)
+- a `Shape` draws the black panel. Its top edge sits at `y: Host.barHeight` (bar bottom)
   with a **concave** corner where it meets the bar and **convex** rounded
   bottom corners, so it looks like it grows out of the bar. `radius` (28)
   controls both. `leftSide` mirrors the shape with a `Scale { xScale: -1 }`.
@@ -117,13 +135,14 @@ A `PanelWindow` anchored to all four edges on the `Top` layer with
 Keyboard focus: `WlrKeyboardFocus.OnDemand` if `keyboardFocus` is set,
 otherwise `None`.
 
-### The magic number 48
+### The bar height
 
-The bar height (48 px) is hardcoded in many places rather than shared:
-`Bar.qml` (`implicitHeight`), `BarPopupButton.qml`, `OrganicPopUp.qml`
-(`y: 48`, `height - 48`, the input mask), and the full-height popups
-(`screen.height - 48` in NotebookLauncher, AppLauncher, SysMonitor). Change
-all of them together if you change the bar height (`grep -rn 48 widgets`).
+The bar height is `Host.barHeight` (48 px on the tablet, 34 on the desktop).
+Everything that depends on it reads it from there: the bars, the square bar
+buttons, `BarPopupButton`, `OrganicPopUp` (panel position, input mask) and
+the full-height popups (`screen.height - Host.barHeight` in NotebookLauncher,
+AppLauncher, SysMonitor). The controls inside popups keep their touch sizes
+on both machines.
 
 ## Services
 
@@ -156,8 +175,8 @@ three ways:
    (SystemStats, Brightness, ProcessesPage, ServicesPage, Time).
 2. **A dynamically created `Process` per call**, wrapped in a
    `run(command, callback)` function that creates it from a `Component`, calls
-   `callback(exitCode, stdout, stderr)` and destroys itself. `Iwd.qml` and
-   `Xournalpp.qml` each have their own copy; Iwd's also supports stdin input
+   `callback(exitCode, stdout, stderr)` and destroys itself. `Iwd.qml`,
+   `Notebooks.qml` and `Xournalpp.qml` each have their own copy; Iwd's also supports stdin input
    and a timeout. Use this when several calls may be in flight at once.
 3. **`Quickshell.execDetached([...])`** when the result doesn't matter.
 
@@ -187,7 +206,7 @@ fresh state).
 | `launcher.json` | `LauncherState` | `FileView` + `JsonAdapter`, `onAdapterUpdated: writeAdapter()` |
 | `timers.json` | `Timers` | same |
 | `stopwatch.json` | `Stopwatch` | plain `setText(JSON.stringify(...))`, read synchronously at startup (the comment in the file explains why `JsonAdapter` wasn't reliable there) |
-| `notebooks.json` | `Xournalpp` (recent volumes) | `FileView` + `JsonAdapter`, but kept in a plain array and written through, because reading the adapter's list right after assigning it in the same handler can give a stale value (see [services.md](services.md#xournalpp)) |
+| `notebooks.json` | `Notebooks` (recent volumes) | `FileView` + `JsonAdapter`, but kept in a plain array and written through, because reading the adapter's list right after assigning it in the same handler can give a stale value (see [services.md](services.md#notebooks)) |
 
 Timers and the stopwatch store **wall-clock timestamps**, not tick counts, so
 they keep running correctly through reloads and while Quickshell is not running.

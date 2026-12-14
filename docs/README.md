@@ -21,7 +21,9 @@ run it; these pages explain how it works.
 
 - It's a [Quickshell](https://quickshell.org) config. Quickshell runs QML and
   hot-reloads it when files change. Entry point: [`shell.qml`](../shell.qml),
-  which creates [`widgets/Bar.qml`](../widgets/Bar.qml) once per screen.
+  which creates [`widgets/TabletBar.qml`](../widgets/TabletBar.qml) or
+  [`widgets/DesktopBar.qml`](../widgets/DesktopBar.qml) (picked by
+  [`services/Host.qml`](../services/Host.qml)) once per screen.
 - The bar is a row of **widgets** (`widgets/`). Most of them are a
   `BarPopupButton`: an icon in the bar that opens a black "organic" popup
   hanging off the bar's bottom edge.
@@ -34,20 +36,26 @@ run it; these pages explain how it works.
 - The one thing QML couldn't do is read KOrganizer's calendar, so that is a
   small C++/Qt program in `helpers/calendar/` that the clock talks to over
   stdin/stdout in JSON lines.
-- It's built for one touchscreen laptop: big touch targets, hardcoded paths
-  (`~/Notes/Notebooks`), and it leans on rules in the Hyprland config
-  (`~/.config/hypr/hyprland.lua`) for the notebook workspaces.
+- It's built for one touchscreen laptop (big touch targets, and it leans on
+  rules in the Hyprland config, `~/.config/hypr/hyprland.lua`, for the
+  notebook workspaces) and one desktop PC, which gets a slimmer bar, a
+  read-only PDF browser over `~/Notes` and a window list instead of the
+  notebook tabs. What differs between them is in `services/Host.qml`.
 
 ## Repo map
 
 ```
-shell.qml                     entry point; just instantiates Bar
+shell.qml                     entry point; loads TabletBar or DesktopBar
 widgets/
-  Bar.qml                     the bar itself: one PanelWindow per screen, lays out everything
-  NotebookLauncher.qml        notebooks popup (uses widgets/notebooks/)
+  TabletBar.qml               the tablet's bar: one PanelWindow per screen, lays out everything
+  DesktopBar.qml              the desktop's bar
+  NotebookLauncher.qml        notebooks popup (uses widgets/notebooks/); PDF browser on the desktop
   AppLauncher.qml             application launcher popup
-  Workspaces.qml              workspaces 1–5
-  OpenNotebooks.qml           tabs for open Xournal++ windows (doc:* workspaces)
+  Workspaces.qml              a range of workspaces (1–5 on the tablet, the monitor's 10 on the desktop)
+  OpenNotebooks.qml           tabs for open Xournal++ windows (doc:* workspaces), tablet
+  WindowList.qml              tabs for the windows on the monitor's workspace, desktop
+  NetworkStatus.qml           network details, throughput and VPNs, desktop
+  Temperatures.qml            CPU / GPU / drive temperatures, desktop
   ScreenshotTool.qml          runs `screenshot`
   OnScreenKeyboardToggle.qml  toggles wvkbd
   Connectivity.qml            Wi-Fi + Bluetooth (+ VPN) icons; popup with quick toggles and three tabs
@@ -62,11 +70,12 @@ widgets/
   notebooks/                  notebook browser components
   sysmon/                     system monitor pages and the graph
   timers/                     timers and stopwatch pages of the clock popup
-  utils/                      shared building blocks: BarPopupButton, OrganicPopUp, FillSlider,
+  utils/                      shared building blocks: BarPopupButton, OrganicPopUp, PopupCloser, FillSlider,
                               ActionButton, Chip, IconButton, Toggle, InputField,
                               PasswordField, TabSwitcher
 services/
   qmldir                      registers the singletons below
+  Host.qml                    which machine this is, and what differs (bar height, notebook root, …)
   CalendarEvents.qml          talks to the corium-calendar helper
   Iwd.qml                     Wi-Fi via iwd's D-Bus API
   Rfkill.qml                  radio kill switches and airplane mode
@@ -75,7 +84,10 @@ services/
   Timers.qml                  countdown timers (persisted)
   Stopwatch.qml               stopwatch (persisted)
   SystemStats.qml             CPU / memory / swap sampling
-  Xournalpp.qml               open notebooks, create volumes, thumbnails, page counts
+  Network.qml                 network interfaces, addresses and throughput (desktop)
+  Sensors.qml                 hwmon and nvidia-smi temperatures (desktop)
+  Notebooks.qml               browse, search, recents, create volumes, thumbnails, page counts
+  Xournalpp.qml               opening volumes in Xournal++ and tracking its windows (tablet)
 helpers/                      native helpers: corium-calendar (CMake project), corium-vpn (root script)
 docs/                         you are here
 ```

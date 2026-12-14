@@ -9,8 +9,8 @@ import "../services"
 BarPopupButton {
     id: root
 
-    implicitWidth: 48
-    implicitHeight: 48
+    implicitWidth: Host.barHeight
+    implicitHeight: Host.barHeight
 
     leftSide: true
     fullHeight: true
@@ -35,7 +35,7 @@ BarPopupButton {
     // an old search; opening it brings Recent up to date.
     onPopupVisibleChanged: {
         if (popupVisible)
-            Xournalpp.refreshRecents()
+            manager.refresh()
         else
             manager.reset()
     }
@@ -44,7 +44,7 @@ BarPopupButton {
     // window), the popup is in the way: its backdrop would swallow your first
     // tap on the page.
     Connections {
-        target: Xournalpp
+        target: Notebooks
 
         function onVolumeShown() {
             root.popupVisible = false
@@ -53,8 +53,10 @@ BarPopupButton {
 
     popup: NotebookManager {
         id: manager
-        basePath: Quickshell.env("HOME") + "/Notes/Notebooks"
-        implicitWidth: 450
-        implicitHeight: screen.height - 48
+        basePath: Host.documentsRoot
+        active: root.popupVisible
+        // Wider while reading a note.
+        implicitWidth: notePath ? 680 : 450
+        implicitHeight: screen.height - Host.barHeight
     }
 }

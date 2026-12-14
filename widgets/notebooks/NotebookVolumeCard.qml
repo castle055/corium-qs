@@ -27,11 +27,11 @@ Item {
     readonly property string fileName: file_path.substring(file_path.lastIndexOf("/") + 1)
     readonly property bool isPdf: fileName.toLowerCase().endsWith(".pdf")
 
-    readonly property var parts: Xournalpp.parseVolumeName(fileName)
+    readonly property var parts: Notebooks.parseVolumeName(fileName)
     readonly property bool untitled: parts.title === "Untitled"
 
-    readonly property bool isOpen: Xournalpp.openFiles[file_path] !== undefined
-    readonly property bool opening: Xournalpp.opening[file_path] !== undefined
+    readonly property bool isOpen: Notebooks.openFiles[file_path] !== undefined
+    readonly property bool opening: Notebooks.opening[file_path] !== undefined
 
     readonly property string notebookPath: file_path.substring(0, file_path.lastIndexOf("/"))
     readonly property var notebookMetadata: notebookInfo.item ? notebookInfo.item.metadata : null
@@ -45,7 +45,7 @@ Item {
     function refreshPageCount() {
         const path = file_path
         page_count = undefined
-        Xournalpp.getPageCount(path, (count) => {
+        Notebooks.getPageCount(path, (count) => {
             // Gone (scrolled out of the strip) or reused for another file.
             if (root && path === root.file_path)
                 root.page_count = count
@@ -149,6 +149,8 @@ Item {
             x: parent.width - width - 6
             y: 6
 
+            visible: !Host.documentsReadOnly
+
             Text {
                 anchors.centerIn: parent
                 text: String.fromCodePoint(0xF01D9)
@@ -166,6 +168,8 @@ Item {
 
             x: parent.width - width - 6
             y: parent.height - height - 6
+
+            visible: !Notebooks.isNote(root.fileName)
 
             Text {
                 id: pageCountBadge
@@ -271,7 +275,7 @@ Item {
             if (mouse.button === Qt.RightButton)
                 root.menuRequested()
             else
-                Xournalpp.open(root.file_path)
+                Notebooks.open(root.file_path)
         }
         onPressAndHold: root.menuRequested()
     }
@@ -283,6 +287,7 @@ Item {
         x: root.thumbnailWidth - 44
         width: 44
         height: 44
+        visible: !Host.documentsReadOnly
         onClicked: root.menuRequested()
     }
 

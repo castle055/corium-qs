@@ -9,7 +9,7 @@ BarPopupButton {
     id: root
 
     implicitWidth: barRow.implicitWidth + 24
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
 
     // The Wi-Fi and VPN pages have text fields.
     keyboardFocus: true

@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../../services"
 
-// What matches `query` in `index` (from Xournalpp.buildIndex): notebooks and
+// What matches `query` in `index` (from Notebooks.buildIndex): notebooks and
 // folders (tap to go there) and volumes (tap to open). Every word of the
 // query has to appear in something's name or in the names of the notebook
 // and folders it's in, so "aero theory" finds the Theory notebooks under the
@@ -13,6 +13,8 @@ Flickable {
 
     property var index: null
     property string query: ""
+    // Where to search the text of Markdown notes (when notes are shown).
+    property string basePath: ""
 
     signal openVolume(string path)
     signal goToFolder(string path)
@@ -36,6 +38,32 @@ Flickable {
         return found.filter(inTitle).concat(found.filter(volume => !inTitle(volume))).slice(0, 50)
     }
 
+    // Notes whose text matches, from Notebooks.searchNotes, leaving out the
+    // ones already listed by name: [{ path, line }].
+    property var textMatches: []
+    readonly property bool searchesText: Host.documentExtensions.includes("md") && basePath.length > 0
+
+    onTermsChanged: {
+        textMatches = []
+        if (searchesText)
+            textSearchDelay.restart()
+    }
+
+    Timer {
+        id: textSearchDelay
+        interval: 300
+        onTriggered: {
+            const terms = results.terms
+            Notebooks.searchNotes(results.basePath, terms, (found) => {
+                // Gone, or the query changed meanwhile.
+                if (!results || terms.join(" ") !== results.terms.join(" "))
+                    return
+                const listed = new Set(results.volumes.map(volume => volume.path))
+                results.textMatches = found.filter(match => !listed.has(match.path))
+            })
+        }
+    }
+
     // Enter in the search field: the first result shown.
     function activateFirst() {
         if (notebooks.length > 0)
@@ -44,6 +72,8 @@ Flickable {
             goToFolder(folders[0].path)
         else if (volumes.length > 0)
             openVolume(volumes[0].path)
+        else if (textMatches.length > 0)
+            openVolume(textMatches[0].path)
     }
 
     contentHeight: column.implicitHeight + 20
@@ -63,8 +93,11 @@ Flickable {
         Text {
             Layout.fillWidth: true
             visible: results.terms.length === 0 || results.index === null
-                     || results.notebooks.length + results.folders.length + results.volumes.length === 0
-            text: results.terms.length === 0 ? "Type to search notebook, folder and volume names."
+                     || results.notebooks.length + results.folders.length + results.volumes.length
+                        + results.textMatches.length === 0
+            text: results.terms.length === 0
+                  ? (results.searchesText ? "Type to search names, and the text of notes."
+                                          : "Type to search notebook, folder and volume names.")
                   : results.index === null ? "Searching…"
                   : "Nothing matches “" + results.query.trim() + "”."
             color: "#aaaaaa"
@@ -111,7 +144,7 @@ Flickable {
 
         SectionLabel {
             visible: results.volumes.length > 0
-            text: "Volumes"
+            text: Host.documentExtensions.includes("xopp") ? "Volumes" : "Files"
         }
 
         Repeater {
@@ -120,8 +153,8 @@ Flickable {
             delegate: ResultRow {
                 required property var modelData
 
-                readonly property bool isOpen: Xournalpp.openFiles[modelData.path] !== undefined
-                readonly property bool opening: Xournalpp.opening[modelData.path] !== undefined
+                readonly property bool isOpen: Notebooks.openFiles[modelData.path] !== undefined
+                readonly property bool opening: Notebooks.opening[modelData.path] !== undefined
 
                 volumePath: modelData.path
                 volumeModified: modelData.modified
@@ -134,6 +167,26 @@ Flickable {
                 onClicked: results.openVolume(modelData.path)
             }
         }
+
+        SectionLabel {
+            visible: results.textMatches.length > 0
+            text: "In note text"
+        }
+
+        Repeater {
+            model: results.textMatches
+
+            delegate: ResultRow {
+                required property var modelData
+
+                readonly property string fileName: modelData.path.substring(modelData.path.lastIndexOf("/") + 1)
+
+                icon: String.fromCodePoint(0xF0354)
+                title: Notebooks.parseVolumeName(fileName).title
+                subtitle: modelData.line.replace(/^[#>*\-\s]+/, "")
+                onClicked: results.openVolume(modelData.path)
+            }
+        }
     }
 
     // A tappable result: an icon (or a volume's thumbnail), its name, and
@@ -143,6 +196,7 @@ Flickable {
 
         property string icon: ""
         property string volumePath: ""
+        readonly property bool isNote: Notebooks.isNote(volumePath)
         property date volumeModified
         property string swatch: ""
         property string title
@@ -152,7 +206,7 @@ Flickable {
         signal clicked()
 
         Layout.fillWidth: true
-        implicitHeight: volumePath ? 68 : 56
+        implicitHeight: volumePath && !isNote ? 68 : 56
         radius: 10
         color: rowMouse.pressed ? "#303030" : "#1c1c1c"
 
@@ -170,17 +224,17 @@ Flickable {
             spacing: 12
 
             Text {
-                visible: !row.volumePath
+                visible: !row.volumePath || row.isNote
                 Layout.preferredWidth: 24
                 horizontalAlignment: Text.AlignHCenter
-                text: row.icon
+                text: row.isNote ? String.fromCodePoint(0xF0354) : row.icon
                 color: "white"
                 font.pixelSize: 18
                 font.family: "NotoSans Nerd Font Propo"
             }
 
             XoppThumbnail {
-                visible: row.volumePath.length > 0
+                visible: row.volumePath.length > 0 && !row.isNote
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 50
                 xoppPath: row.volumePath

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
+import "../services"
 
 
 Row {
@@ -17,7 +18,7 @@ Row {
             required property var modelData
 
             width: 20
-            height: 48
+            height: Host.barHeight
 
             IconImage {
                 source: modelData.icon

@@ -3,7 +3,8 @@
 # corium
 
 My [Quickshell](https://quickshell.org) bar for Hyprland, set up for a touchscreen
-laptop that I mostly use for taking handwritten notes in Xournal++.
+laptop that I mostly use for taking handwritten notes in Xournal++, and for my
+desktop PC.
 
 ## AI disclosure
 
@@ -43,6 +44,20 @@ From left to right:
 
 Most popups have large controls so they're usable by touch.
 
+### On the desktop
+
+The desktop gets its own, slimmer layout (`widgets/DesktopBar.qml`): the
+notebook launcher becomes a read-only browser for the PDFs and Markdown notes
+anywhere under `~/Notes` (PDFs open in the default viewer; notes are previewed
+in the popup, edited in nvim in a floating kitty, and searched by their text); the open-notebook tabs are
+replaced by tabs for the windows on the monitor's workspace; each monitor's
+bar shows its own 10 workspaces (numbered 1–10 on both monitors); a network
+popup (wired details, and the same VPN tab as the tablet) and a temperatures
+popup (CPU, GPU, drives) take the place of
+connectivity, brightness and battery; and there's no on-screen keyboard or
+screenshot button. The machine is chosen by hostname in
+`services/Host.qml` (override with `CORIUM_HOST=desktop` or `tablet`).
+
 ## Requirements
 
 It assumes an Arch-like system running Hyprland, and calls a number of programs
@@ -77,7 +92,8 @@ The full list of programs and files it uses is in
 [`docs/system-integration.md`](docs/system-integration.md).
 
 Some things are hardcoded for my setup, e.g. the notebook folder is
-`~/Notes/Notebooks` in `widgets/NotebookLauncher.qml`. The open-notebook tabs
+`~/Notes/Notebooks`, the desktop's hostname and its monitors' names; they're
+in `services/Host.qml`. The open-notebook tabs
 also rely on a rule in my Hyprland config that moves every Xournal++ window to
 its own `doc:` workspace (see [`docs/notebooks.md`](docs/notebooks.md)).
 
@@ -97,8 +113,8 @@ first. Building it and what it does are described in
 
 ```
 shell.qml        entry point
-widgets/         the bar and everything in it (popups, pages, small shared controls)
-services/        singletons that hold state or talk to the system (iwd, timers, notebooks, ...)
+widgets/         the bars (TabletBar, DesktopBar) and everything in them (popups, pages, small shared controls)
+services/        singletons that hold state or talk to the system (host, iwd, timers, notebooks, ...)
 helpers/         native helper programs (currently just corium-calendar)
 docs/            documentation
 ```

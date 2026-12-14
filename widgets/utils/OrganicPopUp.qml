@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
+import "../../services"
 
 PanelWindow {
     id: backdrop
@@ -37,9 +38,9 @@ PanelWindow {
 
     Item {
         id: inputArea
-        y: 48
+        y: Host.barHeight
         width: backdrop.width
-        height: backdrop.height - 48
+        height: backdrop.height - Host.barHeight
     }
 
 
@@ -54,7 +55,7 @@ PanelWindow {
     Shape {
         id: panelShape
         x: backdrop.leftSide? 0: backdrop.width - contentColumn.implicitWidth
-        y: 48
+        y: Host.barHeight
         transform: Scale { origin.x: panelShape.width/2; origin.y: 0; xScale: backdrop.leftSide?-1:1}
 
         ShapePath {
@@ -74,13 +75,13 @@ PanelWindow {
 
             PathLine {
                 x: contentColumn.implicitWidth //+1
-                y: backdrop.fullHeight? backdrop.height-48: (contentColumn.implicitHeight + backdrop.radius)
+                y: backdrop.fullHeight? backdrop.height-Host.barHeight: (contentColumn.implicitHeight + backdrop.radius)
             }
 
             // bottom-right convex
             PathArc {
                 x: contentColumn.implicitWidth - backdrop.radius
-                y: backdrop.fullHeight? backdrop.height-48: contentColumn.implicitHeight
+                y: backdrop.fullHeight? backdrop.height-Host.barHeight: contentColumn.implicitHeight
                 radiusX: backdrop.fullHeight? 0: backdrop.radius
                 radiusY: backdrop.fullHeight? 0: backdrop.radius
                 direction: PathArc.Counterclockwise
@@ -88,13 +89,13 @@ PanelWindow {
 
             PathLine {
                 x: backdrop.fullHeight? -backdrop.radius: backdrop.radius
-                y: backdrop.fullHeight? backdrop.height-48: contentColumn.implicitHeight
+                y: backdrop.fullHeight? backdrop.height-Host.barHeight: contentColumn.implicitHeight
             }
 
             // bottom-left convex
             PathArc {
                 x: 0
-                y: (backdrop.fullHeight? backdrop.height-48: contentColumn.implicitHeight) - backdrop.radius
+                y: (backdrop.fullHeight? backdrop.height-Host.barHeight: contentColumn.implicitHeight) - backdrop.radius
                 radiusX: backdrop.radius
                 radiusY: backdrop.radius
                 direction: backdrop.fullHeight? PathArc.Counterclockwise: PathArc.Clockwise
@@ -119,9 +120,9 @@ PanelWindow {
     MouseArea {
         z: -1
         x: backdrop.leftSide? 0: backdrop.width - contentColumn.implicitWidth
-        y: 48
+        y: Host.barHeight
         implicitWidth: contentColumn.implicitWidth
-        implicitHeight: backdrop.fullHeight? backdrop.height-48: contentColumn.implicitHeight
+        implicitHeight: backdrop.fullHeight? backdrop.height-Host.barHeight: contentColumn.implicitHeight
         onClicked: (mouse) => {
             // Mask clicks inside the content before they dismiss the popup
             mouse.accepted = true
@@ -134,7 +135,7 @@ PanelWindow {
         //anchors.fill: parent
         //anchors.x: 10
         x: backdrop.leftSide? 0: backdrop.width - contentColumn.implicitWidth
-        y: 48
+        y: Host.barHeight
 
         spacing: 8
     }

@@ -20,8 +20,8 @@ ColumnLayout {
     spacing: 10
 
     Component.onCompleted: {
-        Xournalpp.listTemplates(notebookPath ? [notebookPath + "/.templates", Xournalpp.templateDir]
-                                             : [Xournalpp.templateDir],
+        Notebooks.listTemplates(notebookPath ? [notebookPath + "/.templates", Notebooks.templateDir]
+                                             : [Notebooks.templateDir],
                                 (names) => {
             if (picker)
                 picker.templates = names.filter(name => name !== "default")
@@ -55,7 +55,7 @@ ColumnLayout {
     Text {
         Layout.fillWidth: true
         text: "Templates are .xopp files in " + (picker.notebookPath ? "this notebook's .templates folder or in " : "")
-              + Xournalpp.templateDir.replace(Quickshell.env("HOME"), "~")
+              + Notebooks.templateDir.replace(Quickshell.env("HOME"), "~")
         color: "#777777"
         font.pixelSize: 12
         wrapMode: Text.Wrap

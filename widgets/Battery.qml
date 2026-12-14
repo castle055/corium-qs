@@ -3,12 +3,13 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Services.UPower
 import "utils"
+import "../services"
 
 BarPopupButton {
     id: root
 
     implicitWidth: 60
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
 
     // UPower's default device can temporarily be unready, so guard it.
     property var battery: UPower.displayDevice

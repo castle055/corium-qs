@@ -7,7 +7,7 @@ import "../../services"
 Item {
     id: root
 
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
 
     property bool popupVisible: false
     //default property alias content: popupWindow.data
@@ -34,7 +34,7 @@ Item {
 
     Rectangle {
         width: parent.width
-        height: 48
+        height: Host.barHeight
         anchors.verticalCenter: parent.verticalCenter
         //radius: 20
         color: root.popupVisible? "#222222": "transparent"

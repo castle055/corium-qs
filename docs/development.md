@@ -34,13 +34,25 @@ Quickshell's internal logs.
 See [calendar.md](calendar.md#building). Build into `helpers/build`, run
 `ctest`.
 
+## Running the other machine's layout
+
+`services/Host.qml` picks the layout from the hostname. To try the other one,
+set `CORIUM_HOST`:
+
+```sh
+CORIUM_HOST=tablet quickshell -c corium
+CORIUM_HOST=desktop quickshell -c corium
+```
+
 ## Recipes
 
 ### Add a simple bar button (no popup)
 
-Copy [`ScreenshotTool.qml`](../widgets/ScreenshotTool.qml): a 48×48 `Item`, a
-round press highlight, a glyph at 50 % opacity, and `execDetached` on click.
-Add it to the `RowLayout` in [`Bar.qml`](../widgets/Bar.qml).
+Copy [`ScreenshotTool.qml`](../widgets/ScreenshotTool.qml): a square
+`Host.barHeight` `Item`, a round press highlight, a glyph at 50 % opacity, and
+`execDetached` on click. Add it to the `RowLayout` in
+[`TabletBar.qml`](../widgets/TabletBar.qml) and/or
+[`DesktopBar.qml`](../widgets/DesktopBar.qml).
 
 ### Add a bar item with a popup
 
@@ -52,7 +64,7 @@ import "../services"
 BarPopupButton {
     id: root
     implicitWidth: 60
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
     // leftSide: true; fullHeight: true; keyboardFocus: true   as needed
 
     // What shows in the bar:
@@ -77,8 +89,8 @@ BarPopupButton {
 popup contents from the shared controls in `widgets/utils/` (`ActionButton`,
 `Chip`, `InputField`, …; see
 [architecture.md](architecture.md#shared-controls)). If the
-popup is full-height, use `implicitHeight: screen.height - 48` and pass
-`screen: bar.screen` from `Bar.qml` the way NotebookLauncher/SysMonitor do.
+popup is full-height, use `implicitHeight: screen.height - Host.barHeight` and pass
+`screen: bar.screen` from the bar the way NotebookLauncher/SysMonitor do.
 
 ### Add a service
 
@@ -124,17 +136,16 @@ these are fixed yet.
 
 - **`OnScreenKeyboardToggle.keyboardVisible`** flips locally and isn't
   synced with wvkbd's real state. Nothing reads it.
-- **`Xournalpp.qml` logs `Cannot read property 'finished' of null`** when
+- **`Notebooks.qml` logs `Cannot read property 'finished' of null`** when
   the config reloads while thumbnail or page-count commands are still
   running: their QML objects are torn down by the reload before the process
   exits. Harmless, and only seen while editing.
 - **Dead code:**
   - Large commented-out old versions at the bottom of `Audio.qml` and
-    `AppLauncher.qml`, a commented `Clock` and `NotebookManager` test window in
-    `Bar.qml`, and commented thumbnail code in `DirectoryPreview.qml`.
+    `AppLauncher.qml`, a commented `Clock` in `TabletBar.qml`, and commented
+    thumbnail code in `DirectoryPreview.qml`.
   - `BarPopupButton` imports `Quickshell.Services.Pipewire` and has an unused
     `wheel_acc` and empty hover handlers.
-  - `shell.qml` imports `widgets/utils` but doesn't use it.
 - **Colours are literals** everywhere, in the shared controls too; see the
   palette in [architecture.md](architecture.md#visual-style).
 

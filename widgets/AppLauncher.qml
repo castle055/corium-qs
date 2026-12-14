@@ -8,8 +8,8 @@ import "../services"
 BarPopupButton {
     id: root
 
-    implicitWidth: 48
-    implicitHeight: 48
+    implicitWidth: Host.barHeight
+    implicitHeight: Host.barHeight
 
     leftSide: true
     fullHeight: true
@@ -40,7 +40,7 @@ BarPopupButton {
         id: launcherPanel
 
         implicitWidth: 800
-        implicitHeight: root.screen.height-48
+        implicitHeight: root.screen.height - Host.barHeight
 
         color: "transparent"
 

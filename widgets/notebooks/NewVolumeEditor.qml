@@ -16,7 +16,7 @@ Sheet {
     property string template: target.template.replace(/\.xopp$/i, "")
     property bool busy: false
 
-    readonly property string fileName: Xournalpp.volumeFileName(numberField.text,
+    readonly property string fileName: Notebooks.volumeFileName(numberField.text,
                                                                  titleField.text.trim() || "Untitled",
                                                                  ".xopp")
 
@@ -24,14 +24,14 @@ Sheet {
 
     function create() {
         const problem = !/^(\d{2,3})?$/.test(numberField.text) ? "The number must have two or three digits, or be empty."
-                      : Xournalpp.nameError(fileName)
+                      : Notebooks.nameError(fileName)
         if (problem) {
             error = problem
             return
         }
         error = ""
         busy = true
-        Xournalpp.createNewVolume(target.notebookPath, fileName, template, (problem) => {
+        Notebooks.createNewVolume(target.notebookPath, fileName, template, (problem) => {
             // Closed while it was working.
             if (!editor)
                 return
@@ -65,7 +65,7 @@ Sheet {
             id: numberField
 
             Layout.preferredWidth: 64
-            text: Xournalpp.formatVolumeNumber(editor.target.nextNumber)
+            text: Notebooks.formatVolumeNumber(editor.target.nextNumber)
             placeholderText: "##"
             horizontalAlignment: TextInput.AlignHCenter
             inputMethodHints: Qt.ImhDigitsOnly

@@ -11,7 +11,7 @@ deal with that:
 ## On-disk layout
 
 ```
-~/Notes/Notebooks/                     basePath (hardcoded in widgets/NotebookLauncher.qml)
+~/Notes/Notebooks/                     basePath (Host.documentsRoot on the tablet)
 ├── Some Folder/                       a plain directory → shown as a folder row
 │   └── Aerodynamics-1/                a *notebook*: has notebook.json
 │       ├── notebook.json
@@ -50,14 +50,14 @@ is ignored and runs of digits compare as numbers, so `99_…` comes before
 
 ```
 NotebookManager          header (back, home, title, search), footer, editor page, messages
-├─ RecentStrip           at the root only: Xournalpp.recentVolumes, labelled with their notebook
+├─ RecentStrip           at the root only: Notebooks.recentVolumes, labelled with their notebook
 ├─ NotebookDirView       lists one directory (in a vertical Flickable)
 │  ├─ NotebookDirectoryModel   splits subdirectories into "folders" and "notebooks"
 │  │  └─ NotebookMarker (one per subdirectory)   loads <dir>/notebook.json
 │  ├─ DirectoryPreview   folder row with "2 notebooks" etc.; tap → changeDir, ⋮ → edit
 │  └─ NotebookPreview    one card per notebook: name, summary, +, ⋮, strip of volumes
-│     └─ NotebookVolumeCard   thumbnail, number/page/⋮ badges, title; tap → Xournalpp.open
-│        └─ XoppThumbnail     asks Xournalpp.generateThumbnail, shows the PNG
+│     └─ NotebookVolumeCard   thumbnail, number/page/⋮ badges, title; tap → Notebooks.open
+│        └─ XoppThumbnail     asks Notebooks.generateThumbnail, shows the PNG
 ├─ SearchResults         replaces the browser while searching
 ├─ footer                "New notebook" / "New folder" (in currentPath)
 └─ Loader                the editor page, over everything while editorOpen
@@ -82,7 +82,7 @@ NotebookManager          header (back, home, title, search), footer, editor page
   lists are sorted by what's shown (the display name for notebooks).
 - **DirectoryPreview** is a full-width row, so names that only differ at the
   end ("Aerodynamics-1", "Aerodynamics-2") aren't cut off. Its summary
-  ("1 folder · 3 notebooks", "Empty") comes from `Xournalpp.folderSummary`.
+  ("1 folder · 3 notebooks", "Empty") comes from `Notebooks.folderSummary`.
 - **NotebookPreview**:
   - Header: the display name, a summary ("7 volumes · updated 2 h ago", from
     the newest file's mtime), **+** (opens `NewVolumeEditor`) and **⋮**
@@ -94,7 +94,7 @@ NotebookManager          header (back, home, title, search), footer, editor page
     files are copied into an array and sorted; a `generation` counter bumped
     on the model's `dataChanged` makes saves (same files, new mtimes) show up.
   - When the listing first loads, the strip is centred on the volume opened
-    most recently (`Xournalpp.recents`), or else the one modified most
+    most recently (`Notebooks.recents`), or else the one modified most
     recently. After that it stays where you scroll it.
   - An `EdgeFade` covers each edge with more volumes beyond it.
   - Thumbnails are 92×129. Search can outline a card for a moment
@@ -110,8 +110,8 @@ NotebookManager          header (back, home, title, search), footer, editor page
     not just `file_modified`. Callbacks that arrive after the card is gone or
     reused are dropped.
   - States: darker while pressed; "Opening…" with a spinner while
-    `Xournalpp.opening` has it; an accent ring and a dot before the title while
-    it's open in Xournal++ (`Xournalpp.openFiles`).
+    `Notebooks.opening` has it; an accent ring and a dot before the title while
+    it's open in Xournal++ (`Notebooks.openFiles`).
   - Hovering a cut-off title for half a second shows the full file name (mouse
     and hovering pens only).
   - With `showNotebook` (the Recent strip), the title takes one line and the
@@ -123,13 +123,14 @@ NotebookManager          header (back, home, title, search), footer, editor page
 
 ## Opening volumes
 
-Everything opens volumes through `Xournalpp.open(path)`:
+Everything opens volumes through `Notebooks.open(path)`, which records it as
+recent and, on the tablet, hands it to `Xournalpp.open(path)`:
 
-- **Already open** (it's in `Xournalpp.openFiles`): switches to its window's
+- **Already open** (it's in `Notebooks.openFiles`): switches to its window's
   workspace instead of starting a second Xournal++ on the same file, where
   whichever window saved last would win.
 - **Otherwise** it launches `xournalpp <path>` and puts the path in
-  `Xournalpp.opening`, so the card shows "Opening…". More taps on it are
+  `Notebooks.opening`, so the card shows "Opening…". More taps on it are
   ignored meanwhile.
 - **When the window appears** (the path shows up in `openFiles`), or straight
   away when switching to an open one, the service emits `volumeShown` and
@@ -148,8 +149,8 @@ nothing is detected as open and opens time out with the message.
 
 ## Recent
 
-`Xournalpp.open` records every path it opens. The root folder shows the last
-eight that still exist (`Xournalpp.recentVolumes`) in a strip above the
+`Notebooks.open` records every path it opens. The root folder shows the last
+eight that still exist (`Notebooks.recentVolumes`) in a strip above the
 folders, each labelled with its notebook's colour and name. The list (up to
 40 paths) is stored in `~/.local/state/quickshell/by-shell/<id>/notebooks.json`.
 Missing files are dropped each time the popup opens, and moving or trashing
@@ -159,7 +160,7 @@ something through the editors updates the paths.
 
 The search button in the header turns the title into a search field. Starting
 a search builds an index of the whole tree with one `find`
-(`Xournalpp.buildIndex`). Every word typed has to appear in something's name
+(`Notebooks.buildIndex`). Every word typed has to appear in something's name
 or in the names of the notebook and folders it's in, so "aero theory" finds
 the Theory notebooks under the Aerodynamics folders and their volumes.
 
@@ -211,7 +212,7 @@ Each editor is a form with Save/Cancel, then (for existing things) a
   saving (and autosaving, to a hidden `.<name>.autosave.xopp`) at the old
   path. The editors say why; "Switch to it" takes you to the window.
 - **Move to…** lists folders (for folders and notebooks) or other notebooks
-  (for volumes) under `basePath`, from `Xournalpp.listDirectories`; where it
+  (for volumes) under `basePath`, from `Notebooks.listDirectories`; where it
   already is, itself and its subfolders are left out.
 - **Trash** asks for a second tap, then uses `gio trash`, so it can be
   restored from `~/.local/share/Trash`. (It fails on tmpfs, which has no
@@ -231,7 +232,7 @@ The launcher popup has `keyboardFocus: true` for the text fields.
    title is focused, with "Untitled" as the placeholder, so pressing Enter
    straight away creates `NN_Untitled.xopp`.
 2. The template chips start on the notebook's template.
-3. **Create and open** calls `Xournalpp.createNewVolume(dir, name, template,
+3. **Create and open** calls `Notebooks.createNewVolume(dir, name, template,
    callback)`. The template is looked up in this order:
    1. `<notebook>/.templates/<template>.xopp`
    2. `~/.local/share/quickshell/corium/notebook-templates/<template>.xopp`
@@ -247,8 +248,8 @@ ignored, so `"Theory"` and `"Theory.xopp"` mean the same thing. When
 
 ## Thumbnails and page counts
 
-Both are done in [`services/Xournalpp.qml`](../services/Xournalpp.qml); see
-[services.md](services.md#xournalpp). Thumbnails are cached in
+Both are done in [`services/Notebooks.qml`](../services/Notebooks.qml); see
+[services.md](services.md#notebooks). Thumbnails are cached in
 `~/.cache/quickshell/corium/notebook-thumbnails/` keyed by path hash and
 mtime; it's safe to delete that folder.
 
@@ -285,3 +286,65 @@ a small popup below it. Closing a tab sends the
 window a normal close request (so Xournal++ can still ask to save), after first
 switching away if that workspace was focused, so you don't end up on an empty
 workspace.
+
+## On the desktop
+
+On the desktop (`Host.desktop`) the same browser is a read-only browser for
+the PDFs and Markdown notes in all of `~/Notes`. What changes, all driven by
+`services/Host.qml`:
+
+- **Root** `~/Notes` (`Host.documentsRoot`).
+- **PDFs and notes only** (`Host.documentExtensions`: `pdf`, `md`): notebook
+  strips, loose files, search and page counts ignore `.xopp` files.
+- **Read-only** (`Host.documentsReadOnly`): no footer, no `+` or ⋮ buttons,
+  and right-click / long press on a card does nothing (`openEditor` is a
+  no-op).
+- **Documents anywhere** (`Host.documentsAnywhere`): most PDFs there are in
+  plain folders, not notebooks, so `NotebookDirView` also shows the
+  documents directly in the folder as a grid of cards, and search includes
+  them (labelled with their folder). Folders and notebooks with no PDF in
+  them at any depth are hidden: `Notebooks.listContentDirs` finds the folders
+  that have one when the popup opens, and `NotebookDirectoryModel`,
+  `folderSummary` and `buildIndex` leave the rest out. Hidden folders
+  (`.obsidian`, `.stversions`, …) are skipped as everywhere else.
+- **Opening a PDF** uses `xdg-open`, so the default PDF viewer (Zathura), in
+  the current workspace. There are no open-notebook tabs; `openFiles` and
+  `opening` are always empty, and the `Xournalpp` service is never loaded.
+
+Recents are kept per machine (each has its own state directory).
+
+### Markdown notes
+
+- **In a folder** they're rows (`NoteRow`) under the PDF grid: the first `#`
+  heading (or the file name), when it changed and the start of the text
+  (`Notebooks.noteSummary`), and a pencil that edits it. In Recent and in
+  notebook strips they're cards whose "thumbnail" is the start of the text
+  (`XoppThumbnail` reads the file), without a page count.
+- **Opening** one (`Notebooks.open`) doesn't launch anything: it emits
+  `noteRequested`, and the browser of the open popup (`NotebookManager.active`)
+  shows `NotePreview` over everything, widening the popup to 680 px. The
+  preview rereads the file when it changes.
+- **Rendering** is Qt's own Markdown (`Text.MarkdownText`, CommonMark + GitHub
+  tables and task lists). `Notebooks.noteToBlocks` first drops front matter
+  and `%%comments%%`, makes `[[target|alias]]` links `note:` links,
+  `==highlights==` bold and callouts a bold first line, and leaves code
+  blocks alone. Image embeds (`![[x.png]]`, or `![](local/path)`) become
+  separate `Image`s, found by file name anywhere under the root
+  (`Notebooks.listImages`, once per preview) the way Obsidian resolves them
+  (attachments live in `_detail/`), never wider than the page. Other embeds
+  show as "[embedded: name]". Dataview queries and Mermaid aren't run; they
+  show as code.
+- **Links**: `note:` links are resolved with `Notebooks.findNote` (an `.md`
+  of that name under the root, preferring the same folder) and open in the
+  preview, with back going through the notes visited. Relative links to
+  `.md` files do the same; anything else opens with `Qt.openUrlExternally`.
+- **Edit** (in the preview, or the pencil on a row) runs
+  `Notebooks.editNote`: `kitty --class corium-note --directory <dir> nvim --
+  <file>`, through `hl.dsp.exec_cmd(…, { float = true, size = { 1100, 750 } })`,
+  so it floats over the current workspace. The terminal is
+  `Host.noteTerminal`. The popup closes.
+- **Search** also looks inside notes: `SearchResults` runs
+  `Notebooks.searchNotes` (`grep -rliF`, every word must appear, hidden
+  folders skipped, at most 50) 300 ms after typing stops, and lists those
+  that weren't already found by name under "In note text", with the first
+  matching line.

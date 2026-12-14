@@ -17,7 +17,7 @@ Sheet {
     readonly property var metadata: creating ? {} : (target.metadata ?? {})
     readonly property string folderName: creating ? "" : target.path.substring(target.path.lastIndexOf("/") + 1)
     readonly property string parentPath: creating ? target.parent : target.path.substring(0, target.path.lastIndexOf("/"))
-    readonly property bool hasOpenVolumes: !creating && Xournalpp.hasOpenInside(target.path)
+    readonly property bool hasOpenVolumes: !creating && Notebooks.hasOpenInside(target.path)
 
     readonly property string defaultColor: "#001115"
     // Dark enough for the white text on the cards. The first is the default.
@@ -38,7 +38,7 @@ Sheet {
         const name = nameField.text.trim()
         const folder = creating ? name : folderField.text.trim()
 
-        const nameProblem = Xournalpp.nameError(folder)
+        const nameProblem = Notebooks.nameError(folder)
                             || (!creating && folder !== folderName && hasOpenVolumes
                                 ? "Close its volumes in Xournal++ before renaming the folder." : "")
         if (nameProblem) {
@@ -62,15 +62,15 @@ Sheet {
         busy = true
 
         if (creating) {
-            Xournalpp.createNotebook(parentPath + "/" + folder, meta, finish)
+            Notebooks.createNotebook(parentPath + "/" + folder, meta, finish)
             return
         }
 
-        Xournalpp.writeMetadata(target.path, meta, (problem) => {
+        Notebooks.writeMetadata(target.path, meta, (problem) => {
             if (problem || folder === folderName)
                 finish(problem)
             else
-                Xournalpp.move(target.path, parentPath + "/" + folder, finish)
+                Notebooks.move(target.path, parentPath + "/" + folder, finish)
         })
     }
 

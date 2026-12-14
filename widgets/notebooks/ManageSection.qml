@@ -43,7 +43,7 @@ ColumnLayout {
         moving = !moving
         if (!moving)
             return
-        Xournalpp.listDirectories(basePath, (found) => {
+        Notebooks.listDirectories(basePath, (found) => {
             if (!manage)
                 return
             // Not where it already is, and a folder can't go inside itself.
@@ -55,7 +55,7 @@ ColumnLayout {
 
     function moveTo(dir) {
         busy = true
-        Xournalpp.move(path, dir + "/" + fileName, (error) => {
+        Notebooks.move(path, dir + "/" + fileName, (error) => {
             if (!manage)
                 return
             busy = false
@@ -73,7 +73,7 @@ ColumnLayout {
             return
         }
         busy = true
-        Xournalpp.trash(path, (error) => {
+        Notebooks.trash(path, (error) => {
             if (!manage)
                 return
             busy = false
@@ -97,7 +97,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             text: "Show in files"
-            onClicked: Xournalpp.showInFileManager(manage.moveToNotebooks ? manage.parentPath : manage.path)
+            onClicked: Notebooks.showInFileManager(manage.moveToNotebooks ? manage.parentPath : manage.path)
         }
 
         ActionButton {

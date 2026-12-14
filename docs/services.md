@@ -8,15 +8,19 @@ exposes and how it gets its data. The two large ones have their own pages:
 | Service | Used by | Persists to |
 | --- | --- | --- |
 | [`LauncherState`](#launcherstate) | AppLauncher | `launcher.json` |
-| [`Xournalpp`](#xournalpp) | notebook components, NotebookLauncher | `notebooks.json` (recent volumes) |
+| [`Host`](#host) | shell.qml, bars, popups, notebook components | — |
+| [`Notebooks`](#notebooks) | notebook components, NotebookLauncher | `notebooks.json` (recent volumes) |
+| [`Xournalpp`](#xournalpp) | Notebooks (tablet only) | — |
 | [`Iwd`](#iwd) | Connectivity (WifiPage) | — (iwd's own storage) |
 | [`Rfkill`](#rfkill) | Connectivity, BluetoothPage | `airplane.json` |
-| [`Vpn`](#vpn) | Connectivity (VpnPage) | `vpn.json` (profiles, last used) |
+| [`Vpn`](#vpn) | Connectivity and NetworkStatus (VpnPage) | `vpn.json` (profiles, last used) |
 | [`CalendarEvents`](#calendarevents) | Clock | — |
 | [`Timers`](#timers) | Clock, TimersPage | `timers.json` |
 | [`Stopwatch`](#stopwatch) | StopwatchPage | `stopwatch.json` |
 | [`SystemStats`](#systemstats) | SysMonitor, ProcessesPage | — |
-| [`PopupState`](#popupstate) | BarPopupButton, Bar | — |
+| [`Network`](#network) | NetworkStatus (desktop) | — |
+| [`Sensors`](#sensors) | Temperatures (desktop) | — |
+| [`PopupState`](#popupstate) | BarPopupButton, PopupCloser | — |
 
 State files live in `~/.local/state/quickshell/by-shell/<hash>/`. Deleting one
 resets that feature.
@@ -39,19 +43,54 @@ file if it doesn't exist.
 
 ---
 
-## Xournalpp
+## Host
 
-[`services/Xournalpp.qml`](../services/Xournalpp.qml) — everything that touches
-notebook files, and which of them are open in Xournal++. Details of the
+[`services/Host.qml`](../services/Host.qml) — what differs between the
+machines. The machine is picked by `/etc/hostname` (`desktopHosts`), or by
+`$CORIUM_HOST` (`desktop` or `tablet`) if it's set; an unknown machine is the
+tablet.
+
+```
+kind / desktop / tablet        which machine this is
+barHeight                      34 on the desktop, 48 on the tablet
+workspaceCount                 workspaces per bar: 10 / 5
+firstWorkspace(screenName)     11 for DP-1 on the desktop, else 1
+documentsRoot                  ~/Notes on the desktop, ~/Notes/Notebooks on the tablet
+documentExtensions             ["pdf", "md"] / ["xopp", "pdf"]
+documentsReadOnly              desktop: no creating, editing, moving or trashing
+documentsAnywhere              desktop: documents in plain folders too; folders without any hidden
+noteTerminal                   kitty: where Markdown notes are edited (with nvim)
+```
+
+`shell.qml` loads `TabletBar` or `DesktopBar` from `kind`.
+
+---
+
+## Notebooks
+
+[`services/Notebooks.qml`](../services/Notebooks.qml) — everything that touches
+notebook files: browsing, search, recents, thumbnails, page counts and file
+management. Opening goes through `open()`, which uses Xournal++ on the tablet
+and `xdg-open` (the default PDF viewer) on the desktop. Details of the
 notebook model are in [notebooks.md](notebooks.md).
 
 ```
-open(file)                                         switch to its window if open, else xournalpp <file> (detached)
-openFiles                                          { path: HyprlandWorkspace } of volumes open in Xournal++
-opening                                            { path: time } launched, window not there yet
+open(file)                                         record as recent; notes: noteRequested; tablet: Xournalpp.open, desktop: xdg-open
+openFiles / opening                                Xournalpp's on the tablet, always {} on the desktop
 isOpen(path) / hasOpenInside(dir)
-volumeShown(path)          signal                  its window appeared, or open() switched to it
-openTimedOut(path)         signal                  no window within openTimeout (15 s)
+volumeShown(path)          signal                  tablet: its window appeared; desktop: right after launching
+openTimedOut(path)         signal                  tablet: no window within Xournalpp.openTimeout
+isDocument(fileName)                               has one of Host.documentExtensions
+documentNameFilters                                the same as FolderListModel nameFilters
+describeDocuments(fileNames)                       "7 volumes" (tablet), "3 PDFs · 12 notes" (desktop)
+noteRequested(path)        signal                  open() was given a Markdown note: the browser previews it
+isNote(name) / isImage(name)
+editNote(path)                                     nvim in a floating Host.noteTerminal; emits volumeShown
+noteSummary(text)                                  { heading, excerpt } for rows and card thumbnails
+noteToBlocks(text)                                 [{ kind: "markdown", text } | { kind: "image", name }] for the preview
+listImages(base, cb)                               cb({ lowercased file name: path }) for embeds
+findNote(base, name, from, cb)                     cb(path or "") of the note an Obsidian link names
+searchNotes(base, terms, cb)                       cb([{ path, line }]) notes containing every term
 recents / recentVolumes                            opened paths, newest first / first 8 existing [{ path, modified }]
 refreshRecents()                                   drop missing recents, reread their mtimes
 createNewVolume(notebookDir, fileName, template, cb)   copy a template there (no overwrite), open it; cb(error or "")
@@ -72,9 +111,10 @@ createFolder(path, cb)
 createNotebook(path, metadata, cb)                 folder + notebook.json, moved into place in one go
 writeMetadata(notebookDir, metadata, cb)           rewrite notebook.json in place
 listDirectories(base, cb)                          cb({ folders, notebooks }) of paths under base
+listContentDirs(base, cb)                          documentsAnywhere: cb(Set of dirs with a document at any depth); else cb(null)
 buildIndex(base, cb)                               cb({ folders, notebooks, volumes }) for search
-folderSummary(dir, cb)                             cb({ notebooks, folders }) directly inside
-listVolumes(dir, cb) / fileInfo(path, cb)          volume file names / { size, modified }
+folderSummary(dir, contentDirs, cb)                cb({ notebooks, folders, documents: [file names] }) directly inside
+listVolumes(dir, cb) / fileInfo(path, cb)          document file names / { size, modified }
 pdfTitle(path, cb)                                 the title stored in a PDF, or ""
 thumbnailDir    ~/.cache/quickshell/corium/notebook-thumbnails/
 templateDir     ~/.local/share/quickshell/corium/notebook-templates/
@@ -104,13 +144,6 @@ Implementation notes:
 - `templateDir` comes from `StandardPaths.AppDataLocation`, which for
   Quickshell resolves to `~/.local/share/quickshell`; the `.substring(7)` strips
   the `file://` prefix.
-- **Open files**: an `Instantiator` makes one object per Hyprland workspace
-  named `doc:…` (see the hook in [notebooks.md](notebooks.md#open-notebook-tabs)).
-  Each takes the pid from the end of the name, reads `/proc/<pid>/cmdline`
-  (and `cwd`, for relative paths) for the file the process was started with,
-  and watches the window title, which names another file after Save As.
-  `updateOpenFiles()` rebuilds `openFiles` from them and resolves pending
-  `opening` entries; a 1 s timer expires the rest after `openTimeout`.
 - **Recents** live in a plain JS array, written through to a `JsonAdapter`
   (`Quickshell.statePath("notebooks.json")`) and read back in `onLoaded`.
   The array is the source of truth because, within one handler, reading an
@@ -121,7 +154,10 @@ Implementation notes:
   on success.
 - **Search index**: one script runs `find` for folders, volumes (with mtimes,
   for thumbnails) and `notebook.json` files (their contents inlined, for
-  display names and colours). Volumes are only files directly in a notebook.
+  display names and colours). Volumes are only files directly in a notebook,
+  unless `Host.documentsAnywhere`: then files in plain folders are included,
+  labelled with their folder, and folders and notebooks with no documents
+  are left out. Only files with `Host.documentExtensions` are listed.
   Every entry has `keys`, its names plus those of its notebook and folders,
   lowercased.
 - `createNewVolume` copies with the same no-overwrite check as `copy()` and
@@ -137,6 +173,32 @@ Implementation notes:
   (stderr, or their own "already exists" message), or `""` on success.
   `writeMetadata` writes into the existing file rather than replacing it, so
   `NotebookMarker`'s file watch keeps working.
+
+
+---
+
+## Xournalpp
+
+[`services/Xournalpp.qml`](../services/Xournalpp.qml) — opening volumes in
+Xournal++ and knowing which are open. Only the tablet uses it: `Notebooks`
+reads it behind `Host.tablet ? … : …`, so on the desktop it's never loaded.
+
+```
+open(file)                 switch to its window if open, else xournalpp <file> (detached); use Notebooks.open
+openFiles                  { path: HyprlandWorkspace } of volumes open in Xournal++
+opening                    { path: time } launched, window not there yet
+isOpen(path) / hasOpenInside(dir)
+volumeShown(path)          signal: its window appeared, or open() switched to it
+openTimedOut(path)         signal: no window within openTimeout (15 s)
+```
+
+- **Open files**: an `Instantiator` makes one object per Hyprland workspace
+  named `doc:…` (see the hook in [notebooks.md](notebooks.md#open-notebook-tabs)).
+  Each takes the pid from the end of the name, reads `/proc/<pid>/cmdline`
+  (and `cwd`, for relative paths) for the file the process was started with,
+  and watches the window title, which names another file after Save As.
+  `updateOpenFiles()` rebuilds `openFiles` from them and resolves pending
+  `opening` entries; a 1 s timer expires the rest after `openTimeout`.
 
 ---
 
@@ -301,6 +363,50 @@ formatBytes(n)                    "1.2 GiB", "340 MiB"
 
 ---
 
+## Network
+
+[`services/Network.qml`](../services/Network.qml) — the network interfaces,
+read every 2 s with `ip -j -s addr`, `/sys/class/net/*` (physical or not,
+wireless, `speed`) and `ip -j route show default`, plus the nameservers in
+`/etc/resolv.conf` (watched). It only reads; nothing here changes the network.
+
+```
+interfaces          [{ name, kind, up, carrier, speed, mac, ipv4, ipv6, rxRate, txRate, rxTotal, txTotal }]
+                    kind: ethernet / wifi / vpn / other; lo, veth*, br-*, docker*, virbr* left out
+primary             the default route's interface (else the first wired one with a cable), or null
+gateway, dns        of the default route / from resolv.conf
+online              primary has a carrier and an address
+rxHistory/txHistory primary's bytes/s, 300 samples (10 min)
+formatRate(b/s)     "3.2 kB/s" (decimal units)
+formatSpeed(Mb/s)   "1 Gb/s"
+```
+
+Rates are the difference between two samples' byte counters over the time
+between them.
+
+---
+
+## Sensors
+
+[`services/Sensors.qml`](../services/Sensors.qml) — temperatures every 3 s:
+one shell script lists every `/sys/class/hwmon/*/temp*_input` with its chip
+name, the device's model (drives), the label and the crit/max limit, then asks
+`nvidia-smi --query-gpu=…` for the first NVIDIA GPU.
+
+```
+cpuTemp / cpuAvailable   k10temp Tctl/Tdie, zenpower, or coretemp "Package id 0"; NaN without a driver
+cpuDetails               [{ label, temp }] the driver's other readings (Tccd1, cores, …)
+gpu / gpuTemp            { name, temp, utilization, fan, power, powerLimit, memoryUsed, memoryTotal } (MiB, W, %), or null
+drives                   [{ name, temp, high }] NVMe composite readings, drivetemp
+others                   [{ name, label, temp, high }] everything else (known chips get readable names)
+cpuHistory/gpuHistory    °C, 200 samples (10 min), NaN where there was no reading
+```
+
+The desktop's Ryzen needs the `k10temp` module loaded for a CPU reading
+(`/etc/modules-load.d/k10temp.conf`).
+
+---
+
 ## PopupState
 
 [`services/PopupState.qml`](../services/PopupState.qml)
@@ -311,4 +417,4 @@ current: Item                    the BarPopupButton whose popup is open, or null
 
 Keeps a single bar popup open at a time. A `BarPopupButton` sets itself as
 `current` when its `popupVisible` turns true, and closes when `current` becomes
-anything else. `Bar.qml` sets it to `null` when the bar is clicked.
+anything else. `PopupCloser` (over each bar) sets it to `null` when the bar is clicked.

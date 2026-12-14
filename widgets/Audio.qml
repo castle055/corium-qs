@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import "utils"
+import "../services"
 
 BarPopupButton {
     id: root
@@ -16,7 +17,7 @@ BarPopupButton {
   //    return 70
   //}
     implicitWidth: 60
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
 
     // The currently active output device.
     property var sink: Pipewire.defaultAudioSink

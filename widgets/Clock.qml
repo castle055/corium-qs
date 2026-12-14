@@ -10,7 +10,7 @@ BarPopupButton {
     id: root
 
     implicitWidth: barRow.implicitWidth + 24
-    implicitHeight: 48
+    implicitHeight: Host.barHeight
 
     // The timers page has a name field.
     keyboardFocus: true

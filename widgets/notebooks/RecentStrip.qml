@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import "../../services"
 
 // The volumes opened most recently, from any notebook, each labelled with its
-// notebook (Xournalpp.recentVolumes). Shown at the top of the root folder.
+// notebook (Notebooks.recentVolumes). Shown at the top of the root folder.
 ColumnLayout {
     id: root
 
@@ -41,7 +41,7 @@ ColumnLayout {
             boundsBehavior: Flickable.StopAtBounds
 
             model: ScriptModel {
-                values: Xournalpp.recentVolumes
+                values: Notebooks.recentVolumes
                 objectProp: "path"
             }
 

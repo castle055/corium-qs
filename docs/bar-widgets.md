@@ -1,6 +1,8 @@
 # Bar widgets
 
-Left to right, as laid out in [`widgets/Bar.qml`](../widgets/Bar.qml). For the
+Left to right, as laid out in [`widgets/TabletBar.qml`](../widgets/TabletBar.qml).
+The desktop's [`widgets/DesktopBar.qml`](../widgets/DesktopBar.qml) uses a
+subset of them, plus the [window list](#window-list-desktop). For the
 `BarPopupButton` / `OrganicPopUp` mechanics they share, see
 [architecture.md](architecture.md#the-popup-pattern).
 
@@ -10,19 +12,63 @@ Left to right, as laid out in [`widgets/Bar.qml`](../widgets/Bar.qml). For the
 
 [`widgets/NotebookLauncher.qml`](../widgets/NotebookLauncher.qml) — a
 `BarPopupButton` (left side, full height, 450 px wide, `keyboardFocus: true`)
-whose popup is a `NotebookManager` rooted at `~/Notes/Notebooks`.
+whose popup is a `NotebookManager` rooted at `Host.documentsRoot`
+(`~/Notes/Notebooks` on the tablet, `~/Notes` on the desktop, where it's a
+read-only PDF browser; see [notebooks.md](notebooks.md#on-the-desktop)).
 
-- Opening the popup refreshes the Recent strip (`Xournalpp.refreshRecents()`).
+- Opening the popup refreshes the Recent strip and, on the desktop, which
+  folders have PDFs in them (`manager.refresh()`).
 - Closing it resets the manager: closes any editor page and leaves search.
-- It closes itself when `Xournalpp.volumeShown` fires, i.e. once the window
-  of a volume you opened is on screen (or you were switched to it). Otherwise
-  its backdrop would sit over the page and swallow the first tap.
+- It closes itself when `Notebooks.volumeShown` fires, i.e. once the window
+  of a volume you opened is on screen (or you were switched to it), or on
+  the desktop right after launching the viewer. Otherwise its backdrop would
+  sit over the page and swallow the first tap.
 
-All the logic is in `widgets/notebooks/` and `services/Xournalpp.qml`; see
+All the logic is in `widgets/notebooks/` and `services/Notebooks.qml`; see
 [notebooks.md](notebooks.md).
 
-To change the notebook folder, edit `basePath` here.
+To change the folder, edit `documentsRoot` in `services/Host.qml`.
 
+
+---
+
+## Window list (desktop)
+
+[`widgets/WindowList.qml`](../widgets/WindowList.qml) — takes the place of the
+open-notebook tabs on the desktop. One tab per window on the active workspace
+of the bar's monitor (`Hyprland.monitorFor(screen).activeWorkspace.toplevels`),
+with the app's icon (looked up through `DesktopEntries.heuristicLookup` on
+the Wayland app id) and its title. The focused window's tab is highlighted.
+Click to focus (`hl.dsp.focus({window = "address:0x…"})`), middle-click to
+close. Tabs share the width like browser tabs (90–260 px); a cut-off title
+shows in full on hover.
+
+---
+
+## Network status (desktop)
+
+[`widgets/NetworkStatus.qml`](../widgets/NetworkStatus.qml) — replaces
+Connectivity on the desktop, which is wired only and has its links managed by
+dhcpcd. The bar shows a globe, crossed out and grey when there's no
+connection, and the VPN shield while a VPN is connected or connecting. The
+popup has two tabs. **Network** is read-only, from the
+[`Network`](services.md#network) service: a card per interface (state, link speed, IPv4/IPv6, gateway and DNS for the one the
+default route uses, MAC, traffic since boot; values are selectable for
+copying) and a throughput graph of that interface, scaled to the largest rate
+in the last ten minutes. **VPN** is the same `VpnPage` as on the tablet (see
+[connectivity.md](connectivity.md)); it needs the `corium-vpn` helper
+installed (`helpers/README.md`) and says so until it is.
+
+---
+
+## Temperatures (desktop)
+
+[`widgets/Temperatures.qml`](../widgets/Temperatures.qml) — "CPU 52°  GPU 44°"
+in the bar, amber from 80 °C and red from 90 °C; either is left out if there's
+no reading. The popup has CPU and GPU graphs (the GPU card adds load, power and
+fan, then a VRAM bar) and every other sensor (drives with their limit, network
+chip, …), from the [`Sensors`](services.md#sensors) service. If there's no CPU
+sensor it says how to load `k10temp`.
 ---
 
 ## App launcher
@@ -57,11 +103,16 @@ full-screen launcher (`LauncherWindow.qml`, since deleted).
 ## Workspaces
 
 [`widgets/Workspaces.qml`](../widgets/Workspaces.qml) — always shows
-workspaces **1–5** (a fixed `Repeater { model: 5 }`), whether they exist or
-not. Looks each one up in `Hyprland.workspaces` to know if it's focused (grey
-background) or occupied (lighter number).
+workspaces `firstId` … `firstId + count - 1`, whether they exist or not:
+**1–5** on the tablet, and on the desktop the 10 of the bar's monitor
+(`Host.firstWorkspace(screen.name)`: 1–10 on HDMI-A-1, 11–20 on DP-1, as
+the Hyprland workspace rules assign them). They're labelled 1 … `count`
+whatever their ids, so DP-1's 11–20 also show as 1–10. Looks each one up in
+`Hyprland.workspaces` to know if it's focused (grey background) or occupied
+(lighter number).
 
-Clicking dispatches `hl.dsp.focus({ workspace = N })`. That string is
+Clicking dispatches `hl.dsp.focus({ workspace = N })`; the mouse wheel moves
+through the open workspaces (`e+1` / `e-1`). That string is
 Hyprland's Lua-config dispatcher syntax (this machine runs Hyprland with
 `hyprland.lua`); if Hyprland's dispatch syntax changes, update it here and in
 `OpenNotebooks.qml`.
@@ -241,7 +292,7 @@ The large commented-out block at the end is the previous version (with a
 [`widgets/SysTray.qml`](../widgets/SysTray.qml) — `SystemTray.items`. Left click
 activates, right click opens the item's menu (positioned under the icon via
 `display(panelWindow, x, y)`, hence the `panelWindow` property passed from
-`Bar.qml`). Tooltip is title + description.
+the bar). Tooltip is title + description.
 
 ---
 

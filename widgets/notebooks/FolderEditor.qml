@@ -16,7 +16,7 @@ Sheet {
     readonly property bool creating: target.kind === "newFolder"
     readonly property string folderName: creating ? "" : target.path.substring(target.path.lastIndexOf("/") + 1)
     readonly property string parentPath: creating ? target.parent : target.path.substring(0, target.path.lastIndexOf("/"))
-    readonly property bool hasOpenVolumes: !creating && Xournalpp.hasOpenInside(target.path)
+    readonly property bool hasOpenVolumes: !creating && Notebooks.hasOpenInside(target.path)
 
     property bool busy: false
 
@@ -28,7 +28,7 @@ Sheet {
             closed()
             return
         }
-        const problem = Xournalpp.nameError(name)
+        const problem = Notebooks.nameError(name)
                         || (hasOpenVolumes ? "Close the volumes open in Xournal++ before renaming the folder." : "")
         if (problem) {
             error = problem
@@ -37,9 +37,9 @@ Sheet {
         error = ""
         busy = true
         if (creating)
-            Xournalpp.createFolder(parentPath + "/" + name, finish)
+            Notebooks.createFolder(parentPath + "/" + name, finish)
         else
-            Xournalpp.move(target.path, parentPath + "/" + name, finish)
+            Notebooks.move(target.path, parentPath + "/" + name, finish)
     }
 
     function finish(problem) {
