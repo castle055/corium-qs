@@ -62,6 +62,10 @@ Scope {
                     screen: bar.screen
                 }
 
+                Media {
+                    Layout.fillHeight: true
+                }
+
                 RowLayout {
                     NetworkStatus {
                         Layout.fillHeight: true

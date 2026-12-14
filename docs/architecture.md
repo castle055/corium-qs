@@ -58,6 +58,7 @@ shell.qml (Scope)
          │  ├─ NotebookLauncher, AppLauncher   (read-only PDF browser over ~/Notes)
          │  ├─ Workspaces           (the monitor's 10: 1–10 or 11–20)
          │  ├─ WindowList           (windows on the monitor's workspace; fills remaining width)
+         │  ├─ Media                (MPRIS; hidden when nothing has a track)
          │  ├─ NetworkStatus, Audio, Temperatures, SysMonitor   (NetworkStatus, Temperatures: desktop only)
          │  ├─ SysTray
          │  └─ Clock

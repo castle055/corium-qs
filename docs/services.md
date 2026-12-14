@@ -91,6 +91,7 @@ noteToBlocks(text)                                 [{ kind: "markdown", text } |
 listImages(base, cb)                               cb({ lowercased file name: path }) for embeds
 findNote(base, name, from, cb)                     cb(path or "") of the note an Obsidian link names
 searchNotes(base, terms, cb)                       cb([{ path, line }]) notes containing every term
+renderMermaid(source, cb)                          cb(pngPath, "") or cb("", reason; "missing" without mmdc), cached
 recents / recentVolumes                            opened paths, newest first / first 8 existing [{ path, modified }]
 refreshRecents()                                   drop missing recents, reread their mtimes
 createNewVolume(notebookDir, fileName, template, cb)   copy a template there (no overwrite), open it; cb(error or "")

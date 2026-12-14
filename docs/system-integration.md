@@ -37,6 +37,8 @@ silently stops working after a system update or on a new machine.
 | `ip` | iproute2 | Network (desktop) | interfaces, addresses, counters, default route |
 | `nvidia-smi` | nvidia-utils | Sensors (desktop) | GPU temperature, load, power, fan, memory |
 | `kitty`, `nvim` | kitty, neovim | Notebooks (desktop) | editing Markdown notes (floating window via `hl.dsp.exec_cmd`) |
+| `mmdc`, a Chrome/Chromium | mermaid-cli, google-chrome | Notebooks (desktop) | drawing Mermaid diagrams in note previews (optional) |
+| MPRIS players (D-Bus) | — | Media (desktop) | what's playing, playback control |
 | `grep`, `find` | grep, findutils | Notebooks | searching note text, resolving `[[links]]` and image embeds |
 | `pdftoppm`, `pdfinfo` | poppler | Notebooks | PDF thumbnails / page counts / "Use this title" |
 | `gio` | glib2 | Notebooks | moving notebooks, folders and volumes to the trash |
@@ -81,6 +83,7 @@ workspace data come from Quickshell's built-in integrations.
 | `~/.local/state/quickshell/by-shell/<hash>/notebooks.json` | Notebooks (recently opened volumes) |
 | `~/.local/state/quickshell/by-shell/<hash>/vpn.json` | Vpn (VPN profiles, no passwords) |
 | `/run/corium-vpn/<ifname>.{lock,log,pid}` | corium-vpn (as root) |
+| `~/.cache/quickshell/corium/mermaid/*.png` | Notebooks (rendered diagrams) |
 | `~/.cache/quickshell/corium/notebook-thumbnails/*.png` | Notebooks |
 | `~/.cache/quickshell/corium/ca-<ssidhex>.pem` | Iwd (staging) |
 | `/var/lib/iwd/<ssid>.8021x`, `/var/lib/iwd/certs/<ssidhex>.pem` | Iwd via pkexec |

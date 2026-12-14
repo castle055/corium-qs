@@ -145,10 +145,12 @@ Singleton {
                      (m, quote, kind, title) => quote + "**" + (title || kind.charAt(0).toUpperCase() + kind.substring(1)) + "**  ")
     }
 
-    // A note's text, split for showing: [{ kind: "markdown", text }] and
+    // A note's text, split for showing: [{ kind: "markdown", text }],
     // [{ kind: "image", name }] for each image embed (![[x.png]], or
-    // ![alt](path) with a local path), which go on their own. Front matter
-    // and %%comments%% are dropped; code blocks are left as they are.
+    // ![alt](path) with a local path), and [{ kind: "mermaid", source }] for
+    // each ```mermaid block; images and diagrams go on their own. Front
+    // matter and %%comments%% are dropped; other code blocks are left as
+    // they are.
     function noteToBlocks(text: string): var {
         const body = text.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/%%[\s\S]*?%%/g, "")
         const blocks = []
@@ -160,7 +162,23 @@ Singleton {
         }
         const imagePattern = /!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]|!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g
         let inCode = false
+        // Lines of the ```mermaid block being read, or null.
+        let mermaid = null
         for (const line of body.split("\n")) {
+            if (mermaid !== null) {
+                if (/^\s*(```|~~~)\s*$/.test(line)) {
+                    blocks.push({ kind: "mermaid", source: mermaid.join("\n") })
+                    mermaid = null
+                } else {
+                    mermaid.push(line)
+                }
+                continue
+            }
+            if (!inCode && /^\s*(```|~~~)\s*mermaid\s*$/i.test(line)) {
+                flush()
+                mermaid = []
+                continue
+            }
             if (/^\s*(```|~~~)/.test(line)) {
                 inCode = !inCode
                 current.push(line)
@@ -191,8 +209,54 @@ Singleton {
             if (!split || rest.trim().length > 0)
                 current.push(convertLine(rest))
         }
+        // An unclosed diagram block: show it as written.
+        if (mermaid !== null)
+            current.push("```mermaid", ...mermaid)
         flush()
         return blocks
+    }
+
+    readonly property string mermaidDir: Quickshell.env("HOME") + "/.cache/quickshell/corium/mermaid/"
+    // Callbacks waiting for a diagram being rendered, by PNG path.
+    property var pendingDiagrams: ({})
+
+    // Renders a Mermaid diagram to a PNG (2× scale, dark theme, transparent)
+    // with mermaid-cli (`mmdc`), using an installed Chrome/Chromium if there
+    // is one. Cached by the source's hash. Calls back with (pngPath, "") or
+    // ("", reason); the reason is "missing" if mmdc isn't installed.
+    function renderMermaid(source: string, callback) {
+        const pngPath = mermaidDir + Qt.md5(source) + ".png"
+        if (pendingDiagrams[pngPath]) {
+            pendingDiagrams[pngPath].push(callback)
+            return
+        }
+        pendingDiagrams[pngPath] = [callback]
+        run(["sh", "-c",
+             "[ -s \"$3\" ] && exit 0\n"
+             + "PATH=\"$HOME/.local/bin:$HOME/.npm-global/bin:$PATH\"\n"
+             + "command -v mmdc >/dev/null || exit 127\n"
+             + "mkdir -p \"$2\" && tmp=$(mktemp -d \"$2.render.XXXXXX\") || exit 1\n"
+             + "printf '%s\\n' \"$1\" > \"$tmp/in.mmd\"\n"
+             + "set --\n"
+             + "for c in google-chrome-stable chromium google-chrome chromium-browser; do\n"
+             + "  p=$(command -v \"$c\") && { printf '{\"executablePath\":\"%s\"}' \"$p\" > \"$tmp/puppeteer.json\"; "
+             + "set -- -p \"$tmp/puppeteer.json\"; break; }\n"
+             + "done\n"
+             + "timeout 60 mmdc -q -i \"$tmp/in.mmd\" -o \"$tmp/out.png\" -t dark -b transparent -s 2 \"$@\" >&2 "
+             + "&& [ -s \"$tmp/out.png\" ] && mv -f \"$tmp/out.png\" \"$0\"\n"
+             + "status=$?; rm -rf \"$tmp\"; exit $status",
+             pngPath, source, mermaidDir, pngPath],
+            (exitCode, stdout, stderr) => {
+                const callbacks = pendingDiagrams[pngPath]
+                delete pendingDiagrams[pngPath]
+                const problem = exitCode === 0 ? ""
+                              : exitCode === 127 ? "missing"
+                              : (stderr.trim().split("\n").pop() || "mmdc failed.")
+                if (problem && problem !== "missing")
+                    console.warn("Could not render a Mermaid diagram: " + stderr.trim())
+                for (const waiting of callbacks)
+                    waiting(problem ? "" : pngPath, problem)
+            })
     }
 
     // Image files under `base` (hidden folders skipped), for embeds: calls

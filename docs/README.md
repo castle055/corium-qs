@@ -54,6 +54,7 @@ widgets/
   Workspaces.qml              a range of workspaces (1–5 on the tablet, the monitor's 10 on the desktop)
   OpenNotebooks.qml           tabs for open Xournal++ windows (doc:* workspaces), tablet
   WindowList.qml              tabs for the windows on the monitor's workspace, desktop
+  Media.qml                   what's playing (MPRIS), desktop
   NetworkStatus.qml           network details, throughput and VPNs, desktop
   Temperatures.qml            CPU / GPU / drive temperatures, desktop
   ScreenshotTool.qml          runs `screenshot`

@@ -332,8 +332,14 @@ Recents are kept per machine (each has its own state directory).
   separate `Image`s, found by file name anywhere under the root
   (`Notebooks.listImages`, once per preview) the way Obsidian resolves them
   (attachments live in `_detail/`), never wider than the page. Other embeds
-  show as "[embedded: name]". Dataview queries and Mermaid aren't run; they
-  show as code.
+  show as "[embedded: name]". Dataview queries aren't run; they show as code.
+- **Mermaid** blocks are drawn with mermaid-cli: `Notebooks.renderMermaid`
+  runs `mmdc -t dark -b transparent -s 2`, pointing Puppeteer at an installed
+  Chrome/Chromium, and caches the PNG in `~/.cache/quickshell/corium/mermaid/`
+  by the source's hash (about a second per new diagram). The preview shows it
+  at half its pixel size, never wider than the page. While it renders, if
+  `mmdc` isn't installed, or if the diagram has an error, the source is shown
+  as code with a line saying which.
 - **Links**: `note:` links are resolved with `Notebooks.findNote` (an `.md`
   of that name under the root, preferring the same folder) and open in the
   preview, with back going through the notes visited. Relative links to

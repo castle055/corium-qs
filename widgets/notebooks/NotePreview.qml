@@ -9,7 +9,8 @@ import "../../services"
 // A Markdown note, rendered in the browser (desktop). Obsidian syntax is
 // turned into plain Markdown first (Notebooks.noteToBlocks): [[links]] open
 // the note they name here, other links open in their app, and embedded
-// images are found by file name anywhere under the root, as Obsidian does.
+// images are found by file name anywhere under the root, as Obsidian does,
+// and Mermaid diagrams are rendered with mermaid-cli when it's installed.
 // "Edit" opens the note in nvim. It rereads the file when it changes, so
 // edits show up.
 Rectangle {
@@ -185,7 +186,22 @@ Rectangle {
                         required property var modelData
 
                         width: body.width
-                        height: modelData.kind === "image" ? image.height : markdown.implicitHeight
+                        height: modelData.kind === "image" ? image.height
+                              : modelData.kind === "mermaid" ? diagramLoader.height
+                              : markdown.implicitHeight
+
+                        Loader {
+                            id: diagramLoader
+
+                            width: parent.width
+                            height: item ? item.implicitHeight : 0
+                            active: block.modelData.kind === "mermaid"
+
+                            sourceComponent: MermaidDiagram {
+                                width: body.width
+                                source: block.modelData.source
+                            }
+                        }
 
                         Text {
                             id: markdown
@@ -272,6 +288,73 @@ Rectangle {
         MouseArea {
             anchors.fill: parent
             onClicked: root.message = ""
+        }
+    }
+
+    // A ```mermaid block: the rendered diagram (Notebooks.renderMermaid, at
+    // its natural size but never wider than the page), or, while rendering or
+    // if it can't be, its source as code.
+    component MermaidDiagram: Item {
+        id: diagram
+
+        required property string source
+        property string pngPath: ""
+        // "" while rendering, "missing" without mmdc, else what went wrong.
+        property string problem: ""
+        property bool rendering: true
+
+        implicitHeight: pngPath && picture.status === Image.Ready ? picture.height : fallback.implicitHeight
+
+        Component.onCompleted: Notebooks.renderMermaid(source, (path, problem) => {
+            if (!diagram)
+                return
+            diagram.rendering = false
+            diagram.problem = problem
+            diagram.pngPath = path
+        })
+
+        Image {
+            id: picture
+
+            visible: diagram.pngPath.length > 0 && status === Image.Ready
+            source: diagram.pngPath ? "file://" + diagram.pngPath : ""
+            // Rendered at 2×.
+            width: status === Image.Ready ? Math.min(sourceSize.width / 2, diagram.width) : 0
+            height: status === Image.Ready ? width * sourceSize.height / Math.max(1, sourceSize.width) : 0
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            smooth: true
+            mipmap: true
+        }
+
+        Column {
+            id: fallback
+
+            width: parent.width
+            visible: !picture.visible
+            spacing: 6
+
+            Text {
+                width: parent.width
+                text: diagram.rendering ? "Rendering diagram…"
+                      : diagram.problem === "missing"
+                        ? "Mermaid diagram. Install mermaid-cli (mmdc) to see it drawn."
+                        : "This diagram couldn't be drawn: " + diagram.problem
+                color: diagram.rendering || diagram.problem === "missing" ? "#777777" : "#ffaa00"
+                font.pixelSize: 12
+                font.italic: true
+                wrapMode: Text.Wrap
+            }
+
+            Text {
+                width: parent.width
+                visible: !diagram.rendering
+                text: "```\n" + diagram.source + "\n```"
+                textFormat: Text.MarkdownText
+                color: "#dddddd"
+                font.pixelSize: 13
+                wrapMode: Text.Wrap
+            }
         }
     }
 }

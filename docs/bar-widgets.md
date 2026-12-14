@@ -43,6 +43,30 @@ Click to focus (`hl.dsp.focus({window = "address:0x…"})`), middle-click to
 close. Tabs share the width like browser tabs (90–260 px); a cut-off title
 shows in full on hover.
 
+
+---
+
+## Media (desktop)
+
+[`widgets/Media.qml`](../widgets/Media.qml) — MPRIS players
+(`Quickshell.Services.Mpris`): Spotify, browsers, mpd, … The bar shows a
+play/pause glyph and "title · artist" (at most 280 px) of the current player,
+and hides itself when no player has a track. Middle-click plays or pauses.
+
+- **Which player**: the one picked in the popup; else one that's playing;
+  else the last one that was playing. A player that starts playing takes
+  over again.
+- **Which players are listed**: those with a track title. `playerctld` is
+  skipped (it mirrors another player), and the same app and track is listed
+  once: Electron/CEF apps such as Spotify register both under their own name
+  and as `chromium.instanceN`.
+- **Popup**: a chip per player when there are several, the cover
+  (`trackArtUrl`), title, artist, album and player name, a seek bar (click or
+  drag; only when the player reports a length), shuffle / previous /
+  play-pause / next / repeat (None → Playlist → Track), the player's own
+  volume, and "Show <player>" (`raise()`).
+- MPRIS doesn't announce position changes during playback, so a 1 s timer
+  calls `positionChanged()` while the popup is open and something is playing.
 ---
 
 ## Network status (desktop)
