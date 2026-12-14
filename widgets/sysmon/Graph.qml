@@ -1,7 +1,10 @@
 import QtQuick
+import Quickshell
 
 // A filled line graph of percentages (0–100), newest on the right. The x axis
 // always spans `capacity` samples, so a short history fills from the right.
+// It only draws while its window (the popup) is showing: the histories keep
+// growing while it's closed, and it catches up when it opens.
 Canvas {
     id: graph
 
@@ -9,9 +12,17 @@ Canvas {
     property var series: []
     property int capacity: 300
 
-    onSeriesChanged: requestPaint()
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
+    readonly property bool shown: QsWindow.window ? QsWindow.window.visible : false
+
+    function repaint() {
+        if (shown)
+            requestPaint()
+    }
+
+    onSeriesChanged: repaint()
+    onWidthChanged: repaint()
+    onHeightChanged: repaint()
+    onShownChanged: repaint()
 
     onPaint: {
         const ctx = getContext("2d")

@@ -192,6 +192,7 @@ with `SplitParser`:
 
 - `Iwd`: `gdbus monitor --system --dest net.connman.iwd` — any line → debounced refresh.
 - `CalendarEvents`: `corium-calendar serve` — JSON-lines protocol.
+- `Sensors` (desktop): `nvidia-smi … -lms 3000` — one CSV line per sample.
 
 Both restart the child on a timer if it exits.
 
@@ -216,6 +217,14 @@ Caches go to `~/.cache/quickshell/corium/` (notebook thumbnails, staged CA
 certificates).
 
 ### Refresh only while visible
+
+Measured on the desktop (two monitors, idle): about 0.5% of one core for the
+bar plus 0.6% for the commands it polls, and roughly 200 MB PSS, most of it
+Qt itself and the launchers' popups (built at startup for each screen).
+Animations are the thing to watch: anything that animates redraws its whole
+window at the frame rate while it runs, so the system monitor's meter
+animations (400 ms every 2 s sample) cost about 2% of a core on their own
+and are off on the desktop. `Graph` only draws while its popup is showing.
 
 Expensive pages take an `active` property (`popupVisible && visible`) and only
 run their timers while it's true: ProcessesPage, ServicesPage, StopwatchPage,

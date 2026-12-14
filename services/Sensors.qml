@@ -62,23 +62,43 @@ Singleton {
         return next
     }
 
+    // From hwmon: `grep -H .` output, one "path:value" line per file.
     function parse(text) {
+        // hwmonN → { chip, model, sensors: { tempK: { input, label, crit, max } } }
+        const chips = {}
+        for (const line of text.split("\n")) {
+            const match = /^\/sys\/class\/hwmon\/(hwmon\d+)\/(?:device\/)?([^/:]+):(.*)$/.exec(line)
+            if (!match)
+                continue
+            const [, hwmon, file, value] = match
+            const chip = chips[hwmon] ?? (chips[hwmon] = { chip: "", model: "", sensors: {} })
+            if (file === "name") {
+                chip.chip = value.trim()
+            } else if (file === "model") {
+                chip.model = value.trim()
+            } else {
+                const sensor = /^(temp\d+)_(input|label|crit|max)$/.exec(file)
+                if (sensor)
+                    (chip.sensors[sensor[1]] ?? (chip.sensors[sensor[1]] = {}))[sensor[2]] = value.trim()
+            }
+        }
+
         let cpu = NaN
         const cpuDetails = []
         const drives = []
         const others = []
-        let gpu = null
 
-        for (const line of text.split("\n")) {
-            const f = line.split("\t")
-            if (f[0] === "T" && f.length >= 7) {
-                // T, hwmon name, device model, sensor, label, millidegrees, high millidegrees
-                const [, chip, model, sensor, rawLabel, value, high] = f
-                const temp = parseInt(value, 10) / 1000
+        for (const hwmon of Object.keys(chips).sort(naturalOrder)) {
+            const { chip, model, sensors } = chips[hwmon]
+            for (const name of Object.keys(sensors).sort(naturalOrder)) {
+                const reading = sensors[name]
+                const temp = parseInt(reading.input, 10) / 1000
                 if (isNaN(temp))
                     continue
-                const label = rawLabel || sensor
-                const highTemp = parseInt(high, 10) / 1000
+                const label = reading.label || name
+                const high = parseInt(reading.crit ?? reading.max, 10) / 1000
+                // Limits past 200 °C are placeholders, not real limits.
+                const highTemp = isNaN(high) || high > 200 ? 0 : high
                 if (chip === "k10temp" || chip === "zenpower" || chip === "coretemp") {
                     const main = label === "Tctl" || label === "Tdie" || label.startsWith("Package")
                     if (main && isNaN(cpu))
@@ -88,25 +108,9 @@ Singleton {
                 } else if (chip === "nvme" || chip === "drivetemp") {
                     // One per drive: its composite (overall) reading.
                     if (label === "Composite" || chip === "drivetemp")
-                        drives.push({ name: model.trim() || chip, temp: temp, high: isNaN(highTemp) ? 0 : highTemp })
+                        drives.push({ name: model || chip, temp: temp, high: highTemp })
                 } else if (chip !== "nvidia") {
-                    others.push({ name: chipName(chip), label: label, temp: temp, high: isNaN(highTemp) ? 0 : highTemp })
-                }
-            } else if (f[0] === "G" && f.length >= 9) {
-                const n = f.slice(1).map(v => v.trim())
-                const number = v => {
-                    const x = parseFloat(v)
-                    return isNaN(x) ? -1 : x
-                }
-                gpu = {
-                    name: n[0],
-                    temp: number(n[1]),
-                    utilization: number(n[2]),
-                    fan: number(n[3]),
-                    power: number(n[4]),
-                    powerLimit: number(n[5]),
-                    memoryUsed: number(n[6]),
-                    memoryTotal: number(n[7])
+                    others.push({ name: chipName(chip), label: label, temp: temp, high: highTemp })
                 }
             }
         }
@@ -117,27 +121,47 @@ Singleton {
 
         root.cpuTemp = cpu
         root.cpuDetails = cpuDetails
-        root.gpu = gpu
         root.drives = drives
         root.others = others
         root.cpuHistory = push(root.cpuHistory, cpu)
-        root.gpuHistory = push(root.gpuHistory, gpu ? gpu.temp : NaN)
+        root.gpuHistory = push(root.gpuHistory, root.gpu ? root.gpu.temp : NaN)
     }
 
+    // "temp2" before "temp10", "hwmon2" before "hwmon10".
+    function naturalOrder(a, b) {
+        return parseInt(a.replace(/\D+/g, ""), 10) - parseInt(b.replace(/\D+/g, ""), 10)
+    }
+
+    // One CSV line from nvidia-smi.
+    function parseGpu(line) {
+        const n = line.split(",").map(v => v.trim())
+        if (n.length < 8)
+            return
+        const number = v => {
+            const x = parseFloat(v)
+            return isNaN(x) ? -1 : x
+        }
+        root.gpu = {
+            name: n[0],
+            temp: number(n[1]),
+            utilization: number(n[2]),
+            fan: number(n[3]),
+            power: number(n[4]),
+            powerLimit: number(n[5]),
+            memoryUsed: number(n[6]),
+            memoryTotal: number(n[7])
+        }
+    }
+
+    // All hwmon files in one go: no process per sensor.
     Process {
         id: reader
 
-        // One line per hwmon temperature, then one for the GPU.
         command: ["sh", "-c",
-                  "for h in /sys/class/hwmon/hwmon*; do "
-                  + "n=$(cat \"$h/name\" 2>/dev/null); m=$(cat \"$h/device/model\" 2>/dev/null); "
-                  + "for t in \"$h\"/temp*_input; do [ -f \"$t\" ] || continue; b=${t%_input}; "
-                  + "l=$(cat \"${b}_label\" 2>/dev/null); v=$(cat \"$t\" 2>/dev/null) || continue; "
-                  + "x=$(cat \"${b}_crit\" 2>/dev/null || cat \"${b}_max\" 2>/dev/null); "
-                  + "printf 'T\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' \"$n\" \"$m\" \"${b##*/}\" \"$l\" \"$v\" \"$x\"; done; done\n"
-                  + "command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu="
-                  + "name,temperature.gpu,utilization.gpu,fan.speed,power.draw,power.limit,memory.used,memory.total "
-                  + "--format=csv,noheader,nounits 2>/dev/null | head -1 | sed 's/^/G, /; s/, /\\t/g'"]
+                  "cd /sys/class/hwmon && exec grep -sH . "
+                  + "/sys/class/hwmon/hwmon*/name /sys/class/hwmon/hwmon*/device/model "
+                  + "/sys/class/hwmon/hwmon*/temp*_input /sys/class/hwmon/hwmon*/temp*_label "
+                  + "/sys/class/hwmon/hwmon*/temp*_crit /sys/class/hwmon/hwmon*/temp*_max"]
 
         stdout: StdioCollector {
             onStreamFinished: root.parse(text)
@@ -150,5 +174,32 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: reader.running = true
+    }
+
+    // nvidia-smi is slow to start, so it runs once and prints a line every
+    // interval. Restarted if it exits (driver reload); with no NVIDIA GPU it
+    // fails at once and is tried again only every minute.
+    Process {
+        id: gpuReader
+
+        command: ["sh", "-c", "command -v nvidia-smi >/dev/null || exit 127; exec nvidia-smi --query-gpu="
+                  + "name,temperature.gpu,utilization.gpu,fan.speed,power.draw,power.limit,memory.used,memory.total "
+                  + "--format=csv,noheader,nounits -lms " + root.interval]
+        running: true
+
+        stdout: SplitParser {
+            onRead: (line) => root.parseGpu(line)
+        }
+
+        onExited: {
+            root.gpu = null
+            gpuRestart.restart()
+        }
+    }
+
+    Timer {
+        id: gpuRestart
+        interval: 60000
+        onTriggered: gpuReader.running = true
     }
 }

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import "utils"
 import "sysmon"
 import "../services"
@@ -225,10 +226,15 @@ BarPopupButton {
                 font.bold: true
             }
 
+            // A ScriptModel, so rows are updated in place on each reading
+            // rather than rebuilt.
             Repeater {
-                model: [...Sensors.drives.map(d => ({ name: d.name, temp: d.temp, high: d.high, icon: 0xF02CA })),
-                        ...Sensors.others.map(o => ({ name: o.name + (o.label.startsWith("temp") ? "" : " · " + o.label),
-                                                      temp: o.temp, high: o.high, icon: 0xF050F }))]
+                model: ScriptModel {
+                    objectProp: "name"
+                    values: [...Sensors.drives.map(d => ({ name: d.name, temp: d.temp, high: d.high, icon: 0xF02CA })),
+                             ...Sensors.others.map(o => ({ name: o.name + (o.label.startsWith("temp") ? "" : " · " + o.label),
+                                                           temp: o.temp, high: o.high, icon: 0xF050F }))]
+                }
 
                 delegate: RowLayout {
                     id: sensorRow

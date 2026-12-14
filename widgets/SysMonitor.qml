@@ -208,11 +208,16 @@ BarPopupButton {
             radius: 2
             color: meter.fillColor
 
+            // Each animation redraws the whole bar at the frame rate for
+            // 400 ms of every 2 s sample (about 2% of a core with two
+            // monitors), so the desktop skips them.
             Behavior on height {
+                enabled: !Host.desktop
                 NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
             }
 
             Behavior on color {
+                enabled: !Host.desktop
                 ColorAnimation { duration: 400 }
             }
         }

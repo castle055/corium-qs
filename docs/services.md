@@ -390,9 +390,12 @@ between them.
 ## Sensors
 
 [`services/Sensors.qml`](../services/Sensors.qml) — temperatures every 3 s:
-one shell script lists every `/sys/class/hwmon/*/temp*_input` with its chip
-name, the device's model (drives), the label and the crit/max limit, then asks
-`nvidia-smi --query-gpu=…` for the first NVIDIA GPU.
+a single `grep -sH .` over every hwmon chip's name, device model (drives) and
+`temp*_input/_label/_crit/_max` file (one process per reading, however many
+sensors there are). The GPU comes from one long-running `nvidia-smi
+--query-gpu=… -lms 3000`, since starting nvidia-smi is the expensive part;
+it's restarted a minute after it exits (or immediately fails, with no NVIDIA
+GPU).
 
 ```
 cpuTemp / cpuAvailable   k10temp Tctl/Tdie, zenpower, or coretemp "Package id 0"; NaN without a driver

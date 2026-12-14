@@ -219,6 +219,11 @@ Singleton {
     readonly property string mermaidDir: Quickshell.env("HOME") + "/.cache/quickshell/corium/mermaid/"
     // Callbacks waiting for a diagram being rendered, by PNG path.
     property var pendingDiagrams: ({})
+    // Diagrams waiting their turn: [{ pngPath, source }]. Each render starts
+    // a headless Chrome, so they run one at a time (a note with ten diagrams
+    // would otherwise start ten browsers at once).
+    property var diagramQueue: []
+    property bool diagramRunning: false
 
     // Renders a Mermaid diagram to a PNG (2× scale, dark theme, transparent)
     // with mermaid-cli (`mmdc`), using an installed Chrome/Chromium if there
@@ -231,6 +236,15 @@ Singleton {
             return
         }
         pendingDiagrams[pngPath] = [callback]
+        diagramQueue.push({ pngPath: pngPath, source: source })
+        renderNextDiagram()
+    }
+
+    function renderNextDiagram() {
+        if (diagramRunning || diagramQueue.length === 0)
+            return
+        diagramRunning = true
+        const { pngPath, source } = diagramQueue.shift()
         run(["sh", "-c",
              "[ -s \"$3\" ] && exit 0\n"
              + "PATH=\"$HOME/.local/bin:$HOME/.npm-global/bin:$PATH\"\n"
@@ -256,6 +270,8 @@ Singleton {
                     console.warn("Could not render a Mermaid diagram: " + stderr.trim())
                 for (const waiting of callbacks)
                     waiting(problem ? "" : pngPath, problem)
+                diagramRunning = false
+                renderNextDiagram()
             })
     }
 

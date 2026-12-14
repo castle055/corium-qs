@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import "utils"
 import "sysmon"
 import "connectivity"
@@ -137,8 +138,12 @@ BarPopupButton {
                     font.pixelSize: 13
                 }
 
+                // Cards are updated in place on each reading.
                 Repeater {
-                    model: Network.interfaces
+                    model: ScriptModel {
+                        objectProp: "name"
+                        values: Network.interfaces
+                    }
 
                     delegate: Rectangle {
                         id: card
