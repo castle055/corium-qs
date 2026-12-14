@@ -87,9 +87,14 @@ installed (`helpers/README.md`) and says so until it is.
 
 ## Temperatures (desktop)
 
-[`widgets/Temperatures.qml`](../widgets/Temperatures.qml) — "CPU 52°  GPU 44°"
-in the bar, amber from 80 °C and red from 90 °C; either is left out if there's
-no reading. The popup has CPU and GPU graphs (the GPU card adds load, power and
+[`widgets/Temperatures.qml`](../widgets/Temperatures.qml) — a CPU icon
+(`md-cpu_64_bit`, not the plain chip the system monitor uses) and a graphics
+card icon (`md-expansion_card_variant`), each with a thermometer
+([`sysmon/Thermometer.qml`](../widgets/sysmon/Thermometer.qml): a thin tube
+like the system monitor's meters on a round bulb) that's empty at 30 °C and
+full at 95 °C, blue (CPU) or green (GPU), amber from 80 °C and red from
+90 °C. Either is left out if there's no reading; the exact values are in the
+popup. The popup has CPU and GPU graphs (the GPU card adds load, power and
 fan, then a VRAM bar) and every other sensor (drives with their limit, network
 chip, …), from the [`Sensors`](services.md#sensors) service. If there's no CPU
 sensor it says how to load `k10temp`.
