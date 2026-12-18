@@ -7,13 +7,14 @@ import "utils"
 import "sysmon"
 import "../services"
 
-// Desktop: CPU and GPU temperatures in the bar as thermometers (empty at
-// 30 °C, full at 95 °C; amber from 80 °C and red from 90 °C). The popup has their history, the GPU's load, power, fan and
-// memory, and every other sensor (drives, network chip, …).
+// Desktop: the CPU temperature in the bar as a thermometer (empty at 30 °C,
+// full at 95 °C; amber from 80 °C and red from 90 °C). The popup has the CPU
+// and GPU history, the GPU's load, power, fan and memory, and every other
+// sensor (drives, network chip, …).
 BarPopupButton {
     id: root
 
-    implicitWidth: barRow.implicitWidth + 24
+    implicitWidth: barRow.implicitWidth + 8
     implicitHeight: Host.barHeight
 
     readonly property color cpuColor: "#80bfff"
@@ -41,56 +42,24 @@ BarPopupButton {
         return isNaN(temp) || temp < 0 ? 0 : Math.max(0, Math.min(1, (temp - 30) / 65))
     }
 
+    // Centred with little padding, so the thermometer sits close to the
+    // system monitor (DesktopBar puts the two together with no spacing).
     Row {
         id: barRow
 
         anchors.centerIn: parent
-        spacing: 10
 
-        Row {
+        Thermometer {
             anchors.verticalCenter: parent.verticalCenter
             visible: Sensors.cpuAvailable
-            spacing: 4
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: String.fromCodePoint(0xF0EE0)   // cpu-64-bit
-                color: "white"
-                font.pixelSize: 18
-                font.family: "NotoSans Nerd Font Propo"
-            }
-
-            Thermometer {
-                anchors.verticalCenter: parent.verticalCenter
-                value: root.fraction(Sensors.cpuTemp)
-                fillColor: root.levelColor(Sensors.cpuTemp, root.cpuColor)
-            }
+            value: root.fraction(Sensors.cpuTemp)
+            fillColor: root.levelColor(Sensors.cpuTemp, root.cpuColor)
         }
 
-        Row {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: Sensors.gpu !== null
-            spacing: 4
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: String.fromCodePoint(0xF0FB2)   // expansion-card-variant (a graphics card)
-                color: "white"
-                font.pixelSize: 18
-                font.family: "NotoSans Nerd Font Propo"
-            }
-
-            Thermometer {
-                anchors.verticalCenter: parent.verticalCenter
-                value: root.fraction(Sensors.gpuTemp)
-                fillColor: root.levelColor(Sensors.gpuTemp, root.gpuColor)
-            }
-        }
-
-        // Nothing to show at all.
+        // No CPU reading: a plain icon so the popup can still be opened.
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            visible: !Sensors.cpuAvailable && Sensors.gpu === null
+            visible: !Sensors.cpuAvailable
             text: String.fromCodePoint(0xF050F)   // thermometer
             color: "gray"
             font.pixelSize: 16

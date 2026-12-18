@@ -73,12 +73,19 @@ Scope {
                     Audio {
                         Layout.fillHeight: true
                     }
-                    Temperatures {
+                    // Together, so the thermometer reads as part of the
+                    // system monitor.
+                    RowLayout {
                         Layout.fillHeight: true
-                    }
-                    SysMonitor {
-                        Layout.fillHeight: true
-                        screen: bar.screen
+                        spacing: 0
+
+                        SysMonitor {
+                            Layout.fillHeight: true
+                            screen: bar.screen
+                        }
+                        Temperatures {
+                            Layout.fillHeight: true
+                        }
                     }
                 }
 

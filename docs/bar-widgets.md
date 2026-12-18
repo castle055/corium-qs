@@ -87,13 +87,15 @@ installed (`helpers/README.md`) and says so until it is.
 
 ## Temperatures (desktop)
 
-[`widgets/Temperatures.qml`](../widgets/Temperatures.qml) — a CPU icon
-(`md-cpu_64_bit`, not the plain chip the system monitor uses) and a graphics
-card icon (`md-expansion_card_variant`), each with a thermometer
-([`sysmon/Thermometer.qml`](../widgets/sysmon/Thermometer.qml): a thin tube
-like the system monitor's meters on a round bulb) that's empty at 30 °C and
-full at 95 °C, blue (CPU) or green (GPU), amber from 80 °C and red from
-90 °C. Either is left out if there's no reading; the exact values are in the
+[`widgets/Temperatures.qml`](../widgets/Temperatures.qml) — a bare CPU
+thermometer ([`sysmon/Thermometer.qml`](../widgets/sysmon/Thermometer.qml): a
+glass thermometer: a 4 px tube on an 8 px bulb with a 1 px grey edge and a 2
+px column of liquid inside, 18 px tall like the system monitor's meters), with
+no icon, centred in a narrow button (4 px each side) placed with no spacing
+just right of the system monitor so it reads as part of it. It's empty at 30
+°C and full at 95 °C, blue, amber from 80 °C and red from 90 °C. The GPU isn't
+in the bar, to keep it uncluttered; it's only in the popup. Without a CPU
+reading the bar shows a grey thermometer icon. The exact values are in the
 popup. The popup has CPU and GPU graphs (the GPU card adds load, power and
 fan, then a VRAM bar) and every other sensor (drives with their limit, network
 chip, …), from the [`Sensors`](services.md#sensors) service. If there's no CPU
