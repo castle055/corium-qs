@@ -71,7 +71,7 @@ BarPopupButton {
     }
 
     visible: player !== null
-    implicitWidth: visible ? barRow.implicitWidth + 24 : 0
+    implicitWidth: visible ? barRow.implicitWidth + 2 * Host.buttonPadding : 0
     implicitHeight: Host.barHeight
 
     function glyph(codepoint) {

@@ -8,7 +8,7 @@ import "connectivity"
 BarPopupButton {
     id: root
 
-    implicitWidth: barRow.implicitWidth + 24
+    implicitWidth: barRow.implicitWidth + 2 * Host.buttonPadding
     implicitHeight: Host.barHeight
 
     // The Wi-Fi and VPN pages have text fields.

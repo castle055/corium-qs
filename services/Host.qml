@@ -33,6 +33,10 @@ Singleton {
     // Height of the bar, and of the strip popups leave free at the top.
     readonly property int barHeight: desktop ? 34 : 48
 
+    // Padding either side of a bar button's content: dense on the desktop,
+    // roomier for touch on the tablet.
+    readonly property int buttonPadding: desktop ? 6 : 12
+
     // ---- Workspaces ----
 
     // The workspaces each monitor's bar shows: Hyprland's workspace rules give

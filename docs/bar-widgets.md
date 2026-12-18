@@ -2,7 +2,20 @@
 
 Left to right, as laid out in [`widgets/TabletBar.qml`](../widgets/TabletBar.qml).
 The desktop's [`widgets/DesktopBar.qml`](../widgets/DesktopBar.qml) uses a
-subset of them, plus the [window list](#window-list-desktop). For the
+subset of them, plus the [window list](#window-list-desktop). Its right side
+is in groups split by thin lines
+([`utils/BarSeparator.qml`](../widgets/utils/BarSeparator.qml): 1 × 14 px,
+`#333`), with no spacing inside a group: media | tray | audio, network |
+system monitor, thermometer | email, notifications, clock. The tablet's is
+grouped the same way, with taller lines (20 px) for its 48 px bar:
+screenshot, keyboard | tray | connectivity, brightness, audio | battery,
+system monitor | notifications, clock. A separator next to an empty group
+(nothing playing, no tray icons) is hidden. Every button on
+the right has `Host.buttonPadding` either side of its content (6 px on the
+desktop, 12 on the tablet; the tray gets it as layout margins), so the gaps
+are set by that alone; on the tablet the icon buttons stay square and Audio
+stays 60 px wide for touch. The desktop's launchers on the left keep 12 px. Audio's percentage
+has room for "100%" so the button doesn't change width with the volume. For the
 `BarPopupButton` / `OrganicPopUp` mechanics they share, see
 [architecture.md](architecture.md#the-popup-pattern).
 
@@ -91,7 +104,7 @@ installed (`helpers/README.md`) and says so until it is.
 thermometer ([`sysmon/Thermometer.qml`](../widgets/sysmon/Thermometer.qml): a
 glass thermometer: a 4 px tube on an 8 px bulb with a 1 px grey edge and a 2
 px column of liquid inside, 18 px tall like the system monitor's meters), with
-no icon, centred in a narrow button (4 px each side) placed with no spacing
+no icon, centred in its button (`Host.buttonPadding` each side) placed with no spacing
 just right of the system monitor so it reads as part of it. It's empty at 30
 °C and full at 95 °C, blue, amber from 80 °C and red from 90 °C. The GPU isn't
 in the bar, to keep it uncluttered; it's only in the popup. Without a CPU
@@ -340,10 +353,12 @@ lives in a scratchpad.
 - **Click**: if Thunderbird is running, show or hide the scratchpad
   (`hl.dsp.workspace.toggle_special("email")`); otherwise start
   `/usr/bin/thunderbird`. (The keybinding in `kb/main.lua` does the same.)
-- **Look** (waybar's three classes): a blue pill behind a dark envelope while
-  the scratchpad is showing (`special-active`), a white envelope while
-  Thunderbird runs (`special-inactive`), a grey one when it doesn't
-  (`special-closed`). The envelope is filled while there's unread mail.
+- **Look** (waybar's three classes): while the scratchpad is showing
+  (`special-active`) the button gets the dark `#222222` background an open
+  popup button has; the envelope is white while Thunderbird runs
+  (`special-inactive`) and grey when it doesn't (`special-closed`). It's
+  filled while there's unread mail. It's first in the group with notifications
+  and the clock.
 - **Badge**: unread messages in all inboxes, as Thunderbird last wrote them
   to its folder summaries.
 ---

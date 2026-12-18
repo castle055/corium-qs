@@ -13,7 +13,7 @@ BarPopupButton {
 
     property var screen
 
-    implicitWidth: content.implicitWidth + 24
+    implicitWidth: content.implicitWidth + 2 * Host.buttonPadding
     implicitHeight: Host.barHeight
 
     fullHeight: true

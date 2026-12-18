@@ -21,7 +21,9 @@ BarPopupButton {
 
     readonly property string iconFont: "NotoSans Nerd Font Propo"
 
-    implicitWidth: Host.barHeight
+    // On the desktop, Host.buttonPadding either side of the bell like the
+    // other bar buttons; on the tablet, square for touch.
+    implicitWidth: Host.desktop ? bell.implicitWidth + 2 * Host.buttonPadding : Host.barHeight
     implicitHeight: Host.barHeight
 
     visible: Dunst.available

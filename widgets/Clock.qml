@@ -9,7 +9,7 @@ import "timers"
 BarPopupButton {
     id: root
 
-    implicitWidth: barRow.implicitWidth + 24
+    implicitWidth: barRow.implicitWidth + 2 * Host.buttonPadding
     implicitHeight: Host.barHeight
 
     // The timers page has a name field.

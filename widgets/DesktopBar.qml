@@ -7,7 +7,8 @@ import "utils"
 
 // The bar on the desktop: no touch, brightness, battery, on-screen keyboard
 // or Xournal++ tabs. The middle shows the windows on the monitor's workspace;
-// NetworkStatus and Temperatures are desktop-only widgets.
+// NetworkStatus and Temperatures are desktop-only widgets. The right side
+// is in groups split by thin lines.
 Scope {
     Variants {
         model: Quickshell.screens
@@ -62,49 +63,72 @@ Scope {
                     screen: bar.screen
                 }
 
-                Media {
-                    Layout.fillHeight: true
-                }
-
+                // The right side, in groups split by thin lines: what's
+                // playing | the tray | controls | health | attention and
+                // the time. No spacing inside a group; every button has
+                // Host.buttonPadding either side.
                 RowLayout {
-                    NetworkStatus {
+                    Layout.fillHeight: true
+                    spacing: 0
+
+                    Media {
+                        id: media
+
                         Layout.fillHeight: true
                     }
+
+                    BarSeparator {
+                        visible: media.visible
+                    }
+
+                    // The tray's icons have no padding of their own. Not
+                    // hidden when empty (a hidden Row stops laying out its
+                    // icons, so it would never come back); it's just 0 wide.
+                    SysTray {
+                        id: tray
+
+                        readonly property bool empty: implicitWidth === 0
+
+                        Layout.fillHeight: true
+                        Layout.leftMargin: empty ? 0 : Host.buttonPadding
+                        Layout.rightMargin: empty ? 0 : Host.buttonPadding
+                        panelWindow: bar
+                    }
+
+                    BarSeparator {
+                        visible: !tray.empty
+                    }
+
                     Audio {
                         Layout.fillHeight: true
                     }
-                    // Together, so the thermometer reads as part of the
-                    // system monitor.
-                    RowLayout {
+                    NetworkStatus {
                         Layout.fillHeight: true
-                        spacing: 0
-
-                        SysMonitor {
-                            Layout.fillHeight: true
-                            screen: bar.screen
-                        }
-                        Temperatures {
-                            Layout.fillHeight: true
-                        }
                     }
-                }
 
-                SysTray {
-                    Layout.fillHeight: true
-                    panelWindow: bar
-                }
+                    BarSeparator {}
 
-                Email {
-                    Layout.fillHeight: true
-                }
+                    // The thermometer reads as part of the system monitor.
+                    SysMonitor {
+                        Layout.fillHeight: true
+                        screen: bar.screen
+                    }
+                    Temperatures {
+                        Layout.fillHeight: true
+                    }
 
-                Notifications {
-                    Layout.fillHeight: true
-                    screen: bar.screen
-                }
+                    BarSeparator {}
 
-                Clock {
-                    Layout.fillHeight: true
+                    Email {
+                        Layout.fillHeight: true
+                    }
+                    Notifications {
+                        Layout.fillHeight: true
+                        screen: bar.screen
+                    }
+                    Clock {
+                        Layout.fillHeight: true
+                    }
                 }
             }
 

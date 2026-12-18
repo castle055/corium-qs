@@ -3,26 +3,25 @@ import "../services"
 
 // Desktop: Thunderbird, like the waybar email module it replaces. Click to
 // show or hide Thunderbird's scratchpad (`special:email`), or to start
-// Thunderbird if it isn't running. The envelope sits on a blue pill while
-// the scratchpad is showing, is white while Thunderbird runs, and grey when
-// it doesn't. A badge counts unread messages in the inboxes. See
-// services/Thunderbird.qml.
+// Thunderbird if it isn't running. While the scratchpad is showing the
+// button gets the same dark background as an open popup button; the
+// envelope is white while Thunderbird runs and grey when it doesn't. A
+// badge counts unread messages in the inboxes. See services/Thunderbird.qml.
 Item {
     id: root
 
     readonly property string iconFont: "NotoSans Nerd Font Propo"
 
-    implicitWidth: Host.barHeight + 4
+    // Host.buttonPadding either side of the envelope, like the other bar
+    // buttons.
+    implicitWidth: envelope.implicitWidth + 2 * Host.buttonPadding
     implicitHeight: Host.barHeight
 
-    // The scratchpad is showing.
+    // The scratchpad is showing: like BarPopupButton with its popup open.
     Rectangle {
-        anchors.centerIn: parent
-        width: envelope.implicitWidth + 18
-        height: Host.barHeight - 10
-        radius: height / 2
+        anchors.fill: parent
         visible: Thunderbird.shown
-        color: mouse.pressed ? "#99ccff" : "#80bfff"
+        color: "#222222"
     }
 
     Text {
@@ -30,7 +29,7 @@ Item {
 
         anchors.centerIn: parent
         text: String.fromCodePoint(Thunderbird.unread > 0 ? 0xF01EE : 0xF01F0)   // email / email-outline
-        color: Thunderbird.shown ? "#202020" : Thunderbird.running ? "white" : "#555555"
+        color: Thunderbird.running ? "white" : "#555555"
         font.pixelSize: 18
         font.family: root.iconFont
     }
@@ -44,8 +43,6 @@ Item {
         height: 14
         radius: 7
         color: "#80bfff"
-        border.width: Thunderbird.shown ? 1 : 0
-        border.color: "#202020"
 
         Text {
             id: count
@@ -59,8 +56,6 @@ Item {
     }
 
     MouseArea {
-        id: mouse
-
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: Thunderbird.toggle()

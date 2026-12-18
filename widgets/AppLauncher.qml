@@ -8,7 +8,9 @@ import "../services"
 BarPopupButton {
     id: root
 
-    implicitWidth: Host.barHeight
+    // On the desktop, 12 px either side of the icon like the other bar
+    // buttons; on the tablet, square for touch.
+    implicitWidth: Host.desktop ? icon.implicitWidth + 24 : Host.barHeight
     implicitHeight: Host.barHeight
 
     leftSide: true
@@ -29,6 +31,8 @@ BarPopupButton {
         spacing: 0
 
         Text {
+            id: icon
+
             anchors.verticalCenter: parent.verticalCenter
             text: "󱓟"
             color: "white"

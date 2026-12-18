@@ -16,8 +16,18 @@ BarPopupButton {
 
   //    return 70
   //}
-    implicitWidth: 60
+    // On the desktop, Host.buttonPadding either side like the other bar
+    // buttons; on the tablet, a fixed 60 px.
+    implicitWidth: Host.desktop ? content.implicitWidth + 2 * Host.buttonPadding : 60
     implicitHeight: Host.barHeight
+
+    // Room for "100%", so the button doesn't change width as the volume does.
+    TextMetrics {
+        id: widest
+
+        text: "100%"
+        font.pixelSize: 10
+    }
 
     // The currently active output device.
     property var sink: Pipewire.defaultAudioSink
@@ -27,6 +37,8 @@ BarPopupButton {
     }
 
     Row {
+        id: content
+
         anchors.centerIn: parent
         spacing: 0
 
@@ -67,6 +79,7 @@ BarPopupButton {
                 "%"
             }
 
+            width: Host.desktop && text !== "" ? Math.ceil(widest.advanceWidth) : implicitWidth
             color: "white"
             font.pixelSize: 10
         }

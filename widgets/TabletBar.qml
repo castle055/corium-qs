@@ -64,15 +64,43 @@ Scope {
               //    Layout.fillWidth: true
               //}
 
+                // The right side, in groups split by thin lines like the
+                // desktop's: tools | the tray | controls | power and health |
+                // attention and the time. No spacing inside a group; the
+                // buttons stay big enough to tap.
                 RowLayout {
+                    Layout.fillHeight: true
+                    spacing: 0
+
                     ScreenshotTool {
+                        Layout.fillHeight: true
                     }
                     OnScreenKeyboardToggle {
                         id: oskToggle
-                    }
-                }
 
-                RowLayout {
+                        Layout.fillHeight: true
+                    }
+
+                    BarSeparator {}
+
+                    // The tray's icons have no padding of their own. Not
+                    // hidden when empty (a hidden Row stops laying out its
+                    // icons, so it would never come back); it's just 0 wide.
+                    SysTray {
+                        id: tray
+
+                        readonly property bool empty: implicitWidth === 0
+
+                        Layout.fillHeight: true
+                        Layout.leftMargin: empty ? 0 : Host.buttonPadding
+                        Layout.rightMargin: empty ? 0 : Host.buttonPadding
+                        panelWindow: bar
+                    }
+
+                    BarSeparator {
+                        visible: !tray.empty
+                    }
+
                     Connectivity {
                         Layout.fillHeight: true
                     }
@@ -82,6 +110,9 @@ Scope {
                     Audio {
                         Layout.fillHeight: true
                     }
+
+                    BarSeparator {}
+
                     Battery {
                         Layout.fillHeight: true
                     }
@@ -89,20 +120,16 @@ Scope {
                         Layout.fillHeight: true
                         screen: bar.screen
                     }
-                }
 
-                SysTray {
-                    Layout.fillHeight: true
-                    panelWindow: bar
-                }
+                    BarSeparator {}
 
-                Notifications {
-                    Layout.fillHeight: true
-                    screen: bar.screen
-                }
-
-                Clock {
-                    Layout.fillHeight: true
+                    Notifications {
+                        Layout.fillHeight: true
+                        screen: bar.screen
+                    }
+                    Clock {
+                        Layout.fillHeight: true
+                    }
                 }
             }
 

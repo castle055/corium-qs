@@ -14,7 +14,7 @@ import "../services"
 BarPopupButton {
     id: root
 
-    implicitWidth: barRow.implicitWidth + 8
+    implicitWidth: barRow.implicitWidth + 2 * Host.buttonPadding
     implicitHeight: Host.barHeight
 
     readonly property color cpuColor: "#80bfff"
@@ -42,8 +42,7 @@ BarPopupButton {
         return isNaN(temp) || temp < 0 ? 0 : Math.max(0, Math.min(1, (temp - 30) / 65))
     }
 
-    // Centred with little padding, so the thermometer sits close to the
-    // system monitor (DesktopBar puts the two together with no spacing).
+    // Host.buttonPadding either side, like the other bar buttons.
     Row {
         id: barRow
 
