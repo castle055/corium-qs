@@ -14,3 +14,4 @@ singleton Network 1.0 Network.qml
 singleton Sensors 1.0 Sensors.qml
 singleton Dunst 1.0 Dunst.qml
 singleton Thunderbird 1.0 Thunderbird.qml
+singleton Tailscale 1.0 Tailscale.qml

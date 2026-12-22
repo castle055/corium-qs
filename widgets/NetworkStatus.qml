@@ -78,9 +78,9 @@ BarPopupButton {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            visible: Vpn.anyConnected || Vpn.anyPending
+            visible: vpnPage.tunnelUp || Vpn.anyPending
             text: vpnPage.statusIcon
-            color: Vpn.anyConnected ? "white" : "#aaaaaa"
+            color: vpnPage.tunnelUp ? "white" : "#aaaaaa"
             font.pixelSize: 18
 
             SequentialAnimation on opacity {

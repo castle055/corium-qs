@@ -117,9 +117,9 @@ BarPopupButton {
 
         // Only while a VPN is up (or going up or down), so it takes no room otherwise.
         Text {
-            visible: Vpn.anyConnected || Vpn.anyPending
+            visible: vpnPage.tunnelUp || Vpn.anyPending
             text: vpnPage.statusIcon
-            color: Vpn.anyConnected ? "white" : "#aaaaaa"
+            color: vpnPage.tunnelUp ? "white" : "#aaaaaa"
             font.pixelSize: 18
 
             SequentialAnimation on opacity {

@@ -16,8 +16,10 @@ with three tabs in its popup:
 Bluetooth icon side by side. Bluetooth is white with a "connected" glyph when
 a device is connected, light grey when on, grey with a crossed-out glyph when
 off or when BlueZ isn't running. In airplane mode both are replaced by an
-airplane. While a VPN is connected (or connecting, pulsing), a shield follows
-them; it's hidden otherwise.
+airplane. While a VPN is connected (or connecting, pulsing), or Tailscale
+sends your traffic through an exit node, a shield follows them; it's hidden
+otherwise (`vpnPage.tunnelUp`). Tailscale being up without an exit node
+doesn't count, since only tailnet traffic goes through it.
 
 **Popup** (400 px, keyboard focus for the text fields):
 
@@ -351,13 +353,43 @@ The connect call has **no timeout**: an SSO login takes as long as you take
 in the browser, and the helper runs as root, so it couldn't be stopped from
 here anyway.
 
+### Tailscale
+
+[`services/Tailscale.qml`](../services/Tailscale.qml), shown as a card at the
+top of the list page ([`widgets/connectivity/TailscaleSection.qml`](../widgets/connectivity/TailscaleSection.qml)),
+hidden when `tailscale` isn't installed. It isn't a profile: tailscaled is a
+daemon that keeps `tailscale0` whether it's up or down, so the interface says
+nothing, and switching needs no helper.
+
+- **State** from `tailscale status --json`: `BackendState` (`Running`,
+  `Stopped`, `NeedsLogin`, …), the tailnet name, this machine, the peers
+  (online first), which are exit node options and which one is in use, and
+  `Health` messages. Re-read 300 ms after any output of `tailscale debug
+  watch-ipn --peer-patches=false` (the daemon's change feed, one long-lived
+  process), and every 5 s while the tab is shown (`Tailscale.watching`) so
+  devices' online state stays current. Without tailscaled, watch-ipn exits
+  and is retried every 15 s.
+- **Actions**: `tailscale up`, `tailscale down`, `tailscale set
+  --exit-node=<ip>` (empty for none). These run as you, so you have to be
+  tailscaled's operator, once: `sudo tailscale set --operator=$USER`. Without
+  that they fail with "access denied", and the card shows that command.
+  Signing in: "Sign in" runs `tailscale up`, which waits for the login; the
+  `AuthURL` from the next status read is opened in the browser.
+- **Card**: switch, state (tailnet · this machine's IPv4), health warnings,
+  this device, an exit node picker (only if the tailnet has exit nodes), and
+  a collapsible device list (online dot, name, OS or "Exit node", last seen
+  for offline ones). Clicking a device copies its IPv4, the button its
+  MagicDNS name (`wl-copy`).
+
+The quick toggle tile still only connects and disconnects profiles.
+
 ### UI ([`widgets/connectivity/VpnPage.qml`](../widgets/connectivity/VpnPage.qml))
 
 Three pages inside the tab, `list`, `details` and `edit`.
 
 - **Header**: status text, a warning while `/usr/local/bin/corium-vpn` isn't
   installed (rechecked whenever the tab is shown), and the last message.
-- **List**: one row per profile (name, type and server, state). Tap →
+- **List**: the Tailscale card (above), then one row per profile (name, type and server, state). Tap →
   connect, or the details page if it's connected, busy or needs a password.
   "Add VPN…" opens the form.
 - **Details**: Connect/Disconnect, a password field when the profile has a

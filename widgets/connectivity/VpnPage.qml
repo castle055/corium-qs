@@ -6,8 +6,8 @@ import QtQuick.Layouts
 import "../utils"
 import "../../services"
 
-// The VPN tab of the connectivity popup: the saved VPNs, a page per VPN, and
-// a form for adding or editing one.
+// The VPN tab of the connectivity popup: Tailscale (TailscaleSection.qml),
+// the saved VPNs, a page per VPN, and a form for adding or editing one.
 ColumnLayout {
     id: root
 
@@ -34,8 +34,14 @@ ColumnLayout {
         return String.fromCodePoint(codepoint)
     }
 
+    // A tunnel carries traffic: a profile is connected, or Tailscale sends
+    // everything through an exit node. (Tailscale merely being up doesn't
+    // count: it only reaches the tailnet.)
+    readonly property var tailscaleExitNode: Tailscale.running ? Tailscale.currentExitNode : null
+    readonly property bool tunnelUp: Vpn.anyConnected || tailscaleExitNode !== null
+
     // Also shown in the bar and on the quick toggle.
-    readonly property string statusIcon: icon(Vpn.anyConnected ? 0xF099D : 0xF099E)
+    readonly property string statusIcon: icon(tunnelUp ? 0xF099D : 0xF099E)
 
     // For the quick toggle.
     readonly property string shortStatus: {
@@ -50,11 +56,11 @@ ColumnLayout {
     }
 
     readonly property string statusText: {
-        const connected = Vpn.connectedProfiles
-        if (connected.length === 1)
-            return "Connected to " + connected[0].name
-        if (connected.length > 1)
-            return "Connected to " + connected.map(p => p.name).join(", ")
+        const names = Vpn.connectedProfiles.map(p => p.name)
+        if (tailscaleExitNode)
+            names.push(tailscaleExitNode.name + " (Tailscale exit node)")
+        if (names.length > 0)
+            return "Connected to " + names.join(", ")
         return Vpn.profiles.length === 0 ? "No VPNs yet" : "Not connected"
     }
 
@@ -288,6 +294,16 @@ ColumnLayout {
         color: root.messageIsError ? "#ff5555" : "#aaaaaa"
         font.pixelSize: 12
         wrapMode: Text.Wrap
+    }
+
+    // ------------------------------------------------------
+    // Tailscale
+    // ------------------------------------------------------
+
+    TailscaleSection {
+        Layout.fillWidth: true
+        visible: root.page === "list" && Tailscale.installed
+        active: root.active && visible
     }
 
     // ------------------------------------------------------

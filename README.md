@@ -34,7 +34,8 @@ From left to right:
 - **Screenshot** and **on-screen keyboard** toggle buttons.
 - **Connectivity**: Wi-Fi (network list, connecting including 802.1X/eduroam,
   connection details) through iwd, Bluetooth devices through BlueZ, VPNs
-  (GlobalProtect, OpenConnect-supported VPNs such as AnyConnect, WireGuard),
+  (GlobalProtect, OpenConnect-supported VPNs such as AnyConnect, WireGuard,
+  and Tailscale with its exit nodes and devices),
   and an airplane mode toggle.
 - **Brightness**, **audio** (volume and mute) and **battery**.
 - **System monitor**: CPU, memory and swap bars, with graphs, a process list
@@ -81,6 +82,8 @@ directly:
   [helpers/README.md](helpers/README.md#corium-vpn)), `pkexec`, and whichever
   of `globalprotect-openconnect`, `openconnect` and
   `wireguard-tools` your VPNs need
+- Tailscale (optional): `tailscale` with `tailscaled` running, set up once with
+  `sudo tailscale set --operator=$USER`; `wl-clipboard` for copying addresses
 - `brightnessctl`
 - PipeWire (audio, and `pw-play` for the timer alarm)
 - UPower (battery) and power-profiles-daemon (power profile buttons)

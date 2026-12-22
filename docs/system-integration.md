@@ -22,6 +22,8 @@ silently stops working after a system update or on a new machine.
 | `gpclient`, `gpauth` | globalprotect-openconnect | corium-vpn | GlobalProtect VPNs |
 | `openconnect` | openconnect | corium-vpn | AnyConnect, Fortinet, … VPNs |
 | `wg-quick` | wireguard-tools | corium-vpn | WireGuard VPNs |
+| `tailscale` (and `tailscaled` running, you as its operator) | tailscale | Tailscale | the Tailscale card in the VPN tab (hidden without it) |
+| `wl-copy` | wl-clipboard | Tailscale | copying a device's address |
 | BlueZ (via `Quickshell.Bluetooth`; `bluetooth.service` running) | bluez | BluetoothPage | Bluetooth tab |
 | `pkexec` + a polkit agent (e.g. `hyprpolkitagent`) | polkit | Iwd | saving 802.1X networks |
 | `openssl` | openssl | Iwd | 802.1X with a CA certificate file |

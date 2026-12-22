@@ -87,7 +87,8 @@ and hides itself when no player has a track. Middle-click plays or pauses.
 [`widgets/NetworkStatus.qml`](../widgets/NetworkStatus.qml) — replaces
 Connectivity on the desktop, which is wired only and has its links managed by
 dhcpcd. The bar shows a globe, crossed out and grey when there's no
-connection, and the VPN shield while a VPN is connected or connecting. The
+connection, and the VPN shield while a VPN is connected or connecting, or a
+Tailscale exit node is in use. The
 popup has two tabs. **Network** is read-only, from the
 [`Network`](services.md#network) service: a card per interface (state, link speed, IPv4/IPv6, gateway and DNS for the one the
 default route uses, MAC, traffic since boot; values are selectable for
