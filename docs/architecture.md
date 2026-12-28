@@ -21,8 +21,10 @@ The parts of Quickshell this config uses:
 | `Quickshell.statePath()` | Where state files go (`~/.local/state/quickshell/by-shell/<hash>/`) |
 | `Quickshell.shellDir` | Finding `helpers/build/…` relative to the config |
 | `ScriptModel` | Turning a JS array into a model that diffs nicely in `Repeater`s |
-| `Quickshell.Hyprland` | Workspaces, `Hyprland.dispatch` |
+| `Quickshell.Hyprland` | Workspaces, window list, `Hyprland.dispatch`, raw events (Thunderbird's scratchpad) |
 | `Quickshell.Services.Pipewire` | Audio |
+| `Quickshell.Services.Mpris` | Media (desktop) |
+| `Quickshell.Bluetooth` | Bluetooth tab (BlueZ) |
 | `Quickshell.Services.UPower` | Battery and power profiles |
 | `Quickshell.Services.SystemTray` | Tray icons |
 | `DesktopEntries` | App launcher |
@@ -46,25 +48,26 @@ shell.qml (Scope)
 │        │  ├─ AppLauncher      ─┘ (BarPopupButton, popup on the left, full height)
 │        │  ├─ Workspaces           (1–5)
 │        │  ├─ OpenNotebooks        (fills remaining width)
-│        │  ├─ ScreenshotTool, OnScreenKeyboardToggle
-│        │  ├─ Connectivity, Brightness, Audio, Battery, SysMonitor   (BarPopupButtons)
-│        │  ├─ SysTray
-│        │  ├─ Notifications        (dunst history)
-│        │  └─ Clock                (BarPopupButton)
+│        │  └─ RowLayout            (the right side, groups split by BarSeparators)
+│        │     ├─ ScreenshotTool, OnScreenKeyboardToggle
+│        │     ├─ SysTray
+│        │     ├─ Connectivity, Brightness, Audio   (BarPopupButtons)
+│        │     ├─ Battery, SysMonitor               (BarPopupButtons)
+│        │     └─ Notifications, Clock              (dunst history; BarPopupButtons)
 │        └─ PopupCloser             (ignores the keyboard toggle)
 └─ widgets/DesktopBar.qml (Scope)         Host.desktop
    └─ Variants over Quickshell.screens
       └─ PanelWindow "bar"  — 34 px tall
          ├─ RowLayout
-         │  ├─ NotebookLauncher, AppLauncher   (read-only PDF browser over ~/Notes)
+         │  ├─ NotebookLauncher, AppLauncher   (read-only PDF and Markdown browser over ~/Notes)
          │  ├─ Workspaces           (the monitor's 10: 1–10 or 11–20)
          │  ├─ WindowList           (windows on the monitor's workspace; fills remaining width)
-         │  ├─ Media                (MPRIS; hidden when nothing has a track)
-         │  ├─ NetworkStatus, Audio, Temperatures, SysMonitor   (NetworkStatus, Temperatures: desktop only)
-         │  ├─ SysTray
-         │  ├─ Email                (Thunderbird scratchpad, unread badge; desktop only)
-         │  ├─ Notifications        (dunst history)
-         │  └─ Clock
+         │  └─ RowLayout            (the right side, groups split by BarSeparators)
+         │     ├─ Media                       (MPRIS; hidden when nothing has a track)
+         │     ├─ SysTray
+         │     ├─ Audio, NetworkStatus        (NetworkStatus: desktop only)
+         │     ├─ SysMonitor, Temperatures    (Temperatures: desktop only)
+         │     └─ Email, Notifications, Clock (Email: Thunderbird scratchpad, desktop only)
          └─ PopupCloser
 ```
 
@@ -180,8 +183,9 @@ three ways:
 2. **A dynamically created `Process` per call**, wrapped in a
    `run(command, callback)` function that creates it from a `Component`, calls
    `callback(exitCode, stdout, stderr)` and destroys itself. `Iwd.qml`,
-   `Notebooks.qml` and `Xournalpp.qml` each have their own copy; Iwd's also supports stdin input
-   and a timeout. Use this when several calls may be in flight at once.
+   `Notebooks.qml`, `Xournalpp.qml`, `Vpn.qml`, `Tailscale.qml`, `Rfkill.qml`,
+   `Dunst.qml` and `ServicesPage.qml` each have their own copy (the callback's
+   arguments vary); Iwd's also supports stdin input and a timeout. Use this when several calls may be in flight at once.
 3. **`Quickshell.execDetached([...])`** when the result doesn't matter.
 
 Shell snippets are run as `["sh", "-c", script, "$0", "$1", …]` with values
@@ -190,7 +194,7 @@ that; it's what keeps file names with spaces/quotes from breaking things.
 
 ### Long-running children
 
-Two services keep a child process alive and react to its output line by line
+These services keep a child process alive and react to its output line by line
 with `SplitParser`:
 
 - `Iwd`: `gdbus monitor --system --dest net.connman.iwd` — any line → debounced refresh.
@@ -200,8 +204,12 @@ with `SplitParser`:
   — an inbox summary written → debounced recount of unread messages.
 - `Dunst`: `gdbus monitor --session --dest org.freedesktop.Notifications`
   — any line → debounced reread of the history.
+- `Vpn`: `ip monitor link` — any line → reread of the links 100 ms later.
+- `Rfkill`: `rfkill event` — any line → reread of `rfkill -J` 100 ms later.
+- `Tailscale`: `tailscale debug watch-ipn` — any output → `tailscale status
+  --json` 300 ms later.
 
-Both restart the child on a timer if it exits.
+Each restarts its child on a timer if it exits.
 
 ### Persisted state
 
@@ -287,6 +295,11 @@ every popup looks and behaves the same:
 | [`PasswordField`](../widgets/utils/PasswordField.qml) | `InputField` with hidden text and a show/hide eye | `revealed` |
 | [`TabSwitcher`](../widgets/utils/TabSwitcher.qml) | Row of equal tabs for switching popup pages | `model: [{ value, label }]`, `current`; signal `activated(value)` |
 | [`FillSlider`](../widgets/utils/FillSlider.qml) | Thick slider whose whole track is the handle | `icon`, `label`, plus `Slider`'s |
+
+`utils/` also holds the bar's own plumbing: `BarPopupButton`, `OrganicPopUp`
+and `PopupCloser` (above), and
+[`BarSeparator`](../widgets/utils/BarSeparator.qml), the thin line between
+groups on the bar's right side (see [bar-widgets.md](bar-widgets.md)).
 
 Import them with `import "utils"` from `widgets/`, or `import "../utils"` from
 its subfolders. `TabSwitcher` isn't called `TabBar` because that name is

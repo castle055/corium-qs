@@ -32,15 +32,15 @@ From left to right:
 - **Open notebooks**: notebooks open in Xournal++, each kept in its own
   `doc:` special workspace.
 - **Screenshot** and **on-screen keyboard** toggle buttons.
+- **System tray**.
 - **Connectivity**: Wi-Fi (network list, connecting including 802.1X/eduroam,
   connection details) through iwd, Bluetooth devices through BlueZ, VPNs
   (GlobalProtect, OpenConnect-supported VPNs such as AnyConnect, WireGuard,
-  and Tailscale with its exit nodes and devices),
-  and an airplane mode toggle.
+  and Tailscale with its exit nodes and devices, with a small bar icon while
+  it's on), and an airplane mode toggle.
 - **Brightness**, **audio** (volume and mute) and **battery**.
 - **System monitor**: CPU, memory and swap bars, with graphs, a process list
   and a page for managing `systemd --user` services.
-- **System tray**.
 - **Notifications**: dunst's history, with do-not-disturb.
 - **Clock**: popup with a calendar showing KOrganizer events, timers and a stopwatch.
 

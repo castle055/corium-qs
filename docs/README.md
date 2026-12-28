@@ -32,14 +32,14 @@ run it; these pages explain how it works.
 - Almost all system access is done by **running command-line tools** (`busctl`,
   `gdbus`, `brightnessctl`, `systemctl`, …) through Quickshell's
   `Process`, plus a few native Quickshell integrations (PipeWire, UPower,
-  system tray, Hyprland).
+  system tray, Hyprland, Bluetooth, MPRIS).
 - The one thing QML couldn't do is read KOrganizer's calendar, so that is a
   small C++/Qt program in `helpers/calendar/` that the clock talks to over
   stdin/stdout in JSON lines.
 - It's built for one touchscreen laptop (big touch targets, and it leans on
   rules in the Hyprland config, `~/.config/hypr/hyprland.lua`, for the
   notebook workspaces) and one desktop PC, which gets a slimmer bar, a
-  read-only PDF browser over `~/Notes` and a window list instead of the
+  read-only PDF and Markdown browser over `~/Notes` and a window list instead of the
   notebook tabs. What differs between them is in `services/Host.qml`.
 
 ## Repo map
@@ -49,7 +49,7 @@ shell.qml                     entry point; loads TabletBar or DesktopBar
 widgets/
   TabletBar.qml               the tablet's bar: one PanelWindow per screen, lays out everything
   DesktopBar.qml              the desktop's bar
-  NotebookLauncher.qml        notebooks popup (uses widgets/notebooks/); PDF browser on the desktop
+  NotebookLauncher.qml        notebooks popup (uses widgets/notebooks/); PDF and notes browser on the desktop
   AppLauncher.qml             application launcher popup
   Workspaces.qml              a range of workspaces (1–5 on the tablet, the monitor's 10 on the desktop)
   OpenNotebooks.qml           tabs for open Xournal++ windows (doc:* workspaces), tablet
@@ -69,11 +69,11 @@ widgets/
   SysTray.qml                 StatusNotifier tray
   Clock.qml                   clock; popup with calendar, timers, stopwatch
   Time.qml                    singleton: the "HH : MM" string shown in the bar
-  connectivity/               Wi-Fi, Bluetooth and VPN pages of the connectivity popup
+  connectivity/               Wi-Fi, Bluetooth and VPN pages (with the Tailscale card), and the bar's Tailscale icon
   notebooks/                  notebook browser components
   sysmon/                     system monitor pages and the graph
   timers/                     timers and stopwatch pages of the clock popup
-  utils/                      shared building blocks: BarPopupButton, OrganicPopUp, PopupCloser, FillSlider,
+  utils/                      shared building blocks: BarPopupButton, OrganicPopUp, PopupCloser, BarSeparator, FillSlider,
                               ActionButton, Chip, IconButton, Toggle, InputField,
                               PasswordField, TabSwitcher
 services/
@@ -83,6 +83,7 @@ services/
   Iwd.qml                     Wi-Fi via iwd's D-Bus API
   Rfkill.qml                  radio kill switches and airplane mode
   Vpn.qml                     VPN profiles; connects through the corium-vpn helper
+  Tailscale.qml               Tailscale state, exit node and devices, via the tailscale CLI
   LauncherState.qml           launcher favourites / recents (persisted)
   Timers.qml                  countdown timers (persisted)
   Stopwatch.qml               stopwatch (persisted)

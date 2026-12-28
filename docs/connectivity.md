@@ -19,7 +19,9 @@ off or when BlueZ isn't running. In airplane mode both are replaced by an
 airplane. While a VPN is connected (or connecting, pulsing), or Tailscale
 sends your traffic through an exit node, a shield follows them; it's hidden
 otherwise (`vpnPage.tunnelUp`). Tailscale being up without an exit node
-doesn't count, since only tailnet traffic goes through it.
+doesn't count, since only tailnet traffic goes through it. Instead, a smaller network glyph
+(`TailscaleIndicator`) shows whenever Tailscale is on, grey and pulsing while
+it turns on or off; the desktop's NetworkStatus shows it too.
 
 **Popup** (400 px, keyboard focus for the text fields):
 

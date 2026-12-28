@@ -50,9 +50,12 @@ CORIUM_HOST=desktop quickshell -c corium
 
 Copy [`ScreenshotTool.qml`](../widgets/ScreenshotTool.qml): a square
 `Host.barHeight` `Item`, a round press highlight, a glyph at 50 % opacity, and
-`execDetached` on click. Add it to the `RowLayout` in
+`execDetached` on click. Add it to the right-side `RowLayout` in
 [`TabletBar.qml`](../widgets/TabletBar.qml) and/or
-[`DesktopBar.qml`](../widgets/DesktopBar.qml).
+[`DesktopBar.qml`](../widgets/DesktopBar.qml), inside the group it belongs
+to (groups are split by `BarSeparator`s; see
+[bar-widgets.md](bar-widgets.md)). Use `Host.buttonPadding` either side of
+its content on the desktop, like the other buttons.
 
 ### Add a bar item with a popup
 
@@ -146,6 +149,8 @@ these are fixed yet.
     thumbnail code in `DirectoryPreview.qml`.
   - `BarPopupButton` imports `Quickshell.Services.Pipewire` and has an unused
     `wheel_acc` and empty hover handlers.
+  - `SysTray` logs "opening menu" on every click, and its tooltip never
+    shows (`hoverEnabled: false` on its `MouseArea`).
 - **Colours are literals** everywhere, in the shared controls too; see the
   palette in [architecture.md](architecture.md#visual-style).
 

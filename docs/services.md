@@ -3,7 +3,7 @@
 Singletons in [`services/`](../services), registered in
 [`services/qmldir`](../services/qmldir). Each section lists what the service
 exposes and how it gets its data. The two large ones have their own pages:
-[Iwd, Rfkill and Vpn → connectivity.md](connectivity.md), [CalendarEvents → calendar.md](calendar.md).
+[Iwd, Rfkill, Vpn and Tailscale → connectivity.md](connectivity.md), [CalendarEvents → calendar.md](calendar.md).
 
 | Service | Used by | Persists to |
 | --- | --- | --- |
@@ -14,10 +14,11 @@ exposes and how it gets its data. The two large ones have their own pages:
 | [`Iwd`](#iwd) | Connectivity (WifiPage) | — (iwd's own storage) |
 | [`Rfkill`](#rfkill) | Connectivity, BluetoothPage | `airplane.json` |
 | [`Vpn`](#vpn) | Connectivity and NetworkStatus (VpnPage) | `vpn.json` (profiles, last used) |
+| [`Tailscale`](#tailscale) | VpnPage (TailscaleSection), TailscaleIndicator in Connectivity and NetworkStatus | — (tailscaled's own state) |
 | [`CalendarEvents`](#calendarevents) | Clock | — |
 | [`Timers`](#timers) | Clock, TimersPage | `timers.json` |
 | [`Stopwatch`](#stopwatch) | StopwatchPage | `stopwatch.json` |
-| [`SystemStats`](#systemstats) | SysMonitor, ProcessesPage | — |
+| [`SystemStats`](#systemstats) | SysMonitor, ProcessesPage (`formatBytes` also in NetworkStatus, Temperatures) | — |
 | [`Network`](#network) | NetworkStatus (desktop) | — |
 | [`Sensors`](#sensors) | Temperatures (desktop) | — |
 | [`Thunderbird`](#thunderbird) | Email (desktop) | — |
@@ -254,6 +255,33 @@ connect(profile, password, cb)         pkexec corium-vpn up …; cb(ok, message)
 disconnect(profile, cb)
 details(profile, cb)                   { ipv4, ipv6, dns, domains, allTraffic, routes }
 ```
+
+---
+
+## Tailscale
+
+[`services/Tailscale.qml`](../services/Tailscale.qml) — whether Tailscale is
+up, the tailnet's devices and the exit node. Not a `Vpn` profile: tailscaled
+keeps `tailscale0` whether it's up or not, so the state comes from `tailscale
+status --json`. See [connectivity.md](connectivity.md#tailscale).
+
+```
+installed, daemonRunning               tailscale is on PATH / tailscaled answered the last read
+backendState                           NoState, NeedsLogin, NeedsMachineAuth, Stopped, Starting, Running
+running, needsLogin, authUrl
+tailnet, magicDnsSuffix, self          self: { name, dnsName, ips, os, online }
+peers                                  [{ id, name, dnsName, ips, os, online, exitNode, exitNodeOption, lastSeen }]
+exitNodes, currentExitNode             exit node options / the one in use, or null
+health                                 tailscaled's warnings
+pending                                "up" | "down" | "exit-node" while a command runs
+watching                               set by the VPN tab while shown: also reread every 5 s
+up(cb), down(cb), setExitNode(peer, cb)   cb(ok, message)
+copy(text)                             wl-copy
+```
+
+The bar's VPN shield counts Tailscale only while an exit node is in use
+(`VpnPage.tunnelUp`); `TailscaleIndicator` shows whenever it's `running`, and
+pulses while `pending` is `up`/`down` or the state is `Starting`.
 
 ---
 

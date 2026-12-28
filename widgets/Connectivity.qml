@@ -131,6 +131,11 @@ BarPopupButton {
                 NumberAnimation { to: 1; duration: 500 }
             }
         }
+
+        // Only while Tailscale is on (or turning on or off).
+        TailscaleIndicator {
+            anchors.verticalCenter: parent.verticalCenter
+        }
     }
 
     // ------------------------------------------------------------------

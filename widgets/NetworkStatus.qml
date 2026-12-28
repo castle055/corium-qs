@@ -9,7 +9,8 @@ import "connectivity"
 import "../services"
 
 // Desktop: the network's state in the bar (a globe, crossed out when there's
-// no connection, and a shield while a VPN is up). The popup has two tabs:
+// no connection, and a shield while a VPN is up, and
+// the Tailscale glyph while Tailscale is on). The popup has two tabs:
 // Network shows each interface's addresses, gateway, DNS and link speed, and
 // a throughput graph (read-only, see services/Network.qml; dhcpcd manages the
 // links); VPN is the tablet's VPN page (services/Vpn.qml).
@@ -91,6 +92,10 @@ BarPopupButton {
                 NumberAnimation { to: 0.3; duration: 500 }
                 NumberAnimation { to: 1; duration: 500 }
             }
+        }
+
+        TailscaleIndicator {
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 

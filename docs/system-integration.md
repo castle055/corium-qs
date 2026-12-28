@@ -8,7 +8,7 @@ silently stops working after a system update or on a new machine.
 | Program | Package (Arch) | Called from | What breaks without it |
 | --- | --- | --- | --- |
 | `quickshell` | quickshell | — | everything |
-| Hyprland (via `Quickshell.Hyprland`; `hyprctl` only for debugging) | hyprland | Workspaces, OpenNotebooks, WindowList, Xournalpp | workspaces, notebook tabs, window list, knowing which volumes are open |
+| Hyprland (via `Quickshell.Hyprland`), `hyprctl` | hyprland | Workspaces, OpenNotebooks, WindowList, Xournalpp, Thunderbird (`hyprctl monitors -j` once), Dunst (`hyprctl clients -j`) | workspaces, notebook tabs, window list, knowing which volumes are open, the email button, bringing up a notification's app |
 | `date` | coreutils | widgets/Time.qml | bar clock |
 | `cat`, `sh`, `test`, `mkdir`, `cp`, `mv`, `mktemp`, `stat`, `readlink`, `find`, `rm`, `xargs`, `tr`, `sed` | coreutils / findutils / sed | various | lots |
 | `busctl` | systemd | Iwd | Wi-Fi state |
@@ -22,7 +22,7 @@ silently stops working after a system update or on a new machine.
 | `gpclient`, `gpauth` | globalprotect-openconnect | corium-vpn | GlobalProtect VPNs |
 | `openconnect` | openconnect | corium-vpn | AnyConnect, Fortinet, … VPNs |
 | `wg-quick` | wireguard-tools | corium-vpn | WireGuard VPNs |
-| `tailscale` (and `tailscaled` running, you as its operator) | tailscale | Tailscale | the Tailscale card in the VPN tab (hidden without it) |
+| `tailscale` (and `tailscaled` running, you as its operator) | tailscale | Tailscale | the Tailscale card in the VPN tab and the bar's Tailscale icon (both hidden without it) |
 | `wl-copy` | wl-clipboard | Tailscale | copying a device's address |
 | BlueZ (via `Quickshell.Bluetooth`; `bluetooth.service` running) | bluez | BluetoothPage | Bluetooth tab |
 | `pkexec` + a polkit agent (e.g. `hyprpolkitagent`) | polkit | Iwd | saving 802.1X networks |
@@ -109,6 +109,9 @@ them:
   empty, and the launcher can't tell which volumes are open: opening one again
   starts a second window, and every open ends in the "hasn't opened" message
   instead of closing the popup. See [notebooks.md](notebooks.md#open-notebook-tabs).
+- **Email scratchpad:** a window rule that puts Thunderbird on the
+  `special:email` workspace. Without it the email button toggles an empty
+  scratchpad. See [bar-widgets.md](bar-widgets.md#email-desktop).
 - **Blur rule for the `launcher` layer namespace.** This was for the old
   `LauncherWindow.qml` (since deleted). The current popups (`OrganicPopUp`) don't set a
   namespace, so the rule doesn't match anything now.

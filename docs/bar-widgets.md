@@ -1,11 +1,13 @@
 # Bar widgets
 
-Left to right, as laid out in [`widgets/TabletBar.qml`](../widgets/TabletBar.qml).
-The desktop's [`widgets/DesktopBar.qml`](../widgets/DesktopBar.qml) uses a
-subset of them, plus the [window list](#window-list-desktop). Its right side
+One section per bar item. The order is set in
+[`widgets/TabletBar.qml`](../widgets/TabletBar.qml) and
+[`widgets/DesktopBar.qml`](../widgets/DesktopBar.qml). Both start with the
+notebook and app launchers and the workspaces; then the tablet has the
+open-notebook tabs and the desktop the [window list](#window-list-desktop). The desktop's right side
 is in groups split by thin lines
 ([`utils/BarSeparator.qml`](../widgets/utils/BarSeparator.qml): 1 × 14 px,
-`#333`), with no spacing inside a group: media | tray | audio, network |
+`#333`, 4 px margin either side), with no spacing inside a group: media | tray | audio, network |
 system monitor, thermometer | email, notifications, clock. The tablet's is
 grouped the same way, with taller lines (20 px) for its 48 px bar:
 screenshot, keyboard | tray | connectivity, brightness, audio | battery,
@@ -13,9 +15,10 @@ system monitor | notifications, clock. A separator next to an empty group
 (nothing playing, no tray icons) is hidden. Every button on
 the right has `Host.buttonPadding` either side of its content (6 px on the
 desktop, 12 on the tablet; the tray gets it as layout margins), so the gaps
-are set by that alone; on the tablet the icon buttons stay square and Audio
-stays 60 px wide for touch. The desktop's launchers on the left keep 12 px. Audio's percentage
-has room for "100%" so the button doesn't change width with the volume. For the
+are set by that alone; on the tablet the icon buttons stay square and Audio,
+Brightness and Battery stay 60 px wide for touch. The desktop's launchers on
+the left keep 12 px. On the desktop Audio's percentage has room for "100%" so
+the button doesn't change width with the volume. For the
 `BarPopupButton` / `OrganicPopUp` mechanics they share, see
 [architecture.md](architecture.md#the-popup-pattern).
 
@@ -24,10 +27,11 @@ has room for "100%" so the button doesn't change width with the volume. For the
 ## Notebook launcher
 
 [`widgets/NotebookLauncher.qml`](../widgets/NotebookLauncher.qml) — a
-`BarPopupButton` (left side, full height, 450 px wide, `keyboardFocus: true`)
+`BarPopupButton` (left side, full height, 450 px wide, 680 while reading a
+note, `keyboardFocus: true`)
 whose popup is a `NotebookManager` rooted at `Host.documentsRoot`
 (`~/Notes/Notebooks` on the tablet, `~/Notes` on the desktop, where it's a
-read-only PDF browser; see [notebooks.md](notebooks.md#on-the-desktop)).
+read-only browser for PDFs and Markdown notes; see [notebooks.md](notebooks.md#on-the-desktop)).
 
 - Opening the popup refreshes the Recent strip and, on the desktop, which
   folders have PDFs in them (`manager.refresh()`).
@@ -49,7 +53,8 @@ To change the folder, edit `documentsRoot` in `services/Host.qml`.
 
 [`widgets/WindowList.qml`](../widgets/WindowList.qml) — takes the place of the
 open-notebook tabs on the desktop. One tab per window on the active workspace
-of the bar's monitor (`Hyprland.monitorFor(screen).activeWorkspace.toplevels`),
+of the bar's monitor (`Hyprland.monitorFor(screen).activeWorkspace.toplevels`,
+leaving out windows without a title),
 with the app's icon (looked up through `DesktopEntries.heuristicLookup` on
 the Wayland app id) and its title. The focused window's tab is highlighted.
 Click to focus (`hl.dsp.focus({window = "address:0x…"})`), middle-click to
@@ -64,7 +69,8 @@ shows in full on hover.
 [`widgets/Media.qml`](../widgets/Media.qml) — MPRIS players
 (`Quickshell.Services.Mpris`): Spotify, browsers, mpd, … The bar shows a
 play/pause glyph and "title · artist" (at most 280 px) of the current player,
-and hides itself when no player has a track. Middle-click plays or pauses.
+(grey while paused), and hides itself when no player has a track.
+Middle-click plays or pauses.
 
 - **Which player**: the one picked in the popup; else one that's playing;
   else the last one that was playing. A player that starts playing takes
@@ -88,7 +94,8 @@ and hides itself when no player has a track. Middle-click plays or pauses.
 Connectivity on the desktop, which is wired only and has its links managed by
 dhcpcd. The bar shows a globe, crossed out and grey when there's no
 connection, and the VPN shield while a VPN is connected or connecting, or a
-Tailscale exit node is in use. The
+Tailscale exit node is in use, and a network glyph while Tailscale is on
+(grey and pulsing while it turns on or off). The
 popup has two tabs. **Network** is read-only, from the
 [`Network`](services.md#network) service: a card per interface (state, link speed, IPv4/IPv6, gateway and DNS for the one the
 default route uses, MAC, traffic since boot; values are selectable for
@@ -111,8 +118,8 @@ just right of the system monitor so it reads as part of it. It's empty at 30
 in the bar, to keep it uncluttered; it's only in the popup. Without a CPU
 reading the bar shows a grey thermometer icon. The exact values are in the
 popup. The popup has CPU and GPU graphs (the GPU card adds load, power and
-fan, then a VRAM bar) and every other sensor (drives with their limit, network
-chip, …), from the [`Sensors`](services.md#sensors) service. If there's no CPU
+fan, then a VRAM bar) and every other sensor (drives with their limit, amber
+within 5 °C of it; network chip, …), from the [`Sensors`](services.md#sensors) service. If there's no CPU
 sensor it says how to load `k10temp`.
 ---
 
@@ -204,7 +211,8 @@ anything visible.
 
 [`widgets/Connectivity.qml`](../widgets/Connectivity.qml) plus
 [`widgets/connectivity/`](../widgets/connectivity). Wi-Fi and Bluetooth icons
-in the bar (an airplane in airplane mode), plus a shield while a VPN is up;
+in the bar (an airplane in airplane mode), plus a shield while a VPN is up and a
+network glyph while Tailscale is on;
 the popup has quick toggles and Wi-Fi / Bluetooth / VPN tabs. Big enough to have its own page:
 [connectivity.md](connectivity.md).
 
@@ -253,7 +261,8 @@ The large commented-out block at the end is the previous version (with a
 [`widgets/Battery.qml`](../widgets/Battery.qml) — `UPower.displayDevice` and
 `PowerProfiles`.
 
-- Low: ≤ 20 % and not charging (amber). Critical: ≤ 10 % (red).
+- Low: ≤ 20 % and not charging (amber). Critical: ≤ 10 % and not charging
+  (red). The button is 60 px wide.
 - Popup: percentage, time to full / time to empty (and an estimate of the
   total runtime, `timeToEmpty * 100 / percentage`), a level bar, and three
   power-profile buttons (Power saver / Balanced / Performance; Performance is
@@ -334,10 +343,11 @@ The large commented-out block at the end is the previous version (with a
 
 ## System tray
 
-[`widgets/SysTray.qml`](../widgets/SysTray.qml) — `SystemTray.items`. Left click
-activates, right click opens the item's menu (positioned under the icon via
-`display(panelWindow, x, y)`, hence the `panelWindow` property passed from
-the bar). Tooltip is title + description.
+[`widgets/SysTray.qml`](../widgets/SysTray.qml) — `SystemTray.items`, 20 px
+icons 6 px apart. Left click activates, right click opens the item's menu
+(positioned under the icon via `display(panelWindow, x, y)`, hence the
+`panelWindow` property passed from the bar). A tooltip (title + description)
+is set up, but its `MouseArea` has `hoverEnabled: false`, so it never shows.
 
 
 
@@ -367,14 +377,14 @@ lives in a scratchpad.
 ## Notifications
 
 [`widgets/Notifications.qml`](../widgets/Notifications.qml) — on both
-bars, between the tray and the clock: dunst's notification history, from the [`Dunst`](services.md#dunst) service. dunst
+bars, just left of the clock (after Email on the desktop): dunst's notification history, from the [`Dunst`](services.md#dunst) service. dunst
 itself still shows the notifications; its config
 (`~/.config/dunst/dunstrc`) is styled like the bar: black cards with 12 px
 corners and a `#262626` border, Noto Sans, the app name small and grey, the
 summary bold, the body `#aaaaaa`, `#80bfff` progress bars, red for critical,
 top-right 10 px under the bar.
 
-- **Bar**: a bell between the tray and the clock; filled with a blue badge
+- **Bar**: a bell; filled with a blue badge
   counting notifications that reached the history since the popup was last
   opened, outlined when there are none, crossed out and grey while
   do-not-disturb is on. Hidden if dunst isn't answering.
