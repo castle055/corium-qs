@@ -45,7 +45,7 @@ Singleton {
             }
         },
         {
-            id: "echo", plugin: "delay", label: "Echo", icon: String.fromCodePoint(0xF0456), // repeat
+            id: "echo", plugin: "delay", needs: "lsp", label: "Echo", icon: String.fromCodePoint(0xF0456), // repeat
             fixed: [["dryL", 0], ["dryR", 0], ["wetL", -6], ["wetR", -6]],
             slider: {
                 from: 50, to: 600, step: 10, value: 250,
@@ -55,7 +55,7 @@ Singleton {
             }
         },
         {
-            id: "reverb", plugin: "reverb", label: "Reverb", icon: String.fromCodePoint(0xF078D), // waves
+            id: "reverb", plugin: "reverb", needs: "calf", label: "Reverb", icon: String.fromCodePoint(0xF078D), // waves
             // `amount` is the wet level: -30 dB (a hint of room) to 0 dB.
             slider: {
                 from: 0, to: 1, step: 0.01, value: 0.6,
@@ -68,7 +68,7 @@ Singleton {
             // A second filter instance: a steep low-pass, as if heard from
             // under water. The slider goes from muffled (1.2 kHz) to deep
             // (250 Hz), on a log scale so it moves evenly by ear.
-            id: "underwater", plugin: "filter", index: 1, label: "Underwater", icon: String.fromCodePoint(0xF058C), // water
+            id: "underwater", plugin: "filter", index: 1, needs: "lsp", label: "Underwater", icon: String.fromCodePoint(0xF058C), // water
             fixed: [["type", 0], ["slope", 3], ["quality", 30]], // Low-pass, x4
             slider: {
                 from: 0, to: 1, step: 0.01, value: 0.5,
@@ -78,7 +78,7 @@ Singleton {
             }
         },
         {
-            id: "radio", plugin: "filter", label: "Radio", icon: String.fromCodePoint(0xF0439), // radio
+            id: "radio", plugin: "filter", needs: "lsp", label: "Radio", icon: String.fromCodePoint(0xF0439), // radio
             // A band-pass around 1.5 kHz: type 5 is "Band-pass", slope 1 is x2.
             fixed: [["type", 5], ["frequency", 1500], ["width", 2.5], ["slope", 1]]
         },
@@ -86,6 +86,43 @@ Singleton {
             id: "denoise", plugin: "rnnoise", label: "Denoise", icon: String.fromCodePoint(0xF0068) // auto-fix
         }
     ]
+
+    // LV2 plugin packages some effects need (`needs`), which EasyEffects
+    // only lists as optional dependencies: without them it loads the plugin
+    // as a pass-through and the effect does nothing. Pitch and Denoise are
+    // built into EasyEffects.
+    readonly property var pluginPackages: ({
+        lsp: { bundle: "lsp-plugins.lv2", package: "lsp-plugins-lv2" },
+        calf: { bundle: "calf.lv2", package: "calf" }
+    })
+
+    // Bundle keys found (in /usr/lib/lv2, /usr/local/lib/lv2 or ~/.lv2).
+    property var bundlesFound: []
+
+    // The package an effect needs and is missing, or "".
+    function missingPackage(id) {
+        const def = definitions.find(d => d.id === id)
+        if (!def || !def.needs || bundlesFound.includes(def.needs))
+            return ""
+        return pluginPackages[def.needs].package
+    }
+
+    function available(id) {
+        return missingPackage(id) === ""
+    }
+
+    Process {
+        id: bundleCheck
+
+        running: true
+        command: ["sh", "-c",
+            'for key in "$@"; do b=${key#*=}; for d in /usr/lib/lv2 /usr/local/lib/lv2 "$HOME/.lv2"; do [ -d "$d/$b" ] && { echo "${key%%=*}"; break; }; done; done',
+            "sh"].concat(Object.keys(root.pluginPackages).map(k => k + "=" + root.pluginPackages[k].bundle))
+
+        stdout: StdioCollector {
+            onStreamFinished: root.bundlesFound = text.split("\n").filter(l => l !== "")
+        }
+    }
 
     // Live state, by effect id: { on: bool, value: real }.
     property var state: ({})
@@ -299,6 +336,8 @@ Singleton {
     function refresh(restore) {
         if (!installed)
             installedCheck.running = true // it may have been installed since
+        if (!bundleCheck.running)
+            bundleCheck.running = true    // and so may the plugin packages
         if (!socket.connected) {
             connectIfRunning()
             return // refresh(true) runs once connected
@@ -425,7 +464,7 @@ Singleton {
 
     function setOn(id, on) {
         const def = definitions.find(d => d.id === id)
-        if (!def || !ready)
+        if (!def || !ready || (on && !available(id)))
             return
         // Off resets the effect: the slider goes back to its starting
         // value, which is sent the next time it's turned on.

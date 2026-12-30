@@ -150,12 +150,15 @@ Column {
 
                 required property var modelData
                 readonly property bool on: VoiceEffects.isOn(modelData.id)
+                // Its plugin package isn't installed: shown dimmed, can't be turned on.
+                readonly property string needs: VoiceEffects.missingPackage(modelData.id)
 
                 width: tiles.tileWidth
                 height: Style.s(56)
                 radius: Style.radius
                 color: on ? (tileMouse.pressed ? Style.accentPressed : Style.accent)
                           : (tileMouse.pressed ? "#353535" : "#1c1c1c")
+                opacity: needs !== "" && !on ? 0.35 : 1
 
                 Behavior on color {
                     ColorAnimation { duration: 120 }
@@ -186,10 +189,32 @@ Column {
                     id: tileMouse
 
                     anchors.fill: parent
+                    // Still lets an effect that's on be turned off.
+                    enabled: tile.needs === "" || tile.on
                     onClicked: VoiceEffects.setOn(tile.modelData.id, !tile.on)
                 }
             }
         }
+    }
+
+    // Which effects can't work here, and what to install.
+    Text {
+        readonly property var missing: {
+            const byPackage = {}
+            for (const def of VoiceEffects.definitions) {
+                const pkg = VoiceEffects.missingPackage(def.id)
+                if (pkg !== "")
+                    (byPackage[pkg] = byPackage[pkg] || []).push(def.label)
+            }
+            return Object.keys(byPackage).map(pkg => byPackage[pkg].join(", ") + " need" + (byPackage[pkg].length === 1 ? "s " : " ") + pkg)
+        }
+
+        visible: VoiceEffects.ready && missing.length > 0
+        width: parent.width
+        text: missing.join("; ") + ". Install " + (missing.length === 1 ? "it" : "them") + ", then restart Easy Effects."
+        color: "#ffaa00"
+        font.pixelSize: 11
+        wrapMode: Text.Wrap
     }
 
     // A slider for each effect that has a setting, shown while it's on. The
