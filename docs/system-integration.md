@@ -31,7 +31,7 @@ silently stops working after a system update or on a new machine.
 | PipeWire (via `Quickshell.Services.Pipewire`) | pipewire | Audio | audio |
 | `pactl` | libpulse (with pipewire-pulse running) | Sound | moving an app to another audio device |
 | `pw-loopback` | pipewire-audio | Sound | the microphone monitor |
-| EasyEffects (running, its local server `$XDG_RUNTIME_DIR/EasyEffectsServer`) | easyeffects | VoiceEffects | voice effects (hidden without it) |
+| EasyEffects (running, its local server `$XDG_RUNTIME_DIR/EasyEffectsServer`) | easyeffects (+ `lsp-plugins-lv2` for Echo, Radio and Underwater, `calf` for Reverb) | VoiceEffects | voice effects (hidden without it; tiles whose plugin package is missing are dimmed) |
 | `setpriv` | util-linux | Sound, LevelMeter | stopping the microphone monitor and mono-stream meters if the shell dies |
 | `python3`, `pw-record` | python, pipewire | LevelMeter (`helpers/peak/corium-peak`) | level meters for mono app streams |
 | `pw-play` | pipewire | Timers | timer sound |
@@ -98,6 +98,41 @@ workspace data come from Quickshell's built-in integrations.
 | `~/.cache/quickshell/corium/ca-<ssidhex>.pem` | Iwd (staging) |
 | `/var/lib/iwd/<ssid>.8021x`, `/var/lib/iwd/certs/<ssidhex>.pem` | Iwd via pkexec |
 | New `NN_Untitled.xopp` files in notebook folders | Notebooks |
+
+## EasyEffects service
+
+Voice effects need EasyEffects running in the background. Both machines run
+it as a systemd user unit started with the graphical session
+(`~/.config/systemd/user/pulseeffects.service`, enabled with
+`systemctl --user enable --now pulseeffects`; Hyprland's
+`hyprland-session.target` brings up `graphical-session.target`):
+
+```ini
+[Unit]
+Description=EasyEffects audio effects, with the graphical session
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/easyeffects --service-mode
+Restart=always
+RestartSec=3
+TimeoutStartSec=0
+
+[Install]
+WantedBy=graphical-session.target
+```
+
+It used to be `WantedBy=basic.target`, which started it before the session:
+EasyEffects needs a display even in service mode, so it aborted ("no Qt
+platform plugin") and only came up on systemd's restart 30 s later. The 3 s
+restart keeps a crash short (the bar restores the effects when it
+reconnects), and the start limit stops a crash loop such as the one a
+partial upgrade caused on the tablet (`qt6-quick3d` newer than `qt6-base`:
+`undefined symbol … QObjectPrivate`; fixed by `pacman -Syu`).
 
 ## Hyprland config coupling
 
