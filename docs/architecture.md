@@ -320,7 +320,7 @@ items should set `PlainText` too; `NetworkStatus`'s `TextEdit` does.
 
 Quickshell doesn't kill a `Process`'s child when the shell exits or is
 killed, so every long-running one (`gdbus monitor`, `ip monitor link`,
-`inotifywait -m`, `tailscale debug watch-ipn`, `nvidia-smi -lms`, the
+`inotifywait -m`, `rfkill event`, `tailscale debug watch-ipn`, `nvidia-smi -lms`, the
 calendar helper, the microphone monitor, the mono-meter helper) runs under
 `setpriv --pdeathsig TERM --`: the kernel stops it when the bar dies.
 Without it, every killed or crashed instance left its watchers behind (178

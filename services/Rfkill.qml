@@ -179,7 +179,8 @@ Singleton {
     Process {
         id: monitor
 
-        command: ["rfkill", "event"]
+        // Long-running: setpriv stops it if the shell dies, which Quickshell doesn't do.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "rfkill", "event"]
         running: true
 
         stdout: SplitParser {
