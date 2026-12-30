@@ -83,24 +83,6 @@ Scope {
 
                     BarSeparator {}
 
-                    // The tray's icons have no padding of their own. Not
-                    // hidden when empty (a hidden Row stops laying out its
-                    // icons, so it would never come back); it's just 0 wide.
-                    SysTray {
-                        id: tray
-
-                        readonly property bool empty: implicitWidth === 0
-
-                        Layout.fillHeight: true
-                        Layout.leftMargin: empty ? 0 : Host.buttonPadding
-                        Layout.rightMargin: empty ? 0 : Host.buttonPadding
-                        panelWindow: bar
-                    }
-
-                    BarSeparator {
-                        visible: !tray.empty
-                    }
-
                     Connectivity {
                         Layout.fillHeight: true
                     }
@@ -128,6 +110,11 @@ Scope {
                         screen: bar.screen
                     }
                     Clock {
+                        Layout.fillHeight: true
+                    }
+
+                    // The tray, folded into one button; hidden while it's empty.
+                    SysTray {
                         Layout.fillHeight: true
                     }
                 }

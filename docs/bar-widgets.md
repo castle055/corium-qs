@@ -7,14 +7,15 @@ notebook and app launchers and the workspaces; then the tablet has the
 open-notebook tabs and the desktop the [window list](#window-list-desktop). The desktop's right side
 is in groups split by thin lines
 ([`utils/BarSeparator.qml`](../widgets/utils/BarSeparator.qml): 1 × 14 px,
-`#333`, 4 px margin either side), with no spacing inside a group: media | tray | audio, network |
-system monitor, thermometer | email, notifications, clock. The tablet's is
+`#333`, 4 px margin either side), with no spacing inside a group: media | audio, network |
+system monitor, thermometer | email, notifications, clock, tray. The tablet's is
 grouped the same way, with taller lines (20 px) for its 48 px bar:
-screenshot, keyboard | tray | connectivity, brightness, audio | battery,
-system monitor | notifications, clock. A separator next to an empty group
-(nothing playing, no tray icons) is hidden. Every button on
+screenshot, keyboard | connectivity, brightness, audio | battery,
+system monitor | notifications, clock, tray. The tray button, last on both, is
+hidden while there are no tray items; the separator after Media is hidden while
+nothing plays. Every button on
 the right has `Host.buttonPadding` either side of its content (6 px on the
-desktop, 12 on the tablet; the tray gets it as layout margins), so the gaps
+desktop, 12 on the tablet), so the gaps
 are set by that alone; on the tablet the icon buttons stay square and Brightness and
 Battery stay 60 px wide for touch, and Audio at least 60 px (wider while the
 microphone indicator shows). The desktop's launchers on
@@ -409,11 +410,23 @@ Devices, app streams and the helpers below come from the
 
 ## System tray
 
-[`widgets/SysTray.qml`](../widgets/SysTray.qml) — `SystemTray.items`, 20 px
-icons 6 px apart. Left click activates, right click opens the item's menu
-(positioned under the icon via `display(panelWindow, x, y)`, hence the
-`panelWindow` property passed from the bar). A tooltip (title + description)
-is set up, but its `MouseArea` has `hoverEnabled: false`, so it never shows.
+[`widgets/SysTray.qml`](../widgets/SysTray.qml) — the tray folded into one
+`BarPopupButton` at the right end of the bar, after the clock (so its popup
+opens at the screen's right edge). The bar shows a chevron, blue while any item
+has `Status.NeedsAttention`; the button is hidden while `SystemTray.items` is
+empty.
+
+- The popup lists the items, one `Style.rowHeight` row each: icon and title
+  (`title`, else `tooltipTitle`, else `id`; blue when the item needs
+  attention). Clicking a row calls `activate()` and closes the popup, or opens
+  the menu for `onlyMenu` items. Right click, a long press, or the row's ⋮
+  button (for touch) opens the item's menu.
+- Menus are drawn inside the popup with `QsMenuOpener`, not as native menus:
+  a back row with the item's (or submenu's) title, then the entries, with
+  separators, disabled entries dimmed, check box / radio states and entry
+  icons. Entries with children open in place (`menuStack`); others call
+  `triggered()` and close the popup. DBus access-key underscores are
+  stripped. Closing the popup, or the item going away, returns to the list.
 
 
 

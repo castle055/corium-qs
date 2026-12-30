@@ -31,7 +31,8 @@ The parts of Quickshell this config uses:
 
 `shell.qml` starts with `//@ pragma UseQApplication`, which makes Quickshell use
 a `QApplication` instead of a `QGuiApplication`, for the bits that rely on Qt
-Widgets (such as the tray's native menus).
+Widgets. (It was added for the tray's native menus; the tray now draws its
+menus in its own popup.)
 
 ## Object tree
 
@@ -50,10 +51,9 @@ shell.qml (Scope)
 │        │  ├─ OpenNotebooks        (fills remaining width)
 │        │  └─ RowLayout            (the right side, groups split by BarSeparators)
 │        │     ├─ ScreenshotTool, OnScreenKeyboardToggle
-│        │     ├─ SysTray
 │        │     ├─ Connectivity, Brightness, Audio   (BarPopupButtons)
 │        │     ├─ Battery, SysMonitor               (BarPopupButtons)
-│        │     └─ Notifications, Clock              (dunst history; BarPopupButtons)
+│        │     └─ Notifications, Clock, SysTray     (dunst history; BarPopupButtons)
 │        └─ PopupCloser             (ignores the keyboard toggle)
 └─ widgets/DesktopBar.qml (Scope)         Host.desktop
    └─ Variants over Quickshell.screens
@@ -64,10 +64,9 @@ shell.qml (Scope)
          │  ├─ WindowList           (windows on the monitor's workspace; fills remaining width)
          │  └─ RowLayout            (the right side, groups split by BarSeparators)
          │     ├─ Media                       (MPRIS; hidden when nothing has a track)
-         │     ├─ SysTray
          │     ├─ Audio, NetworkStatus        (NetworkStatus: desktop only)
          │     ├─ SysMonitor, Temperatures    (Temperatures: desktop only)
-         │     └─ Email, Notifications, Clock (Email: Thunderbird scratchpad, desktop only)
+         │     └─ Email, Notifications, Clock, SysTray (Email: Thunderbird scratchpad, desktop only; SysTray: a popup)
          └─ PopupCloser
 ```
 

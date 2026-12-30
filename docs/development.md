@@ -155,8 +155,6 @@ these are fixed yet.
     thumbnail code in `DirectoryPreview.qml`.
   - `BarPopupButton` imports `Quickshell.Services.Pipewire` and has an unused
     `wheel_acc` and empty hover handlers.
-  - `SysTray` logs "opening menu" on every click, and its tooltip never
-    shows (`hoverEnabled: false` on its `MouseArea`).
 - **Colours are literals** everywhere, in the shared controls too; see the
   palette in [architecture.md](architecture.md#visual-style).
 

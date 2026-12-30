@@ -66,7 +66,7 @@ widgets/
   Audio.qml                   volume icon and mic indicator; popup with Output and Input tabs (PipeWire)
   Battery.qml                 battery + power profile popup (UPower)
   SysMonitor.qml              CPU/mem/swap meters, graphs, processes, services
-  SysTray.qml                 StatusNotifier tray
+  SysTray.qml                 StatusNotifier tray (one button + popup)
   Clock.qml                   clock; popup with calendar, timers, stopwatch
   Time.qml                    singleton: the "HH : MM" string shown in the bar
   audio/                      device pages, app stream rows, level meters and the volume OSD of the audio popup
