@@ -134,7 +134,8 @@ Singleton {
     FileView {
         id: settingsFile
 
-        path: Quickshell.env("HOME") + "/.config/easyeffects/db/easyeffectsrc"
+        // Only with EasyEffects installed (a missing file logs a warning).
+        path: root.installed ? Quickshell.env("HOME") + "/.config/easyeffects/db/easyeffectsrc" : ""
         watchChanges: true
         onFileChanged: reload()
     }
@@ -212,10 +213,9 @@ Singleton {
     Socket {
         id: socket
 
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/EasyEffectsServer"
-        // Connects at startup; if EasyEffects isn't running, refresh() and
-        // start() try again.
-        connected: true
+        path: root.socketPath
+        // Connected by connectIfRunning(): a connect attempt with no
+        // EasyEffects to answer logs a warning from Quickshell each time.
 
         parser: SplitParser {
             onRead: data => {
@@ -236,6 +236,25 @@ Singleton {
             } else {
                 root.ready = false
             }
+        }
+    }
+
+    readonly property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/EasyEffectsServer"
+
+    // Connects only if EasyEffects is running and its server socket exists,
+    // checked with a quick pgrep, so nothing is logged while it's down.
+    function connectIfRunning() {
+        if (!socket.connected && !runningCheck.running)
+            runningCheck.running = true
+    }
+
+    Process {
+        id: runningCheck
+
+        command: ["sh", "-c", 'pgrep -x easyeffects >/dev/null && test -S "$1"', "sh", root.socketPath]
+        onExited: exitCode => {
+            if (exitCode === 0 && !socket.connected)
+                socket.connected = true
         }
     }
 
@@ -278,8 +297,10 @@ Singleton {
     // adopts EasyEffects' state (and saves it); and with `restore` on
     // connecting, which puts the saved state back instead.
     function refresh(restore) {
+        if (!installed)
+            installedCheck.running = true // it may have been installed since
         if (!socket.connected) {
-            socket.connected = true
+            connectIfRunning()
             return // refresh(true) runs once connected
         }
         const found = []
@@ -537,9 +558,15 @@ Singleton {
     }
 
     Process {
+        id: installedCheck
+
         command: ["sh", "-c", "command -v easyeffects"]
         running: true
-        onExited: exitCode => root.installed = exitCode === 0
+        onExited: exitCode => {
+            root.installed = exitCode === 0
+            if (root.installed)
+                root.connectIfRunning()
+        }
     }
 
     function start() {
@@ -547,12 +574,12 @@ Singleton {
     }
 
     // While disconnected (EasyEffects not running, or restarting after a
-    // crash: systemd brings it back), try again every 3 s; connecting
-    // restores the saved state. A failed connect to a local socket is cheap.
+    // crash: systemd brings it back), check every 3 s; connecting restores
+    // the saved state.
     Timer {
         interval: 3000
         repeat: true
         running: root.installed && !socket.connected
-        onTriggered: socket.connected = true
+        onTriggered: root.connectIfRunning()
     }
 }
