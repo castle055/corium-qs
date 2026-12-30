@@ -71,6 +71,7 @@ Column {
                     spacing: 2
 
                     Text {
+                        textFormat: Text.PlainText
                         text: Timers.format(card.remaining)
                         color: card.modelData.paused ? "#aaaaaa" : card.warning ? "#ffaa00" : "white"
                         font.pixelSize: Style.f(26)
@@ -83,6 +84,7 @@ Column {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width
                         text: (card.modelData.label || Timers.describe(card.modelData.duration))
                               + (card.modelData.paused ? " · Paused" : "")
@@ -157,6 +159,7 @@ Column {
     }
 
     Text {
+        textFormat: Text.PlainText
         text: "New timer"
         color: "#aaaaaa"
         font.pixelSize: 13
@@ -240,6 +243,7 @@ Column {
 
         Text {
             id: soundIcon
+            textFormat: Text.PlainText
 
             anchors.left: parent.left
             anchors.leftMargin: Style.s(14)
@@ -251,6 +255,7 @@ Column {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.left: soundIcon.right
             anchors.leftMargin: Style.s(12)
             anchors.verticalCenter: parent.verticalCenter
@@ -289,6 +294,7 @@ Column {
         color: startMouse.pressed ? "#99ccff" : "#80bfff"
 
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: page.duration > 0 ? "Start " + Timers.describe(page.duration) + " timer" : "Start"
             color: "#202020"
@@ -333,6 +339,7 @@ Column {
 
             Text {
                 id: number
+                textFormat: Text.PlainText
 
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -unitText.width / 2
@@ -346,6 +353,7 @@ Column {
 
             Text {
                 id: unitText
+                textFormat: Text.PlainText
 
                 anchors.left: number.right
                 anchors.leftMargin: 3
@@ -387,6 +395,7 @@ Column {
 
         Text {
             id: holdLabel
+            textFormat: Text.PlainText
 
             anchors.centerIn: parent
             color: "white"

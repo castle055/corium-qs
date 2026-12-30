@@ -134,6 +134,7 @@ Item {
 
             Text {
                 id: numberBadge
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: root.parts.number
                 color: "white"
@@ -153,6 +154,7 @@ Item {
             visible: !Host.documentsReadOnly
 
             Text {
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: String.fromCodePoint(0xF01D9)
                 color: "white"
@@ -174,6 +176,7 @@ Item {
 
             Text {
                 id: pageCountBadge
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: (root.page_count === undefined ? "…" : root.page_count < 0 ? "?" : root.page_count)
                       + " " + String.fromCodePoint(root.isPdf ? 0xF1C1 : 0xF1032)
@@ -194,6 +197,7 @@ Item {
                 spacing: Style.s(6)
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: String.fromCodePoint(0xF110)
                     color: "white"
@@ -209,6 +213,7 @@ Item {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Opening…"
                     color: "white"
@@ -259,6 +264,7 @@ Item {
         }
 
         Text {
+            textFormat: Text.PlainText
             width: Math.min(implicitWidth, root.thumbnailWidth - 12)
             text: root.notebookName
             color: "#aaaaaa"
@@ -316,6 +322,7 @@ Item {
 
             Text {
                 id: tooltipText
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: root.fileName
                 color: "#CCCCCC"

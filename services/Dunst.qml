@@ -209,7 +209,8 @@ Singleton {
     Process {
         id: monitor
 
-        command: ["gdbus", "monitor", "--session", "--dest", "org.freedesktop.Notifications",
+        // Long-running: setpriv stops it if the shell dies, which Quickshell doesn't do.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "gdbus", "monitor", "--session", "--dest", "org.freedesktop.Notifications",
                   "--object-path", "/org/freedesktop/Notifications"]
         running: true
 

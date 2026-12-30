@@ -39,6 +39,18 @@ tablet).
   QObjectPrivate`). The fix is `sudo pacman -Syu`, which the user runs (it
   needs their password).
 
+## Conventions that are easy to miss
+
+- `Text` items set `textFormat: Text.PlainText` (outside strings such as
+  Wi-Fi names, titles and notifications must not be rendered as HTML).
+- Long-running child processes run under `setpriv --pdeathsig TERM --`
+  (Quickshell leaves children running when it exits or is killed).
+- Secrets never go on a command line (any process can read
+  `/proc/<pid>/cmdline`): pass them on stdin or at a prompt. Data reaches
+  `sh -c` scripts as positional arguments or environment variables, never
+  by building the script string.
+- See [architecture.md](docs/architecture.md#text-from-outside-the-bar-is-plain-text).
+
 ## Running, reloading, logs
 
 - The live bar is started by Hyprland and **hot-reloads on every file save**.

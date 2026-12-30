@@ -72,6 +72,7 @@ Rectangle {
                      : "transparent"
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: tab.modelData.label
                     color: tab.selected ? "white" : tabMouse.containsMouse ? "#dddddd" : "#aaaaaa"

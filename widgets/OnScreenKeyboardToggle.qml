@@ -27,6 +27,7 @@ Item {
         color: mouseArea.containsPress ? Qt.rgba(1, 1, 1, 0.15) : "transparent"
 
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
 
             text: "󰌌"

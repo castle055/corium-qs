@@ -59,6 +59,7 @@ Rectangle {
         spacing: Style.s(14)
 
         Text {
+            textFormat: Text.PlainText
             text: String.fromCodePoint(0xF07B)
             color: "white"
             font.pixelSize: Style.f(18)
@@ -69,6 +70,7 @@ Rectangle {
             spacing: 2
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: root.name
                 color: "white"
@@ -77,6 +79,7 @@ Rectangle {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 visible: text.length > 0
                 text: root.summary

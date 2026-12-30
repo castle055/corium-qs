@@ -41,6 +41,7 @@ Column {
 
         Text {
             id: heading
+            textFormat: Text.PlainText
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
@@ -51,6 +52,7 @@ Column {
 
         Text {
             id: allOff
+            textFormat: Text.PlainText
 
             visible: VoiceEffects.ready && VoiceEffects.activeCount > 0
             anchors.right: parent.right
@@ -74,6 +76,7 @@ Column {
     // ---- Not available yet ----
 
     Text {
+        textFormat: Text.PlainText
         visible: !VoiceEffects.running
         width: parent.width
         text: "Voice effects run in Easy Effects, which isn't running."
@@ -91,6 +94,7 @@ Column {
     // Already set up, but EasyEffects came back without the effects (it
     // restarted without saving): VoiceEffects reloads them.
     Text {
+        textFormat: Text.PlainText
         visible: VoiceEffects.running && !VoiceEffects.ready && VoiceEffects.restoring
         width: parent.width
         text: "Restoring voice effects in Easy Effects…"
@@ -100,6 +104,7 @@ Column {
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: VoiceEffects.running && !VoiceEffects.ready && !VoiceEffects.restoring
         width: parent.width
         text: VoiceEffects.otherPreset && VoiceEffects.wasSetUp
@@ -122,6 +127,7 @@ Column {
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: VoiceEffects.error !== ""
         width: parent.width
         text: VoiceEffects.error
@@ -169,6 +175,7 @@ Column {
                     spacing: Style.s(3)
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tile.modelData.icon
                         color: tile.on ? "#202020" : "white"
@@ -177,6 +184,7 @@ Column {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tile.modelData.label
                         color: tile.on ? "#202020" : "#cccccc"
@@ -199,6 +207,7 @@ Column {
 
     // Which effects can't work here, and what to install.
     Text {
+        textFormat: Text.PlainText
         readonly property var missing: {
             const byPackage = {}
             for (const def of VoiceEffects.definitions) {
@@ -234,6 +243,7 @@ Column {
 
             Text {
                 id: name
+                textFormat: Text.PlainText
 
                 width: Math.ceil(nameMetrics.advanceWidth) + 2
                 anchors.verticalCenter: parent.verticalCenter
@@ -269,6 +279,7 @@ Column {
 
     // Effects apply to what apps record; the monitor plays the same thing.
     Text {
+        textFormat: Text.PlainText
         visible: VoiceEffects.ready && VoiceEffects.activeCount > 0 && !Sound.monitoring
         width: parent.width
         text: "Turn on monitoring (󰋋 above) to hear yourself with the effects."

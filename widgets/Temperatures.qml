@@ -57,6 +57,7 @@ BarPopupButton {
 
         // No CPU reading: a plain icon so the popup can still be opened.
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             visible: !Sensors.cpuAvailable
             text: String.fromCodePoint(0xF050F)   // thermometer
@@ -101,6 +102,7 @@ BarPopupButton {
 
                 Text {
                     id: hint
+                    textFormat: Text.PlainText
 
                     x: Style.s(12)
                     y: Style.s(12)
@@ -151,6 +153,7 @@ BarPopupButton {
                                                  ? Sensors.gpu.memoryUsed / Sensors.gpu.memoryTotal : 0
 
                 Text {
+                    textFormat: Text.PlainText
                     x: Style.s(12)
                     y: Style.s(6)
                     text: "GPU memory"
@@ -159,6 +162,7 @@ BarPopupButton {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.right: parent.right
                     anchors.rightMargin: Style.s(12)
                     y: Style.s(6)
@@ -187,6 +191,7 @@ BarPopupButton {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 Layout.topMargin: Style.s(8)
                 visible: Sensors.drives.length + Sensors.others.length > 0
@@ -217,6 +222,7 @@ BarPopupButton {
                     spacing: Style.s(10)
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.preferredWidth: Style.s(20)
                         text: String.fromCodePoint(sensorRow.modelData.icon)
                         color: "#aaaaaa"
@@ -224,6 +230,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: sensorRow.modelData.name
                         color: "white"
@@ -232,6 +239,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         text: root.degrees(sensorRow.modelData.temp) + "C"
                               + (sensorRow.modelData.high > 0 ? "  / " + root.degrees(sensorRow.modelData.high) : "")
                         color: sensorRow.modelData.high > 0 && sensorRow.modelData.temp >= sensorRow.modelData.high - 5

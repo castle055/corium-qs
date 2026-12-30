@@ -46,6 +46,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 text: Sound.appName(row.stream)
                 color: "white"
@@ -55,6 +56,7 @@ Column {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 visible: text !== ""
                 text: Sound.streamTitle(row.stream)
@@ -78,6 +80,7 @@ Column {
 
             Text {
                 id: chipText
+                textFormat: Text.PlainText
 
                 anchors.fill: parent
                 anchors.leftMargin: Style.s(12)
@@ -119,6 +122,7 @@ Column {
                  : muteMouse.containsMouse ? Style.hoverLight : "#333333"
 
             Text {
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: row.stream.isSink
                       ? Sound.volumeIcon(row.hasAudio ? row.stream.audio.volume : 0, row.muted)
@@ -177,6 +181,7 @@ Column {
         spacing: 2
 
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             visible: Sound.easyEffectsRouting
             bottomPadding: 4
@@ -203,6 +208,7 @@ Column {
                      : choiceMouse.containsMouse ? Style.hoverColor : "transparent"
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.left: parent.left
                     anchors.leftMargin: Style.s(12)
                     anchors.right: parent.right

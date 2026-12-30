@@ -187,8 +187,13 @@ converted to the system time zone.
   every pending callback gets `null`.
 - `ready` and `changed` messages both emit `updated()`; Clock refetches the
   visible month when the popup is open.
-- Whenever the process stops, it's restarted after **30 s**. That's also how a
-  freshly built helper gets picked up without reloading.
+- It's only started once `helpers/build/calendar/corium-calendar` exists
+  (`built`, checked with `test -x`): where it isn't built (no Akonadi
+  calendar libraries), starting it made Quickshell log "Process failed to
+  start" every 30 s. It's looked for again every 5 minutes and whenever the
+  clock asks for events, so a freshly built helper is picked up without
+  reloading. Once running, it's restarted 30 s after it stops (if it's still
+  there), and it runs under `setpriv --pdeathsig` so it stops with the shell.
 - `calendars` is converted from a list into an object keyed by id before
   being handed to the callback.
 - `sync()` sends a sync request with id `"sync"`; `syncing` mirrors the

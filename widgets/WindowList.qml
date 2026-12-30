@@ -78,6 +78,7 @@ Item {
 
                 Text {
                     id: label
+                    textFormat: Text.PlainText
 
                     anchors.left: icon.right
                     anchors.right: parent.right
@@ -131,6 +132,7 @@ Item {
 
                         Text {
                             id: tooltipText
+                            textFormat: Text.PlainText
                             anchors.centerIn: parent
                             text: tab.modelData.title
                             color: "#CCCCCC"

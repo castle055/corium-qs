@@ -182,7 +182,8 @@ Singleton {
     Process {
         id: gpuReader
 
-        command: ["sh", "-c", "command -v nvidia-smi >/dev/null || exit 127; exec nvidia-smi --query-gpu="
+        // Long-running: setpriv stops it if the shell dies, which Quickshell doesn't do.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "sh", "-c", "command -v nvidia-smi >/dev/null || exit 127; exec nvidia-smi --query-gpu="
                   + "name,temperature.gpu,utilization.gpu,fan.speed,power.draw,power.limit,memory.used,memory.total "
                   + "--format=csv,noheader,nounits -lms " + root.interval]
         running: true

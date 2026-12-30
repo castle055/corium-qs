@@ -45,6 +45,7 @@ BarPopupButton {
         spacing: 6
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
 
             text: root.sinkReady ? Sound.volumeIcon(root.sink.audio.volume, root.sink.audio.muted) : "󰖁"
@@ -56,6 +57,7 @@ BarPopupButton {
         // hear you, amber while the microphone is muted.
         Text {
             id: micIndicator
+            textFormat: Text.PlainText
 
             visible: Sound.micInUse
             anchors.verticalCenter: parent.verticalCenter

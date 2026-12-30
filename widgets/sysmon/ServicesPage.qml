@@ -310,6 +310,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 text: page.message !== ""
                       ? page.message
@@ -350,6 +351,7 @@ Item {
                 height: Style.s(34)
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.left: parent.left
                     anchors.leftMargin: 4
                     anchors.bottom: parent.bottom
@@ -413,6 +415,7 @@ Item {
                     spacing: 1
 
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width
                         text: row.unit.replace(/\.service$/, "")
                         color: "white"
@@ -422,6 +425,7 @@ Item {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width
                         text: row.description || row.enabled
                         color: "#888888"
@@ -432,6 +436,7 @@ Item {
 
                 Text {
                     id: stateText
+                    textFormat: Text.PlainText
 
                     anchors.right: parent.right
                     anchors.rightMargin: Style.s(14)
@@ -493,6 +498,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width - Style.w(88) - Style.w(104) - 2 * Style.s(8)
                 height: Style.s(44)
                 verticalAlignment: Text.AlignVCenter

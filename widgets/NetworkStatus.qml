@@ -71,6 +71,7 @@ BarPopupButton {
         spacing: 8
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: String.fromCodePoint(Network.online ? 0xF059F : 0xF0A8E)   // web / web-off
             color: Network.online ? "white" : "gray"
@@ -78,6 +79,7 @@ BarPopupButton {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             visible: vpnPage.tunnelUp || Vpn.anyPending
             text: vpnPage.statusIcon
@@ -136,6 +138,7 @@ BarPopupButton {
                 spacing: Style.s(12)
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     visible: Network.interfaces.length === 0
                     text: "No network interfaces found."
@@ -175,6 +178,7 @@ BarPopupButton {
                                 spacing: Style.s(12)
 
                                 Text {
+                                    textFormat: Text.PlainText
                                     text: root.glyph(card.iface)
                                     color: card.iface.carrier ? "white" : "gray"
                                     font.pixelSize: Style.f(22)
@@ -185,6 +189,7 @@ BarPopupButton {
                                     spacing: 2
 
                                     Text {
+                                        textFormat: Text.PlainText
                                         Layout.fillWidth: true
                                         text: root.kindName(card.iface) + " · " + card.iface.name
                                         color: "white"
@@ -193,6 +198,7 @@ BarPopupButton {
                                     }
 
                                     Text {
+                                        textFormat: Text.PlainText
                                         Layout.fillWidth: true
                                         text: {
                                             const state = root.stateText(card.iface)
@@ -279,6 +285,7 @@ BarPopupButton {
         spacing: Style.s(12)
 
         Text {
+            textFormat: Text.PlainText
             Layout.preferredWidth: Style.w(64)
             Layout.alignment: Qt.AlignTop
             text: row.label
@@ -287,6 +294,7 @@ BarPopupButton {
         }
 
         TextEdit {
+            textFormat: TextEdit.PlainText
             Layout.fillWidth: true
             text: row.value
             readOnly: true

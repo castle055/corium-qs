@@ -11,6 +11,7 @@ InputField {
     rightPadding: Style.s(44)
 
     Text {
+        textFormat: Text.PlainText
         anchors.right: parent.right
         anchors.rightMargin: Style.s(14)
         anchors.verticalCenter: parent.verticalCenter

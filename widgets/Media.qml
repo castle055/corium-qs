@@ -114,6 +114,7 @@ BarPopupButton {
         spacing: 8
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: root.glyph(root.player && root.player.isPlaying ? 0xF03E4 : 0xF040A)   // pause / play
             color: "white"
@@ -122,6 +123,7 @@ BarPopupButton {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, 280)
             text: root.player ? root.player.trackTitle
@@ -189,6 +191,7 @@ BarPopupButton {
                     clip: true
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         visible: cover.status !== Image.Ready
                         text: root.glyph(0xF075A)   // music-note
@@ -214,6 +217,7 @@ BarPopupButton {
                     spacing: 3
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: content.player ? content.player.trackTitle : ""
                         color: "white"
@@ -225,6 +229,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         visible: text.length > 0
                         text: root.artistOf(content.player)
@@ -234,6 +239,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         visible: text.length > 0
                         text: content.player ? content.player.trackAlbum : ""
@@ -243,6 +249,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: content.player ? content.player.identity : ""
                         color: "#777777"
@@ -314,6 +321,7 @@ BarPopupButton {
                     Layout.fillWidth: true
 
                     Text {
+                        textFormat: Text.PlainText
                         text: root.formatTime(seekBar.fraction * seekBar.length)
                         color: "#aaaaaa"
                         font.pixelSize: 11
@@ -323,6 +331,7 @@ BarPopupButton {
                     Item { Layout.fillWidth: true }
 
                     Text {
+                        textFormat: Text.PlainText
                         text: root.formatTime(seekBar.length)
                         color: "#aaaaaa"
                         font.pixelSize: 11
@@ -361,6 +370,7 @@ BarPopupButton {
                     color: playMouse.pressed ? "#99ccff" : "#80bfff"
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: root.glyph(content.player && content.player.isPlaying ? 0xF03E4 : 0xF040A)
                         color: "#202020"

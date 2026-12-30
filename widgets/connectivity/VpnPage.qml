@@ -267,6 +267,7 @@ ColumnLayout {
     // ------------------------------------------------------
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         leftPadding: 4
         text: root.statusText
@@ -276,6 +277,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: !Vpn.helperInstalled
 
@@ -287,6 +289,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: root.message !== ""
 
@@ -311,6 +314,7 @@ ColumnLayout {
     // ------------------------------------------------------
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: root.page === "list" && Vpn.profiles.length === 0
 
@@ -378,6 +382,7 @@ ColumnLayout {
                         spacing: Style.s(10)
 
                         Text {
+                            textFormat: Text.PlainText
                             text: root.icon(profileRow.state === "connected" ? 0xF099D : 0xF0498)
                             color: profileRow.state === "connected" ? "white" : "#aaaaaa"
                             font.pixelSize: Style.f(16)
@@ -398,6 +403,7 @@ ColumnLayout {
                             spacing: 1
 
                             Text {
+                                textFormat: Text.PlainText
                                 Layout.fillWidth: true
 
                                 text: profileRow.modelData.name
@@ -408,6 +414,7 @@ ColumnLayout {
                             }
 
                             Text {
+                                textFormat: Text.PlainText
                                 Layout.fillWidth: true
 
                                 text: root.subtitle(profileRow.modelData)
@@ -418,6 +425,7 @@ ColumnLayout {
                         }
 
                         Text {
+                            textFormat: Text.PlainText
                             text: root.stateLabel(profileRow.modelData)
                             color: "#aaaaaa"
                             font.pixelSize: 10
@@ -469,6 +477,7 @@ ColumnLayout {
                 spacing: 2
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: root.selected?.name ?? ""
@@ -479,6 +488,7 @@ ColumnLayout {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: {
@@ -610,6 +620,7 @@ ColumnLayout {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: root.confirmRemove
 
@@ -644,6 +655,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
 
                 text: root.editingExisting ? "Edit " + (root.selected?.name ?? "VPN") : "Add VPN"
@@ -727,6 +739,7 @@ ColumnLayout {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: typeBox.currentValue !== "wireguard"
 
@@ -795,6 +808,7 @@ ColumnLayout {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: typeBox.currentValue === "wireguard"
 
@@ -874,6 +888,7 @@ ColumnLayout {
             spacing: 2
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: option.title
                 color: "white"
@@ -881,6 +896,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: option.detail
                 color: "#aaaaaa"

@@ -105,6 +105,7 @@ Item {
 
                 Text {
                     id: label
+                    textFormat: Text.PlainText
 
                     anchors.left: parent.left
                     anchors.right: closeButtonBg.left
@@ -132,6 +133,7 @@ Item {
                     color: closeButton.containsMouse? "#CC0000": "transparent"
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: ""
                         color: closeButton.containsMouse? "#000000": "#444444"
@@ -180,6 +182,7 @@ Item {
 
                         Text {
                             id: tooltipText
+                            textFormat: Text.PlainText
                             anchors.centerIn: parent
                             text: tab.fullName
                             color: "#CCCCCC"

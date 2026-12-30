@@ -92,6 +92,7 @@ Item {
         spacing: Style.s(16)
 
         Text {
+            textFormat: Text.PlainText
             color: "#333333"
             text: "Directory Empty"
             font.pointSize: 18

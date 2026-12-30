@@ -229,6 +229,7 @@ Item {
         }
 
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             text: page.message !== ""
                   ? page.message
@@ -340,6 +341,7 @@ Item {
                 spacing: 1
 
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     text: row.name
                     color: "white"
@@ -349,6 +351,7 @@ Item {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     visible: text !== ""
                     text: row.user
@@ -366,6 +369,7 @@ Item {
                 y: (Style.s(52) - height) / 2
 
                 Text {
+                    textFormat: Text.PlainText
                     width: Style.w(64)
                     horizontalAlignment: Text.AlignRight
                     text: row.pid
@@ -375,6 +379,7 @@ Item {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     width: Style.w(64)
                     horizontalAlignment: Text.AlignRight
                     text: row.cpu.toFixed(1) + "%"
@@ -384,6 +389,7 @@ Item {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     width: Style.w(84)
                     horizontalAlignment: Text.AlignRight
                     text: SystemStats.formatBytes(row.memory)
@@ -404,6 +410,7 @@ Item {
 
                 Text {
                     id: cmdline
+                    textFormat: Text.PlainText
 
                     width: parent.width
                     color: "#aaaaaa"

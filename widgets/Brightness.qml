@@ -86,6 +86,7 @@ BarPopupButton {
         anchors.centerIn: parent
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
 
             text: "󰃠 "
@@ -95,6 +96,7 @@ BarPopupButton {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: root.percent + "%"
 

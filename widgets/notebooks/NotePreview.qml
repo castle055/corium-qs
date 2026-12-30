@@ -123,6 +123,7 @@ Rectangle {
                 spacing: 0
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: root.title
                     color: "white"
@@ -132,6 +133,7 @@ Rectangle {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     // Where it is, from the root.
                     text: root.dir.startsWith(root.basePath)
@@ -239,6 +241,7 @@ Rectangle {
 
                             Text {
                                 id: missing
+                                textFormat: Text.PlainText
 
                                 visible: image.status !== Image.Ready
                                 text: (image.status === Image.Error ? "Image not found: " : "Loading ")
@@ -253,6 +256,7 @@ Rectangle {
             }
 
             Text {
+                textFormat: Text.PlainText
                 x: Style.s(20)
                 y: Style.s(16)
                 visible: noteFile.loaded && root.text.trim().length === 0
@@ -276,6 +280,7 @@ Rectangle {
 
         Text {
             id: messageText
+            textFormat: Text.PlainText
 
             anchors.centerIn: parent
             width: parent.width - 2 * Style.s(14)
@@ -335,6 +340,7 @@ Rectangle {
             spacing: Style.s(6)
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 text: diagram.rendering ? "Rendering diagram…"
                       : diagram.problem === "missing"

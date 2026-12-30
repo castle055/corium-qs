@@ -126,6 +126,7 @@ Slider {
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: !slider.slim
         anchors.left: parent.left
         anchors.leftMargin: 14
@@ -137,6 +138,7 @@ Slider {
     }
 
     Text {
+        textFormat: Text.PlainText
         anchors.right: parent.right
         anchors.rightMargin: slider.slim ? 0 : 16
         anchors.verticalCenter: parent.verticalCenter

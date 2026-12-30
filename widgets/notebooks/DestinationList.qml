@@ -17,6 +17,7 @@ ColumnLayout {
     spacing: Style.s(6)
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: list.destinations.length === 0
         text: list.notebooks ? "There's no other notebook to move it to." : "There's no other folder to move it to."
@@ -38,6 +39,7 @@ ColumnLayout {
             color: rowMouse.pressed ? "#404040" : "#1c1c1c"
 
             Text {
+                textFormat: Text.PlainText
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.leftMargin: Style.s(14)

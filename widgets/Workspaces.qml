@@ -58,6 +58,7 @@ Row {
                     : "black"
 
             Text {
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: index + 1
                 color: focused? "#000000": occupied? "#888888": "#333333"

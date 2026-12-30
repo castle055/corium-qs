@@ -210,7 +210,8 @@ Singleton {
     Process {
         id: watcher
 
-        command: ["tailscale", "debug", "watch-ipn", "--peer-patches=false"]
+        // Long-running: setpriv stops it if the shell dies, which Quickshell doesn't do.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "tailscale", "debug", "watch-ipn", "--peer-patches=false"]
         running: root.installed
 
         stdout: SplitParser {

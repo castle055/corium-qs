@@ -37,6 +37,7 @@ Rectangle {
                 spacing: Style.s(12)
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: card.title
                     color: "#aaaaaa"
@@ -61,6 +62,7 @@ Rectangle {
                         }
 
                         Text {
+                            textFormat: Text.PlainText
                             text: parent.modelData.text
                             color: "#aaaaaa"
                             font.pixelSize: 11
@@ -72,6 +74,7 @@ Rectangle {
 
             Text {
                 id: valueText
+                textFormat: Text.PlainText
 
                 anchors.right: parent.right
                 text: card.value

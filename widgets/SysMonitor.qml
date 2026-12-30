@@ -44,6 +44,7 @@ BarPopupButton {
         spacing: 4
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
 
             text: String.fromCodePoint(0xF035B)
@@ -140,6 +141,7 @@ BarPopupButton {
 
             Text {
                 id: graphCaption
+                textFormat: Text.PlainText
 
                 anchors.top: graphs.bottom
                 anchors.topMargin: 4

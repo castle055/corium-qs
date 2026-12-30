@@ -154,6 +154,7 @@ BarPopupButton {
 
         // Shown while any timer is set; dimmed if they are all paused.
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             visible: Timers.active
 
@@ -168,6 +169,7 @@ BarPopupButton {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
 
             text: Time.time
@@ -200,12 +202,14 @@ BarPopupButton {
                 spacing: 2
 
                 Text {
+                    textFormat: Text.PlainText
                     text: root.capitalize(root.now.toLocaleDateString(Qt.locale(), "dddd"))
                     color: "#aaaaaa"
                     font.pixelSize: 13
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     text: root.now.toLocaleDateString(Qt.locale(), "d MMMM yyyy")
                     color: "white"
                     font.pixelSize: Style.f(22)
@@ -213,6 +217,7 @@ BarPopupButton {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     text: root.now.toLocaleTimeString(Qt.locale(), "HH:mm:ss")
                     color: "#aaaaaa"
                     font.pixelSize: 13
@@ -274,6 +279,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.left: prevButton.right
                         anchors.right: nextButton.left
                         anchors.verticalCenter: parent.verticalCenter
@@ -395,6 +401,7 @@ BarPopupButton {
                             }
 
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.centerIn: parent
                                 anchors.verticalCenterOffset: -3
 
@@ -481,6 +488,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width
                         text: root.dayTitle(root.selectedKey)
                         color: "#aaaaaa"
@@ -489,6 +497,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         visible: root.selectedEvents.length === 0
                         text: "No events"
                         color: "#777777"
@@ -541,6 +550,7 @@ BarPopupButton {
                                 spacing: 2
 
                                 Text {
+                                    textFormat: Text.PlainText
                                     width: parent.width
                                     text: eventRow.modelData.summary || "(No title)"
                                     color: "white"
@@ -550,6 +560,7 @@ BarPopupButton {
                                 }
 
                                 Text {
+                                    textFormat: Text.PlainText
                                     width: parent.width
                                     text: root.timeLabel(eventRow.modelData, root.selectedKey)
                                           + (eventRow.modelData.location ? " · " + eventRow.modelData.location : "")
@@ -565,6 +576,7 @@ BarPopupButton {
                 // Calendars that couldn't sync (e.g. an account that needs signing in again)
 
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     visible: CalendarEvents.syncProblems.length > 0
 
@@ -589,6 +601,7 @@ BarPopupButton {
                         color: todayMouse.pressed ? "#404040" : "#292929"
 
                         Text {
+                            textFormat: Text.PlainText
                             anchors.centerIn: parent
                             text: "Today"
                             color: "white"
@@ -616,6 +629,7 @@ BarPopupButton {
 
                         Text {
                             id: syncIcon
+                            textFormat: Text.PlainText
 
                             anchors.centerIn: parent
                             text: "󰓦"

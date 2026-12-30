@@ -64,6 +64,7 @@ Item {
         border.color: "#26ffffff"
 
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: String.fromCodePoint(root.error ? 0xF071
                                        : root.xoppPath.toLowerCase().endsWith(".pdf") ? 0xF1C1
@@ -99,6 +100,7 @@ Item {
             spacing: 3
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 visible: text.length > 0
                 text: parent.parent.summary?.heading ?? ""
@@ -111,6 +113,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 text: parent.parent.summary?.excerpt ?? ""
                 color: "#999999"
@@ -123,6 +126,7 @@ Item {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 4

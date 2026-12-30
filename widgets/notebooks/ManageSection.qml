@@ -119,6 +119,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: manage.blockedReason.length > 0
 
@@ -129,6 +130,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: manage.confirmTrash
 

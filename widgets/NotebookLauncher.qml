@@ -26,6 +26,7 @@ BarPopupButton {
 
         Text {
             id: icon
+            textFormat: Text.PlainText
 
             anchors.verticalCenter: parent.verticalCenter
             text: ""

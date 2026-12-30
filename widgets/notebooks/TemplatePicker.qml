@@ -53,6 +53,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: "Templates are .xopp files in " + (picker.notebookPath ? "this notebook's .templates folder or in " : "")
               + Notebooks.templateDir.replace(Quickshell.env("HOME"), "~")

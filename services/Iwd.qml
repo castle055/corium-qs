@@ -276,15 +276,17 @@ Singleton {
 
     function connectWithPassphrase(network, passphrase, callback) {
         const connect = () => {
-            // Note: iwctl only takes the passphrase as an argument, so it is
-            // briefly visible in the process list.
-            run(["iwctl", "--dont-ask", "--passphrase", passphrase,
-                 "station", deviceName, "connect", network.name, network.type],
-                (exitCode, stdout, stderr) => {
-                    const output = (stdout + stderr).replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim()
-
-                    if (exitCode === 0 && output === "") {
+            // iwctl's --passphrase would put the passphrase on the command
+            // line, readable by any process through /proc for as long as iwctl
+            // runs. Instead iwctl runs in a pseudo-terminal (util-linux
+            // `script`) and gets it typed at its "Passphrase:" prompt.
+            const operation = passphraseComponent.createObject(root, {
+                passphrase: passphrase,
+                callback: (exitCode, output) => {
+                    if (exitCode === 0 && !/fail|invalid|error/i.test(output)) {
                         callback(true, "", "")
+                    } else if (exitCode === -2) {
+                        callback(false, "Connecting timed out.", "Failed")
                     } else if (/invalid|format/i.test(output)) {
                         callback(false, "That password isn't valid for this network.", "InvalidFormat")
                     } else if (/fail/i.test(output)) {
@@ -292,11 +294,12 @@ Singleton {
                     } else {
                         callback(false, output || "Connection failed.", "Failed")
                     }
-                },
-                { timeout: 90 })
+                }
+            })
+            operation.start(deviceName, network.name, network.type)
         }
 
-        // A saved passphrase takes precedence over --passphrase, so forget it first.
+        // A saved passphrase takes precedence over the one typed in, so forget it first.
         if (network.knownPath)
             forget(network, () => connect())
         else
@@ -674,6 +677,86 @@ Singleton {
         delayComponent.createObject(root, { interval: milliseconds, action: action })
     }
 
+    // One run of iwctl in a pseudo-terminal for connectWithPassphrase(). The
+    // device, network name and security type reach the inner shell through
+    // the environment, so a network name can't be read as shell syntax.
+    Component {
+        id: passphraseComponent
+
+        Process {
+            id: run
+
+            property string passphrase
+            property var callback
+            property bool sent: false
+            property bool finished: false
+            property string output: ""
+
+            command: ["script", "--quiet", "--return", "--echo", "never", "--command",
+                      'exec iwctl station "$CORIUM_IWD_DEVICE" connect "$CORIUM_IWD_SSID" "$CORIUM_IWD_SECURITY"',
+                      "/dev/null"]
+            stdinEnabled: true
+
+            function start(device, ssid, security) {
+                environment = {
+                    SHELL: "/bin/sh",
+                    TERM: "dumb",
+                    NO_COLOR: "1",
+                    CORIUM_IWD_DEVICE: device,
+                    CORIUM_IWD_SSID: ssid,
+                    CORIUM_IWD_SECURITY: security
+                }
+                running = true
+                timeout.start()
+            }
+
+            // The prompt has no newline after it, so split on the colon.
+            stdout: SplitParser {
+                splitMarker: ":"
+                onRead: chunk => {
+                    run.output += chunk + ":"
+                    // Typed only once iwctl asks: typing earlier can be
+                    // discarded when it sets up the terminal for the prompt.
+                    if (!run.sent && /passphrase\s*$/i.test(chunk)) {
+                        run.sent = true
+                        run.write(run.passphrase + "\n")
+                    }
+                }
+            }
+
+            property Timer timeout: Timer {
+                interval: 90 * 1000
+                onTriggered: {
+                    run.running = false
+                    run.finish(-2)
+                }
+            }
+
+            function finish(exitCode) {
+                if (finished)
+                    return
+                finished = true
+                timeout.stop()
+                // What iwctl printed, without its prompt, the masking
+                // asterisks, colours and carriage returns, and never the
+                // passphrase itself.
+                let text = output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").replace(/\r/g, "")
+                if (passphrase !== "")
+                    text = text.split(passphrase).join("")
+                text = text.split("\n")
+                    .map(line => line.replace(/^.*passphrase\s*:\s*\**\s*/i, "").replace(/^:+$/, "").trim())
+                    // iwctl's own lead-in to the prompt.
+                    .filter(line => line !== "" && !/^type the network passphrase/i.test(line))
+                    .join("\n")
+                passphrase = ""
+                callback(exitCode, text)
+                destroy()
+            }
+
+            onExited: exitCode => finish(exitCode)
+        }
+    }
+
     Component {
         id: commandComponent
 
@@ -756,7 +839,8 @@ Singleton {
     Process {
         id: monitor
 
-        command: ["gdbus", "monitor", "--system", "--dest", root.service]
+        // Long-running: setpriv stops it if the shell dies, which Quickshell doesn't do.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "gdbus", "monitor", "--system", "--dest", root.service]
         running: true
 
         stdout: SplitParser {

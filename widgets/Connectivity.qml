@@ -84,6 +84,7 @@ BarPopupButton {
         spacing: 8
 
         Text {
+            textFormat: Text.PlainText
             visible: Rfkill.airplaneMode
             text: root.icon(0xF001D)
             color: "white"
@@ -91,6 +92,7 @@ BarPopupButton {
         }
 
         Text {
+            textFormat: Text.PlainText
             visible: !Rfkill.airplaneMode
             text: wifiPage.statusIcon
             color: Iwd.connectedNetwork && Iwd.powered ? "white" : "gray"
@@ -107,6 +109,7 @@ BarPopupButton {
         }
 
         Text {
+            textFormat: Text.PlainText
             visible: !Rfkill.airplaneMode
             text: bluetoothPage.statusIcon
             color: bluetoothPage.connectedDevices.length > 0
@@ -117,6 +120,7 @@ BarPopupButton {
 
         // Only while a VPN is up (or going up or down), so it takes no room otherwise.
         Text {
+            textFormat: Text.PlainText
             visible: vpnPage.tunnelUp || Vpn.anyPending
             text: vpnPage.statusIcon
             color: vpnPage.tunnelUp ? "white" : "#aaaaaa"
@@ -208,6 +212,7 @@ BarPopupButton {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 visible: text !== ""
 
@@ -302,6 +307,7 @@ BarPopupButton {
             spacing: 4
 
             Text {
+                textFormat: Text.PlainText
                 text: tile.glyph
                 color: tile.checked ? "#202020" : "white"
                 font.pixelSize: Style.f(22)
@@ -317,6 +323,7 @@ BarPopupButton {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 text: tile.label
                 color: tile.checked ? "#202020" : "white"
@@ -326,6 +333,7 @@ BarPopupButton {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 text: tile.status
                 color: tile.checked ? "#203850" : "#aaaaaa"

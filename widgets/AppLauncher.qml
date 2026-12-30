@@ -32,6 +32,7 @@ BarPopupButton {
 
         Text {
             id: icon
+            textFormat: Text.PlainText
 
             anchors.verticalCenter: parent.verticalCenter
             text: "󱓟"
@@ -65,6 +66,7 @@ BarPopupButton {
             spacing: Style.s(16)
 
             Text {
+                textFormat: Text.PlainText
                 text: "Applications"
 
                 color: "white"
@@ -171,6 +173,7 @@ BarPopupButton {
                             visible: !applicationsScroll.searching
 
                             Text {
+                                textFormat: Text.PlainText
                                 text: "Favorites"
 
                                 color: "white"
@@ -229,6 +232,7 @@ BarPopupButton {
                                                 }
 
                                                 Text {
+                                                    textFormat: Text.PlainText
                                                     width: parent.width
 
                                                     text: modelData.name || "Unnamed application"
@@ -266,6 +270,7 @@ BarPopupButton {
                             visible: !applicationsScroll.searching
 
                             Text {
+                                textFormat: Text.PlainText
                                 text: "Recent"
 
                                 color: "white"
@@ -324,6 +329,7 @@ BarPopupButton {
                                                 }
 
                                                 Text {
+                                                    textFormat: Text.PlainText
                                                     width: parent.width
 
                                                     text: modelData.name || "Unnamed application"
@@ -360,6 +366,7 @@ BarPopupButton {
                             spacing: Style.s(16)
 
                             Text {
+                                textFormat: Text.PlainText
                                 text: applicationsScroll.searching
                                       ? (filteredApplications.values.length > 0 ? "Results" : "No applications found")
                                       : "All Applications"
@@ -420,6 +427,7 @@ BarPopupButton {
                                                 }
 
                                                 Text {
+                                                    textFormat: Text.PlainText
                                                     width: parent.width
 
                                                     text: modelData.name || "Unnamed application"
@@ -456,6 +464,7 @@ BarPopupButton {
                                                 : "#00000000"
 
                                                 Text {
+                                                    textFormat: Text.PlainText
                                                     //anchors.centerIn: parent
                                                     x: 5
                                                     y: -9

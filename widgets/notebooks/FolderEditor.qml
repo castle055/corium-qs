@@ -73,6 +73,7 @@ Sheet {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: editor.hasOpenVolumes
         text: "Volumes inside it are open in Xournal++; close them to rename the folder."
@@ -82,6 +83,7 @@ Sheet {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: editor.creating
         text: "Folders group notebooks and other folders."

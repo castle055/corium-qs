@@ -37,6 +37,7 @@ Rectangle {
 
         Text {
             id: titleText
+            textFormat: Text.PlainText
 
             Layout.fillWidth: true
             color: "white"
@@ -60,6 +61,7 @@ Rectangle {
 
         Text {
             id: errorText
+            textFormat: Text.PlainText
 
             anchors.centerIn: parent
             width: parent.width - 2 * Style.s(12)

@@ -7,6 +7,7 @@ import "../../services"
 // otherwise. Grey and pulsing while it changes.
 Text {
     id: root
+    textFormat: Text.PlainText
 
     readonly property bool changing: Tailscale.pending === "up" || Tailscale.pending === "down"
                                      || Tailscale.backendState === "Starting"

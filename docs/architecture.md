@@ -303,6 +303,29 @@ string (invisible in some editors); newer ones use
 `String.fromCodePoint(0xF….)`, which is easier to read and search for.
 Look codepoints up at <https://www.nerdfonts.com/cheat-sheet>.
 
+### Text from outside the bar is plain text
+
+Every `Text` in `widgets/` sets `textFormat: Text.PlainText` unless it means
+to render markup (the open-notebook marker's `StyledText`, the Markdown note
+preview). QML's default, `AutoText`, renders anything that looks like HTML as
+rich text, and many strings come from someone else: Wi-Fi and Bluetooth
+names, window and media titles, notifications (`Dunst.plain()` decodes
+`&lt;` back to `<`), calendar events, process names, Tailscale devices. With
+`AutoText` they could restyle or disguise themselves (a network made to look
+like another). Quickshell doesn't fetch remote images in rich text (checked
+against a local listener), so this was spoofing, not a leak. New `Text`
+items should set `PlainText` too; `NetworkStatus`'s `TextEdit` does.
+
+### Long-running processes stop with the shell
+
+Quickshell doesn't kill a `Process`'s child when the shell exits or is
+killed, so every long-running one (`gdbus monitor`, `ip monitor link`,
+`inotifywait -m`, `tailscale debug watch-ipn`, `nvidia-smi -lms`, the
+calendar helper, the microphone monitor, the mono-meter helper) runs under
+`setpriv --pdeathsig TERM --`: the kernel stops it when the bar dies.
+Without it, every killed or crashed instance left its watchers behind (178
+were found after a day of testing). Short commands don't need it.
+
 ### Shared controls
 
 Controls used by more than one popup live in

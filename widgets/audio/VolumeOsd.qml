@@ -80,6 +80,7 @@ PanelWindow {
 
         Text {
             id: icon
+            textFormat: Text.PlainText
 
             anchors.left: parent.left
             anchors.leftMargin: 20
@@ -92,6 +93,7 @@ PanelWindow {
 
         // The microphone shows only whether it's muted.
         Text {
+            textFormat: Text.PlainText
             visible: osd.kind === "input"
             anchors.left: icon.right
             anchors.leftMargin: 14
@@ -132,6 +134,7 @@ PanelWindow {
 
         Text {
             id: percent
+            textFormat: Text.PlainText
 
             visible: osd.kind === "output"
             anchors.right: parent.right

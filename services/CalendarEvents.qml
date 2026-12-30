@@ -43,6 +43,8 @@ Singleton {
 
     function fetch(from, to, callback) {
         if (!helper.running) {
+            // It may have been built since: look again (quietly).
+            root.startIfBuilt()
             callback(null)
             return
         }
@@ -111,11 +113,43 @@ Singleton {
         }
     }
 
+    // Whether helpers/build/calendar/corium-calendar exists. It isn't built
+    // where KOrganizer's Akonadi libraries aren't installed, and starting a
+    // missing program made Quickshell log "Process failed to start" on every
+    // retry, every 30 s, forever. So it's only started once it exists, and
+    // looked for again every 5 minutes or when the clock asks for events.
+    property bool built: false
+
+    function startIfBuilt() {
+        if (!helper.running && !builtCheck.running)
+            builtCheck.running = true
+    }
+
+    Process {
+        id: builtCheck
+
+        command: ["test", "-x", root.helperPath]
+        running: true
+        onExited: exitCode => {
+            root.built = exitCode === 0
+            if (root.built && !helper.running)
+                helper.running = true
+        }
+    }
+
+    Timer {
+        interval: 5 * 60 * 1000
+        repeat: true
+        running: !root.built && !helper.running
+        onTriggered: root.startIfBuilt()
+    }
+
     Process {
         id: helper
 
-        command: [root.helperPath, "serve"]
-        running: true
+        // Long-running: setpriv stops it if the shell dies, which Quickshell doesn't do.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", root.helperPath, "serve"]
+        // Started by builtCheck once the binary is there.
         stdinEnabled: true
 
         stdout: SplitParser {
@@ -132,10 +166,10 @@ Singleton {
         }
     }
 
-    // Bring the helper back if it crashes, or once it has been built.
+    // Bring the helper back if it crashes (checking it still exists).
     Timer {
         id: restartTimer
         interval: 30000
-        onTriggered: helper.running = true
+        onTriggered: root.startIfBuilt()
     }
 }

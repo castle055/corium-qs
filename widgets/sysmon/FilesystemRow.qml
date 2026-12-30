@@ -15,6 +15,7 @@ Item {
 
     Text {
         id: mountText
+        textFormat: Text.PlainText
 
         anchors.verticalCenter: parent.verticalCenter
         width: Style.w(60)
@@ -44,6 +45,7 @@ Item {
 
     Text {
         id: sizeText
+        textFormat: Text.PlainText
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter

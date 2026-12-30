@@ -98,6 +98,7 @@ Sheet {
         color: editor.color
 
         Text {
+            textFormat: Text.PlainText
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.leftMargin: Style.s(18)
@@ -127,6 +128,7 @@ Sheet {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: !editor.creating
         text: "Leave it empty to show the folder name."
@@ -151,6 +153,7 @@ Sheet {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: editor.hasOpenVolumes
         text: "Some of its volumes are open in Xournal++; close them to rename the folder."
@@ -185,6 +188,7 @@ Sheet {
                 border.color: selected ? "#80bfff" : "#404040"
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: swatch.selected
                     text: String.fromCodePoint(0xF00C)

@@ -33,6 +33,7 @@ Rectangle {
 
     Text {
         id: label
+        textFormat: Text.PlainText
 
         anchors.centerIn: parent
         color: button.danger ? "#ff7777" : button.primary ? "#202020" : "white"

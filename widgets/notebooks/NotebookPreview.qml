@@ -149,6 +149,7 @@ Item {
             spacing: 0
 
             Text {
+                textFormat: Text.PlainText
                 Layout.alignment: Qt.AlignTop
                 Layout.topMargin: 2
                 text: String.fromCodePoint(0xF02D) + "  "
@@ -162,6 +163,7 @@ Item {
                 spacing: 2
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: root.displayName
                     color: "white"
@@ -170,6 +172,7 @@ Item {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     visible: text.length > 0
                     text: root.summary
@@ -257,6 +260,7 @@ Item {
 
             Text {
                 id: emptyText
+                textFormat: Text.PlainText
 
                 width: parent.width
                 visible: root.volumes.length === 0

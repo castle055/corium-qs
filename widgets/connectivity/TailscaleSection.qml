@@ -106,6 +106,7 @@ Rectangle {
             spacing: Style.s(10)
 
             Text {
+                textFormat: Text.PlainText
                 text: root.icon(0xF0317)   // lan
                 color: Tailscale.running ? "white" : "#aaaaaa"
                 font.pixelSize: Style.f(18)
@@ -125,6 +126,7 @@ Rectangle {
                 spacing: 1
 
                 Text {
+                    textFormat: Text.PlainText
                     text: "Tailscale"
                     color: "white"
                     font.pixelSize: 13
@@ -132,6 +134,7 @@ Rectangle {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: root.statusText
@@ -168,6 +171,7 @@ Rectangle {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: !Tailscale.daemonRunning
 
@@ -178,6 +182,7 @@ Rectangle {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: Tailscale.running && Tailscale.health.length > 0
 
@@ -188,6 +193,7 @@ Rectangle {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: root.message !== ""
 
@@ -211,6 +217,7 @@ Rectangle {
             spacing: Style.s(10)
 
             Text {
+                textFormat: Text.PlainText
                 text: "Exit node"
                 color: "#aaaaaa"
                 font.pixelSize: 12
@@ -244,6 +251,7 @@ Rectangle {
 
         // The other devices.
         Text {
+            textFormat: Text.PlainText
             visible: Tailscale.running && Tailscale.peers.length > 0
 
             text: root.icon(root.showDevices ? 0xF0140 : 0xF0142) + " " + root.devicesText
@@ -346,6 +354,7 @@ Rectangle {
                 spacing: 1
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: row.peer?.name ?? ""
@@ -355,6 +364,7 @@ Rectangle {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     visible: text !== ""
 
@@ -366,6 +376,7 @@ Rectangle {
             }
 
             Text {
+                textFormat: Text.PlainText
                 text: row.peer?.ips[0] ?? ""
                 color: "#aaaaaa"
                 font.pixelSize: 11

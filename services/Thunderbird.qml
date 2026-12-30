@@ -184,7 +184,8 @@ print(json.dumps(accounts))
     Process {
         id: watcher
 
-        command: ["sh", "-c",
+        // Long-running: setpriv stops it if the shell dies, which Quickshell doesn't do.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "sh", "-c",
                   // Only folders that exist (a profile may have no Mail/).
                   "profile=$1; shift\n"
                   + "for d in \"$profile\"/ImapMail/*/ \"$profile\"/Mail/*/; do [ -d \"$d\" ] && set -- \"$@\" \"$d\"; done\n"

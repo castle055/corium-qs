@@ -27,6 +27,7 @@ Rectangle {
 
     Text {
         id: label
+        textFormat: Text.PlainText
 
         anchors.centerIn: parent
         color: chip.selected ? Style.accent : "white"

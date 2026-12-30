@@ -47,6 +47,7 @@ Column {
                    : muteMouse.containsMouse ? "#4a4a4a" : "#404040"
 
             Text {
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: page.icon(volumeSlider.value, page.muted)
                 color: page.muted ? "#ff7777" : "white"
@@ -106,6 +107,7 @@ Column {
                  : monitorMouse.containsMouse ? "#4a4a4a" : "#404040"
 
             Text {
+                textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: "󰋋"
                 color: Sound.monitoring ? "#202020" : "white"
@@ -125,6 +127,7 @@ Column {
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: page.input && !Sound.monitoring && Sound.monitorError !== ""
         width: parent.width
         text: Sound.monitorError
@@ -134,6 +137,7 @@ Column {
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: page.input && Sound.monitoring
         width: parent.width
         text: "󰋋  Monitoring: you hear this microphone as others do"
@@ -167,6 +171,7 @@ Column {
     // ---- Devices ----
 
     Text {
+        textFormat: Text.PlainText
         text: page.input ? "Input" : "Output"
         color: "#aaaaaa"
         font.pixelSize: 12
@@ -177,6 +182,7 @@ Column {
         spacing: 4
 
         Text {
+            textFormat: Text.PlainText
             visible: page.devices.length === 0
             text: page.input ? "No microphones" : "No outputs"
             color: "#777777"
@@ -220,6 +226,7 @@ Column {
 
                 Text {
                     id: checkIcon
+                    textFormat: Text.PlainText
 
                     anchors.right: parent.right
                     anchors.rightMargin: Style.s(14)
@@ -232,6 +239,7 @@ Column {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.left: parent.left
                     anchors.leftMargin: Style.s(14)
                     anchors.right: checkIcon.left
@@ -251,12 +259,14 @@ Column {
     // ---- Apps ----
 
     Text {
+        textFormat: Text.PlainText
         text: "Apps"
         color: "#aaaaaa"
         font.pixelSize: 12
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: page.streams.length === 0
         text: page.input ? "No apps are recording" : "No apps are playing"
         color: "#777777"

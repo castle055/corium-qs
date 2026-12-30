@@ -134,6 +134,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 Layout.leftMargin: Style.s(8)
                 visible: !root.searching
@@ -295,6 +296,7 @@ Item {
 
         Text {
             id: messageText
+            textFormat: Text.PlainText
 
             anchors.centerIn: parent
             width: parent.width - 2 * Style.s(14)

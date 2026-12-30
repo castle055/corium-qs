@@ -80,6 +80,7 @@ BarPopupButton {
 
         Text {
             id: bell
+            textFormat: Text.PlainText
 
             text: root.glyph(Dunst.paused ? 0xF009B : Dunst.unseen > 0 ? 0xF009A : 0xF009C)   // bell-off / bell / bell-outline
             color: Dunst.paused ? "gray" : "white"
@@ -99,6 +100,7 @@ BarPopupButton {
 
             Text {
                 id: count
+                textFormat: Text.PlainText
 
                 anchors.centerIn: parent
                 text: Dunst.unseen > 99 ? "99+" : Dunst.unseen
@@ -130,6 +132,7 @@ BarPopupButton {
                 spacing: Style.s(10)
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: "Notifications"
                     color: "white"
@@ -138,6 +141,7 @@ BarPopupButton {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     text: "Do not disturb"
                     color: "#aaaaaa"
                     font.pixelSize: 12
@@ -150,6 +154,7 @@ BarPopupButton {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 visible: Dunst.paused
                 text: Dunst.waiting > 0
@@ -162,6 +167,7 @@ BarPopupButton {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 Layout.topMargin: Style.s(8)
                 Layout.bottomMargin: Style.s(8)
@@ -266,6 +272,7 @@ BarPopupButton {
                     spacing: Style.s(6)
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: card.modelData.appName
                         color: "#777777"
@@ -274,6 +281,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         text: root.age(card.modelData.time)
                         color: "#777777"
                         font.pixelSize: 11
@@ -281,6 +289,7 @@ BarPopupButton {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     visible: text.length > 0
                     text: card.modelData.summary
@@ -293,6 +302,7 @@ BarPopupButton {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     visible: text.length > 0
                     text: card.modelData.body

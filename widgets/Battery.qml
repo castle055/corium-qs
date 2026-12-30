@@ -44,6 +44,7 @@ BarPopupButton {
         anchors.centerIn: parent
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
 
             text: {
@@ -81,6 +82,7 @@ BarPopupButton {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: root.battery && root.battery.ready
             ? Math.round(root.percentage) + "%"
@@ -115,6 +117,7 @@ BarPopupButton {
                 spacing: Style.s(12)
 
                 Text {
+                    textFormat: Text.PlainText
                     text: root.charging
                     ? "󰂄"
                     : "󰁹"
@@ -132,6 +135,7 @@ BarPopupButton {
                     spacing: 2
 
                     Text {
+                        textFormat: Text.PlainText
                         text: root.battery && root.battery.ready
                         ? Math.round(root.percentage) + "%"
                         : "--%"
@@ -141,6 +145,7 @@ BarPopupButton {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         text: {
                             if (!root.battery || !root.battery.ready)
                             return "Battery unavailable"
@@ -179,6 +184,7 @@ BarPopupButton {
             // ------------------------------------------------------
 
             Text {
+                textFormat: Text.PlainText
                 text: "Battery"
                 color: "#aaaaaa"
                 font.pixelSize: 12
@@ -211,6 +217,7 @@ BarPopupButton {
             // ------------------------------------------------------
 
             Text {
+                textFormat: Text.PlainText
                 text: "Performance profile"
                 color: "#aaaaaa"
                 font.pixelSize: 12
@@ -318,6 +325,7 @@ BarPopupButton {
             spacing: 2
 
             Text {
+                textFormat: Text.PlainText
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 text: parent.parent.icon
@@ -327,6 +335,7 @@ BarPopupButton {
             }
 
             Text {
+                textFormat: Text.PlainText
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 text: parent.parent.label

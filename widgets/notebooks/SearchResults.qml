@@ -92,6 +92,7 @@ Flickable {
         spacing: Style.s(8)
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: results.terms.length === 0 || results.index === null
                      || results.notebooks.length + results.folders.length + results.volumes.length
@@ -225,6 +226,7 @@ Flickable {
             spacing: Style.s(12)
 
             Text {
+                textFormat: Text.PlainText
                 visible: !row.volumePath || row.isNote
                 Layout.preferredWidth: Style.s(24)
                 horizontalAlignment: Text.AlignHCenter
@@ -247,6 +249,7 @@ Flickable {
                 spacing: 2
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: row.title
                     color: "white"
@@ -269,6 +272,7 @@ Flickable {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: row.subtitle
                         color: row.subtitleColor

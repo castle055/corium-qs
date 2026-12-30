@@ -272,6 +272,7 @@ ColumnLayout {
         spacing: Style.s(12)
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             leftPadding: 4
             text: root.statusText
@@ -292,6 +293,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: root.message !== ""
 
@@ -302,6 +304,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: !root.adapter
 
@@ -357,6 +360,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 visible: root.nearbyDevices.length === 0
                 leftPadding: Style.s(10)
                 bottomPadding: Style.s(6)
@@ -396,6 +400,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 text: root.selected ? root.deviceIcon(root.selected) : ""
                 color: "white"
                 font.pixelSize: Style.f(22)
@@ -406,6 +411,7 @@ ColumnLayout {
                 spacing: 2
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: root.selected?.name ?? ""
@@ -416,6 +422,7 @@ ColumnLayout {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: root.selected
@@ -462,12 +469,14 @@ ColumnLayout {
                 spacing: 2
 
                 Text {
+                    textFormat: Text.PlainText
                     text: "Connect automatically"
                     color: "white"
                     font.pixelSize: 13
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: "Let it connect on its own when it's turned on nearby."
                     color: "#aaaaaa"
@@ -529,6 +538,7 @@ ColumnLayout {
             spacing: Style.s(10)
 
             Text {
+                textFormat: Text.PlainText
                 text: root.deviceIcon(deviceRow.modelData)
                 color: "white"
                 font.pixelSize: Style.f(16)
@@ -544,6 +554,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
 
                 text: deviceRow.modelData.name
@@ -554,6 +565,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 text: root.deviceStatus(deviceRow.modelData)
                 color: "#aaaaaa"
                 font.pixelSize: 10

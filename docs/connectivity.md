@@ -105,10 +105,23 @@ human-readable (`describeError`).
   already-known networks.
 - `connectWithPassphrase(network, pass, cb)`: iwd needs a registered *agent*
   to supply passwords, which would mean implementing a D-Bus service. Instead
-  this shells out to `iwctl --dont-ask --passphrase <pass> station <dev>
-  connect <ssid>`. Known networks are forgotten first, because a saved
-  passphrase takes precedence over `--passphrase`.
-  **Caveat:** the passphrase is briefly visible in the process list.
+  this runs `iwctl station <dev> connect <ssid> <security>` and types the
+  passphrase at its prompt. `--passphrase` isn't used: it would put the
+  passphrase on the command line, readable by any process through
+  `/proc/<pid>/cmdline` (and in the bar's own process list) for as long as
+  iwctl runs. iwctl only prompts on a terminal, so it runs under util-linux
+  `script --quiet --return --echo never` (a pseudo-terminal); the device,
+  network name and security type reach its inner `sh -c` through environment
+  variables, so a network name can't be read as shell syntax. The passphrase
+  is written once iwctl's output ends in "Passphrase" (output is split on
+  `:` because the prompt has no newline; typing earlier can be discarded
+  when it sets up the terminal). The reply drops the prompt, iwctl's
+  "Type the network passphrase for …" lead-in, masking asterisks and the
+  passphrase itself; success is exit 0 without "fail"/"invalid"/"error".
+  Known networks are forgotten first, because a saved passphrase takes
+  precedence. Tested with a stand-in iwctl (prompting on its terminal):
+  delivered exactly, including `:` and quotes, and never on any process's
+  command line.
 - `disconnect(cb)`, `forget(network, cb)`. Forgetting an 802.1X network also
   makes iwd delete its provisioning file.
 - `connectionInfo(cb)`: details of the current connection, for the connected

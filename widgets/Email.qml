@@ -26,6 +26,7 @@ Item {
 
     Text {
         id: envelope
+        textFormat: Text.PlainText
 
         anchors.centerIn: parent
         text: String.fromCodePoint(Thunderbird.unread > 0 ? 0xF01EE : 0xF01F0)   // email / email-outline
@@ -46,6 +47,7 @@ Item {
 
         Text {
             id: count
+            textFormat: Text.PlainText
 
             anchors.centerIn: parent
             text: Thunderbird.unread > 99 ? "99+" : Thunderbird.unread

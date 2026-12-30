@@ -120,6 +120,7 @@ Sheet {
             spacing: Style.s(6)
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: editor.fileName
                 color: "white"
@@ -129,6 +130,7 @@ Sheet {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 visible: editor.isOpen
                 text: "Open in Xournal++"
@@ -182,6 +184,7 @@ Sheet {
 
     // Why the thumbnail or the page count is missing.
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: text.length > 0
         text: [
@@ -227,6 +230,7 @@ Sheet {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: editor.isOpen ? "Close it in Xournal++ to rename it."
               : editor.renamed ? "Saved as " + editor.newFileName
@@ -243,6 +247,7 @@ Sheet {
         spacing: Style.s(8)
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: "Title inside the PDF: “" + editor.pdfTitle + "”"
             color: "#aaaaaa"

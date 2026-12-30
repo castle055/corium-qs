@@ -43,6 +43,7 @@ Rectangle {
         spacing: Style.s(14)
 
         Text {
+            textFormat: Text.PlainText
             text: String.fromCodePoint(0xF0354)   // language-markdown
             color: "#aaaaaa"
             font.pixelSize: Style.f(18)
@@ -53,6 +54,7 @@ Rectangle {
             spacing: 2
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: root.title
                 color: "white"
@@ -61,6 +63,7 @@ Rectangle {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: Notebooks.relativeTime(root.modified)
                       + (root.summary?.excerpt ? " · " + root.summary.excerpt : "")

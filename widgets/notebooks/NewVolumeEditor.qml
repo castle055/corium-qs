@@ -46,6 +46,7 @@ Sheet {
     Component.onCompleted: titleField.forceActiveFocus()
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: "In " + editor.target.notebookName
         color: "#aaaaaa"
@@ -83,6 +84,7 @@ Sheet {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: "Saved as " + editor.fileName
         color: "#777777"

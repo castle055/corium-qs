@@ -42,6 +42,7 @@ Column {
         height: Style.s(88)
 
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
 
             text: Stopwatch.format(page.elapsed)
@@ -52,6 +53,7 @@ Column {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
 
@@ -129,6 +131,7 @@ Column {
             height: Style.s(40)
 
             Text {
+                textFormat: Text.PlainText
                 anchors.left: parent.left
                 anchors.leftMargin: Style.s(8)
                 anchors.verticalCenter: parent.verticalCenter
@@ -139,6 +142,7 @@ Column {
             }
 
             Text {
+                textFormat: Text.PlainText
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
 
@@ -150,6 +154,7 @@ Column {
             }
 
             Text {
+                textFormat: Text.PlainText
                 anchors.right: parent.right
                 anchors.rightMargin: Style.s(8)
                 anchors.verticalCenter: parent.verticalCenter
@@ -187,6 +192,7 @@ Column {
                : (buttonMouse.pressed ? "#404040" : "#262626")
 
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: button.label
             color: button.primary ? "#202020" : "white"

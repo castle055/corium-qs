@@ -281,6 +281,7 @@ ColumnLayout {
         spacing: Style.s(12)
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             leftPadding: 4
             text: root.statusText
@@ -300,6 +301,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: root.busy || root.message !== ""
 
@@ -310,6 +312,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: !Iwd.available
 
@@ -324,6 +327,7 @@ ColumnLayout {
     // ------------------------------------------------------
 
     Text {
+        textFormat: Text.PlainText
         visible: root.page === "list" && Iwd.powered && Iwd.networks.length === 0
 
         text: Iwd.scanning ? "Scanning…" : "No networks found"
@@ -390,12 +394,14 @@ ColumnLayout {
                         spacing: Style.s(10)
 
                         Text {
+                            textFormat: Text.PlainText
                             text: root.strengthIcon(networkRow.modelData.strength)
                             color: "white"
                             font.pixelSize: Style.f(16)
                         }
 
                         Text {
+                            textFormat: Text.PlainText
                             Layout.fillWidth: true
 
                             text: networkRow.modelData.name
@@ -406,6 +412,7 @@ ColumnLayout {
                         }
 
                         Text {
+                            textFormat: Text.PlainText
                             text: networkRow.connecting
                                   ? "Connecting…"
                                   : networkRow.modelData.connected
@@ -416,6 +423,7 @@ ColumnLayout {
                         }
 
                         Text {
+                            textFormat: Text.PlainText
                             visible: networkRow.modelData.type !== "open"
                             text: networkRow.modelData.type === "8021x"
                                   ? root.icon(0xF0483)
@@ -466,6 +474,7 @@ ColumnLayout {
                 spacing: 2
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: root.selected?.name ?? ""
@@ -476,6 +485,7 @@ ColumnLayout {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
 
                     text: {
@@ -499,6 +509,7 @@ ColumnLayout {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: root.selected?.type === "wep"
 
@@ -595,6 +606,7 @@ ColumnLayout {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: root.confirmForget && !root.showForm
 
@@ -638,6 +650,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 visible: (root.selected?.knownPath ?? "") !== ""
 
@@ -658,6 +671,7 @@ ColumnLayout {
             spacing: Style.s(6)
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
 
                 text: ((root.selected?.knownPath ?? "") !== ""
@@ -755,6 +769,7 @@ ColumnLayout {
             }
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
 
                 text: caMode.currentValue === "none"
