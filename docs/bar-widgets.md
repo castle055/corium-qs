@@ -118,7 +118,7 @@ just right of the system monitor so it reads as part of it. It's empty at 30
 in the bar, to keep it uncluttered; it's only in the popup. Without a CPU
 reading the bar shows a grey thermometer icon. The exact values are in the
 popup. The popup has CPU and GPU graphs (the GPU card adds load, power and
-fan, then a VRAM bar) and every other sensor (drives with their limit, amber
+fan; GPU memory is graphed in the system monitor) and every other sensor (drives with their limit, amber
 within 5 °C of it; network chip, …), from the [`Sensors`](services.md#sensors) service. If there's no CPU
 sensor it says how to load `k10temp`.
 ---
@@ -350,8 +350,11 @@ Devices, app streams and the helpers below come from the
 1. Disk space: one thin [`sysmon/FilesystemRow.qml`](../widgets/sysmon/FilesystemRow.qml)
    per filesystem (mount point, 6 px bar in grey until `levelColor` turns it
    amber/red, used / size · available), no card and no history.
-2. Two full-width `GraphCard`s stacked so their time axes line up: CPU, and
-   memory + swap overlaid. Drawn by
+2. Full-width `GraphCard`s stacked so their time axes line up: CPU,
+   memory + swap overlaid, and on the desktop GPU memory (teal, used / total,
+   from [`Sensors`](services.md#sensors); only with an NVIDIA GPU, in a
+   `Loader` gated on `Host.desktop` so the tablet never creates `Sensors`).
+   Drawn by
    [`sysmon/Graph.qml`](../widgets/sysmon/Graph.qml), a `Canvas` that plots
    0–100 series with the newest sample on the right; the x axis always spans
    `SystemStats.historyLength` samples (10 minutes).

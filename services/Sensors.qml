@@ -8,7 +8,8 @@ import Quickshell.Io
 /**
  * Temperatures from the kernel's hwmon sensors (/sys/class/hwmon) and, for
  * NVIDIA cards, `nvidia-smi`, sampled every few seconds with a rolling
- * history for the CPU and GPU. Used by the desktop's Temperatures widget.
+ * history for the CPU and GPU. Used by the desktop's Temperatures widget and
+ * the system monitor's GPU memory graph (desktop only).
  *
  * The CPU temperature on AMD comes from the k10temp driver (Tctl, and Tccd*
  * per chiplet), on Intel from coretemp (Package id 0). If neither is loaded,
@@ -40,6 +41,8 @@ Singleton {
     // °C, oldest first; NaN where there was no reading.
     property var cpuHistory: []
     property var gpuHistory: []
+    // GPU memory in use, 0–100, sampled with the temperatures.
+    property var gpuMemoryHistory: []
 
     // What a hwmon chip is, for the chips whose name doesn't say.
     function chipName(chip) {
@@ -125,6 +128,8 @@ Singleton {
         root.others = others
         root.cpuHistory = push(root.cpuHistory, cpu)
         root.gpuHistory = push(root.gpuHistory, root.gpu ? root.gpu.temp : NaN)
+        root.gpuMemoryHistory = push(root.gpuMemoryHistory, root.gpu && root.gpu.memoryTotal > 0
+                                     ? 100 * root.gpu.memoryUsed / root.gpu.memoryTotal : 0)
     }
 
     // "temp2" before "temp10", "hwmon2" before "hwmon10".

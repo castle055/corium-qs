@@ -437,6 +437,7 @@ gpu / gpuTemp            { name, temp, utilization, fan, power, powerLimit, memo
 drives                   [{ name, temp, high }] NVMe composite readings, drivetemp
 others                   [{ name, label, temp, high }] everything else (known chips get readable names)
 cpuHistory/gpuHistory    °C, 200 samples (10 min), NaN where there was no reading
+gpuMemoryHistory         GPU memory used, 0–100, same samples (0 without a GPU reading)
 ```
 
 The desktop's Ryzen needs the `k10temp` module loaded for a CPU reading

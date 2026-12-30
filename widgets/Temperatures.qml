@@ -9,7 +9,7 @@ import "../services"
 
 // Desktop: the CPU temperature in the bar as a thermometer (empty at 30 °C,
 // full at 95 °C; amber from 80 °C and red from 90 °C). The popup has the CPU
-// and GPU history, the GPU's load, power, fan and memory, and every other
+// and GPU history, the GPU's load, power and fan, and every other
 // sensor (drives, network chip, …).
 BarPopupButton {
     id: root
@@ -139,55 +139,6 @@ BarPopupButton {
                 }
                 capacity: Sensors.historyLength
                 series: [{ values: root.graphValues(Sensors.gpuHistory), color: root.gpuColor }]
-            }
-
-            // GPU memory, like the filesystem rows in the system monitor.
-            Rectangle {
-                Layout.fillWidth: true
-                visible: Sensors.gpu !== null && Sensors.gpu.memoryTotal > 0
-                implicitHeight: Style.s(44)
-                radius: Style.s(12)
-                color: "#1c1c1c"
-
-                readonly property real fraction: Sensors.gpu && Sensors.gpu.memoryTotal > 0
-                                                 ? Sensors.gpu.memoryUsed / Sensors.gpu.memoryTotal : 0
-
-                Text {
-                    textFormat: Text.PlainText
-                    x: Style.s(12)
-                    y: Style.s(6)
-                    text: "GPU memory"
-                    color: "#aaaaaa"
-                    font.pixelSize: 12
-                }
-
-                Text {
-                    textFormat: Text.PlainText
-                    anchors.right: parent.right
-                    anchors.rightMargin: Style.s(12)
-                    y: Style.s(6)
-                    text: Sensors.gpu ? SystemStats.formatBytes(Sensors.gpu.memoryUsed * 1048576)
-                                        + " / " + SystemStats.formatBytes(Sensors.gpu.memoryTotal * 1048576) : ""
-                    color: "white"
-                    font.pixelSize: 12
-                    font.features: { "tnum": 1 }
-                }
-
-                Rectangle {
-                    x: Style.s(12)
-                    y: Style.s(28)
-                    width: parent.width - 2 * Style.s(12)
-                    height: 6
-                    radius: 3
-                    color: "#333333"
-
-                    Rectangle {
-                        width: parent.width * parent.parent.fraction
-                        height: parent.height
-                        radius: 3
-                        color: root.gpuColor
-                    }
-                }
             }
 
             Text {

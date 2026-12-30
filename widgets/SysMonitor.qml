@@ -23,6 +23,7 @@ BarPopupButton {
     readonly property color cpuColor: "#80bfff"
     readonly property color memoryColor: "#77dd77"
     readonly property color swapColor: "#c58aff"
+    readonly property color gpuMemoryColor: "#5fd7d7"
 
     // "processes" or "services"
     property string page: "processes"
@@ -136,6 +137,30 @@ BarPopupButton {
                         { values: SystemStats.swapHistory, color: root.swapColor },
                         { values: SystemStats.memoryHistory, color: root.memoryColor },
                     ]
+                }
+
+                // GPU memory (NVIDIA, from the Sensors service). Desktop only:
+                // the tablet never creates Sensors, which polls hwmon and
+                // nvidia-smi.
+                Loader {
+                    width: parent.width
+                    active: Host.desktop && Sensors.gpu !== null && Sensors.gpu.memoryTotal > 0
+                    visible: active
+
+                    sourceComponent: GraphCard {
+                        // Guarded: Sensors.gpu goes null for a moment before the card is unloaded.
+                        readonly property var gpu: Sensors.gpu ?? { memoryUsed: 0, memoryTotal: 1 }
+                        readonly property real percent: 100 * gpu.memoryUsed / gpu.memoryTotal
+
+                        title: "GPU memory"
+                        value: Math.round(percent) + "%"
+                        valueColor: root.levelColor(percent, "white")
+                        details: [{ color: root.gpuMemoryColor,
+                                    text: SystemStats.formatBytes(gpu.memoryUsed * 1048576) + " / "
+                                          + SystemStats.formatBytes(gpu.memoryTotal * 1048576) }]
+                        capacity: Sensors.historyLength
+                        series: [{ values: Sensors.gpuMemoryHistory, color: root.gpuMemoryColor }]
+                    }
                 }
             }
 
