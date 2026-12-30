@@ -113,15 +113,21 @@ human-readable (`describeError`).
   `script --quiet --return --echo never` (a pseudo-terminal); the device,
   network name and security type reach its inner `sh -c` through environment
   variables, so a network name can't be read as shell syntax. The passphrase
-  is written once iwctl's output ends in "Passphrase" (output is split on
+  is typed once iwctl's output ends in "Passphrase" (output is split on
   `:` because the prompt has no newline; typing earlier can be discarded
-  when it sets up the terminal). The reply drops the prompt, iwctl's
-  "Type the network passphrase for …" lead-in, masking asterisks and the
-  passphrase itself; success is exit 0 without "fail"/"invalid"/"error".
-  Known networks are forgotten first, because a saved passphrase takes
-  precedence. Tested with a stand-in iwctl (prompting on its terminal):
-  delivered exactly, including `:` and quotes, and never on any process's
-  command line.
+  when it sets up the terminal), **one character every 30 ms, then `\r`**:
+  iwctl's masked prompt loses characters that arrive together, so a
+  passphrase written in one go reached iwd empty and it answered "Operation
+  aborted". The reply drops the prompt, iwctl's "Type the network
+  passphrase for …" lead-in, masking asterisks and the passphrase itself;
+  success is exit 0 without "fail"/"invalid"/"error". Known networks are
+  forgotten first, because a saved passphrase takes precedence. Checked on
+  the tablet against iwctl 3.12 with an unknown network and a 7-character
+  passphrase (which iwd refuses before touching the connection): it arrived
+  ("That password isn't valid for this network"), the tablet stayed on its
+  network, and no process's command line ever showed it; and with a
+  stand-in iwctl for the right password, `:`/quotes in it, and a network
+  name full of shell syntax (passed as data).
 - `disconnect(cb)`, `forget(network, cb)`. Forgetting an 802.1X network also
   makes iwd delete its provisioning file.
 - `connectionInfo(cb)`: details of the current connection, for the connected

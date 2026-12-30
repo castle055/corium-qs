@@ -719,7 +719,26 @@ Singleton {
                     // discarded when it sets up the terminal for the prompt.
                     if (!run.sent && /passphrase\s*$/i.test(chunk)) {
                         run.sent = true
-                        run.write(run.passphrase + "\n")
+                        typer.start()
+                    }
+                }
+            }
+
+            // One character at a time, then Enter, like a keyboard: iwctl's
+            // masked prompt loses characters that arrive together (written
+            // at once, the passphrase reached iwd empty and it answered
+            // "Operation aborted"; checked against iwctl 3.12).
+            property int typed: 0
+            property Timer typer: Timer {
+                interval: 30
+                repeat: true
+                onTriggered: {
+                    if (run.typed < run.passphrase.length) {
+                        run.write(run.passphrase[run.typed])
+                        run.typed++
+                    } else {
+                        run.write("\r")
+                        stop()
                     }
                 }
             }
@@ -737,6 +756,7 @@ Singleton {
                     return
                 finished = true
                 timeout.stop()
+                typer.stop()
                 // What iwctl printed, without its prompt, the masking
                 // asterisks, colours and carriage returns, and never the
                 // passphrase itself.
