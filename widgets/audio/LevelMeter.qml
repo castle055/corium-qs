@@ -58,8 +58,13 @@ Item {
     readonly property string helperSerial: node && node.properties["object.serial"] !== undefined
                                            ? String(node.properties["object.serial"]) : ""
 
-    onHelperWantedChanged: restartHelper()
-    onHelperSerialChanged: restartHelper()
+    onHelperWantedChanged: { helperFailures = 0; restartHelper() }
+    onHelperSerialChanged: { helperFailures = 0; restartHelper() }
+
+    // Runs in a row that exited without a reading. After three (python3 or
+    // pw-record missing, say) it stops trying instead of respawning every
+    // second while the meter shows.
+    property int helperFailures: 0
 
     // Started by hand rather than by binding `running`: the stream's serial
     // can arrive after the meter starts, and a run started without it would
@@ -100,9 +105,11 @@ Item {
             id: run
 
             property bool stopping: false
+            property bool readSomething: false
 
             stdout: SplitParser {
                 onRead: data => {
+                    run.readSomething = true
                     if (meter.helperRun === run)
                         meter.helperPeak = parseFloat(data) || 0
                 }
@@ -113,7 +120,10 @@ Item {
                 if (!run.stopping && meter.helperRun === run) {
                     meter.helperRun = null
                     meter.helperPeak = 0
-                    if (meter.helperWanted)
+                    meter.helperFailures = run.readSomething ? 0 : meter.helperFailures + 1
+                    if (meter.helperFailures >= 3)
+                        console.warn("LevelMeter: helpers/peak/corium-peak keeps failing (is python3 and pw-record installed?); no meter for this mono stream")
+                    else if (meter.helperWanted)
                         helperRetry.restart()
                 }
                 run.destroy()

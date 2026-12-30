@@ -125,6 +125,15 @@ Column {
     }
 
     Text {
+        visible: page.input && !Sound.monitoring && Sound.monitorError !== ""
+        width: parent.width
+        text: Sound.monitorError
+        color: "#ff7777"
+        font.pixelSize: 11
+        wrapMode: Text.Wrap
+    }
+
+    Text {
         visible: page.input && Sound.monitoring
         width: parent.width
         text: "󰋋  Monitoring: you hear this microphone as others do"

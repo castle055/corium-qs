@@ -90,13 +90,19 @@ Singleton {
     // when the default microphone changes; with no microphone it waits for
     // one.
     property bool monitoring: false
+    // Why the monitor turned itself off, shown under the microphone row.
+    property string monitorError: ""
     // With EasyEffects processing the microphone, apps record from its
     // source, so the monitor does too: you hear yourself as others do,
     // voice effects included.
     readonly property var easyEffectsSource: Pipewire.nodes.values.find(node => node.name === "easyeffects_source") ?? null
     readonly property string monitorSource: easyEffectsSource ? easyEffectsSource.name : source ? source.name : ""
 
-    onMonitoringChanged: restartMonitor()
+    onMonitoringChanged: {
+        if (monitoring)
+            monitorError = ""
+        restartMonitor()
+    }
     onMonitorSourceChanged: restartMonitor()
 
     // The running pw-loopback, if any. Each run is its own Process, so an old
@@ -150,6 +156,10 @@ Singleton {
             onExited: function(exitCode) {
                 if (!run.stopping && root.monitorRun === run) {
                     console.warn("Sound: microphone monitor stopped:", exitCode, runErrors.text.trim())
+                    // 127: setpriv couldn't find pw-loopback.
+                    root.monitorError = exitCode === 127
+                        ? "Monitoring needs pw-loopback (in pipewire-audio), which isn't installed."
+                        : "Monitoring stopped: " + (runErrors.text.trim() || "pw-loopback exited (" + exitCode + ").")
                     root.monitorRun = null
                     root.monitoring = false
                 }

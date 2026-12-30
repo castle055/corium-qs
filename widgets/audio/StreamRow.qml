@@ -25,7 +25,8 @@ Column {
 
     Item {
         width: parent.width
-        height: Style.s(32)
+        // Tall enough for the device chip, which is a touch target on the tablet.
+        height: Style.compact ? Style.s(32) : 40
 
         IconImage {
             id: appIcon
@@ -70,7 +71,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(Style.w(150), chipText.implicitWidth + Style.s(24))
-            height: Style.s(28)
+            height: Style.compact ? Style.s(28) : 40
             radius: height / 2
             color: chipMouse.pressed || row.picking ? "#404040"
                  : chipMouse.containsMouse ? Style.hoverLight : "#262626"
@@ -143,7 +144,7 @@ Column {
             id: slider
 
             width: parent.width - muteButton.width - parent.spacing
-            implicitHeight: Style.compact ? Style.sliderHeight : 32
+            implicitHeight: Style.compact ? Style.sliderHeight : 40
             anchors.verticalCenter: parent.verticalCenter
 
             from: 0
@@ -196,7 +197,7 @@ Column {
                 readonly property bool current: modelData === row.device
 
                 width: parent.width
-                height: Style.s(38)
+                height: Style.compact ? Style.s(38) : Style.rowHeight
                 radius: Style.s(8)
                 color: choiceMouse.pressed ? "#404040" : current ? "#262626"
                      : choiceMouse.containsMouse ? Style.hoverColor : "transparent"

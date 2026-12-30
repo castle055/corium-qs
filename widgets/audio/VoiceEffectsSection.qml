@@ -63,7 +63,8 @@ Column {
                 id: allOffMouse
 
                 anchors.fill: parent
-                anchors.margins: -6
+                // About 40 px to tap on the tablet.
+                anchors.margins: Style.compact ? -6 : -14
                 tint: false
                 onClicked: VoiceEffects.allOff()
             }
@@ -219,7 +220,7 @@ Column {
 
             FillSlider {
                 width: parent.width - name.width - parent.spacing
-                implicitHeight: Style.compact ? Style.sliderHeight : 36
+                implicitHeight: Style.sliderHeight
                 anchors.verticalCenter: parent.verticalCenter
 
                 from: sliderRow.modelData.slider.from
