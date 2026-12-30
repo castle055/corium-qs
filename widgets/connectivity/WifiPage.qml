@@ -13,7 +13,7 @@ ColumnLayout {
     // The popup is open and this tab is shown. Rescans while true.
     property bool active: false
 
-    spacing: 12
+    spacing: Style.s(12)
 
     // The tab shows either the network list or the page for one network.
     property string page: "list"
@@ -278,7 +278,7 @@ ColumnLayout {
     // Power is switched by the tile above the tabs.
     RowLayout {
         Layout.fillWidth: true
-        spacing: 12
+        spacing: Style.s(12)
 
         Text {
             Layout.fillWidth: true
@@ -292,7 +292,7 @@ ColumnLayout {
         IconButton {
             visible: Iwd.powered
             text: Iwd.scanning ? root.icon(0xF0453) : root.icon(0xF0450)
-            textSize: 18
+            textSize: Style.f(18)
             enabled: !Iwd.scanning
 
             onClicked: Iwd.scan()
@@ -366,7 +366,7 @@ ColumnLayout {
                                                        && Iwd.connectedPath === modelData.path
 
                     width: networkColumn.width
-                    height: 42
+                    height: Style.s(42)
                     radius: 6
 
                     color: rowMouse.containsMouse
@@ -385,14 +385,14 @@ ColumnLayout {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 10
+                        anchors.leftMargin: Style.s(10)
                         anchors.rightMargin: 4
-                        spacing: 10
+                        spacing: Style.s(10)
 
                         Text {
                             text: root.strengthIcon(networkRow.modelData.strength)
                             color: "white"
-                            font.pixelSize: 16
+                            font.pixelSize: Style.f(16)
                         }
 
                         Text {
@@ -428,9 +428,9 @@ ColumnLayout {
                             visible: networkRow.modelData.knownPath !== ""
                                      || networkRow.modelData.connected
                             text: root.icon(0xF0142)
-                            textSize: 16
-                            implicitWidth: 28
-                            implicitHeight: 28
+                            textSize: Style.f(16)
+                            implicitWidth: Style.s(28)
+                            implicitHeight: Style.s(28)
                             enabled: !root.busy
 
                             onClicked: root.openDetails(networkRow.modelData, false)
@@ -448,11 +448,11 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         visible: root.page === "details" && root.selected !== null
-        spacing: 12
+        spacing: Style.s(12)
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Style.s(10)
 
             IconButton {
                 text: root.icon(0xF0141)
@@ -512,7 +512,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             visible: root.selected !== null && root.selected.type !== "wep" && !root.showForm
-            spacing: 8
+            spacing: Style.s(8)
 
             ActionButton {
                 text: root.selected?.connected ? "Disconnect" : "Connect"
@@ -539,21 +539,21 @@ ColumnLayout {
         // Connection details
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: detailsGrid.implicitHeight + 24
+            implicitHeight: detailsGrid.implicitHeight + 2 * Style.s(12)
             visible: (root.selected?.connected ?? false) && !root.showForm
                      && Object.keys(root.connectionInfo).length > 0
-            radius: 12
+            radius: Style.s(12)
             color: "#1c1c1c"
 
             GridLayout {
                 id: detailsGrid
 
-                x: 12
-                y: 12
-                width: parent.width - 24
+                x: Style.s(12)
+                y: Style.s(12)
+                width: parent.width - 2 * Style.s(12)
                 columns: 2
-                columnSpacing: 16
-                rowSpacing: 6
+                columnSpacing: Style.s(16)
+                rowSpacing: Style.s(6)
 
                 Repeater {
                     model: {
@@ -623,7 +623,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             visible: root.showForm && root.selected.type === "psk"
-            spacing: 6
+            spacing: Style.s(6)
 
             FieldLabel {
                 text: "Password"
@@ -655,7 +655,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             visible: root.showForm && root.selected.type === "8021x"
-            spacing: 6
+            spacing: Style.s(6)
 
             Text {
                 Layout.fillWidth: true
@@ -784,7 +784,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             visible: root.showForm
-            spacing: 8
+            spacing: Style.s(8)
 
             ActionButton {
                 text: "Connect"

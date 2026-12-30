@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../services"
+import "../utils"
 
 // What matches `query` in `index` (from Notebooks.buildIndex): notebooks and
 // folders (tap to go there) and volumes (tap to open). Every word of the
@@ -76,7 +77,7 @@ Flickable {
             openVolume(textMatches[0].path)
     }
 
-    contentHeight: column.implicitHeight + 20
+    contentHeight: column.implicitHeight + 2 * Style.s(10)
     boundsBehavior: Flickable.StopAtBounds
     clip: true
 
@@ -85,10 +86,10 @@ Flickable {
     ColumnLayout {
         id: column
 
-        x: 10
-        y: 10
-        width: results.width - 20
-        spacing: 8
+        x: Style.s(10)
+        y: Style.s(10)
+        width: results.width - 2 * Style.s(10)
+        spacing: Style.s(8)
 
         Text {
             Layout.fillWidth: true
@@ -206,11 +207,11 @@ Flickable {
         signal clicked()
 
         Layout.fillWidth: true
-        implicitHeight: volumePath && !isNote ? 68 : 56
-        radius: 10
+        implicitHeight: volumePath && !isNote ? Style.s(68) : Style.s(56)
+        radius: Style.radius
         color: rowMouse.pressed ? "#303030" : "#1c1c1c"
 
-        MouseArea {
+        ClickArea {
             id: rowMouse
 
             anchors.fill: parent
@@ -219,24 +220,24 @@ Flickable {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 12
+            anchors.leftMargin: Style.s(12)
+            anchors.rightMargin: Style.s(12)
+            spacing: Style.s(12)
 
             Text {
                 visible: !row.volumePath || row.isNote
-                Layout.preferredWidth: 24
+                Layout.preferredWidth: Style.s(24)
                 horizontalAlignment: Text.AlignHCenter
                 text: row.isNote ? String.fromCodePoint(0xF0354) : row.icon
                 color: "white"
-                font.pixelSize: 18
+                font.pixelSize: Style.f(18)
                 font.family: "NotoSans Nerd Font Propo"
             }
 
             XoppThumbnail {
                 visible: row.volumePath.length > 0 && !row.isNote
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 50
+                Layout.preferredWidth: Style.s(36)
+                Layout.preferredHeight: Style.s(50)
                 xoppPath: row.volumePath
                 mTime: row.volumeModified
             }
@@ -255,7 +256,7 @@ Flickable {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Style.s(6)
 
                     Rectangle {
                         visible: row.swatch.length > 0

@@ -9,6 +9,7 @@ exposes and how it gets its data. The two large ones have their own pages:
 | --- | --- | --- |
 | [`LauncherState`](#launcherstate) | AppLauncher | `launcher.json` |
 | [`Host`](#host) | shell.qml, bars, popups, notebook components | — |
+| [`Style`](#style) | shared controls and every popup | — |
 | [`Notebooks`](#notebooks) | notebook components, NotebookLauncher | `notebooks.json` (recent volumes) |
 | [`Xournalpp`](#xournalpp) | Notebooks (tablet only) | — |
 | [`Iwd`](#iwd) | Connectivity (WifiPage) | — (iwd's own storage) |
@@ -22,6 +23,8 @@ exposes and how it gets its data. The two large ones have their own pages:
 | [`Network`](#network) | NetworkStatus (desktop) | — |
 | [`Sensors`](#sensors) | Temperatures (desktop) | — |
 | [`Thunderbird`](#thunderbird) | Email (desktop) | — |
+| [`VoiceEffects`](#voiceeffects) | VoiceEffectsSection (Audio's Input page), DevicePage | — (EasyEffects' own settings) |
+| [`Sound`](#sound) | Audio, DevicePage, StreamRow, VolumeOsd | — |
 | [`Dunst`](#dunst) | Notifications | — (dunst's own history) |
 | [`PopupState`](#popupstate) | BarPopupButton, PopupCloser | — |
 
@@ -504,6 +507,185 @@ other, so "Thunderbird" finds `org.mozilla.Thunderbird`), focuses the most
 recently used match (`focusHistoryID`), and with no window launches the
 desktop entry (which brings single-instance apps like Discord out of the
 tray).
+
+---
+
+## Style
+
+[`services/Style.qml`](../services/Style.qml) — popup sizes and interaction
+per machine: touch-sized on the tablet, compact with hover on the desktop
+(`compact` is `Host.desktop`). See
+[architecture.md](architecture.md#touch-first-on-the-tablet-compact-on-the-desktop).
+
+```
+compact: bool                    the desktop's compact, mouse-driven style
+s(n)                             control geometry: n on the tablet, 0.72·n on the desktop
+w(n)                             content widths: n, or 0.85·n
+f(n)                             text and glyphs ≥ 16 px: n, or 0.83·n
+controlHeight                    44 / 30   buttons, chips, fields, tab bar
+rowHeight                        48 / 34   tappable list rows
+sliderHeight                     42 / 22   FillSlider
+iconButtonSize                   44 / 28
+radius, largeRadius              10 / 7 and 14 / 10
+popupRadius                      28 / 18   OrganicPopUp's corners
+popupPadding, sectionSpacing     16 / 12 and 14 / 10
+iconSize                         18 / 15   glyphs in buttons and rows
+hover, cursor                    hover highlights and the pointing-hand cursor (desktop only)
+accent, accentPressed, hoverColor, hoverLight
+```
+
+Most popups were converted from literal sizes mechanically, so they use
+`s()`/`w()`/`f()` on the old numbers rather than the named sizes.
+
+---
+
+## VoiceEffects
+
+[`services/VoiceEffects.qml`](../services/VoiceEffects.qml) — simple voice
+effects for calls, applied by the running EasyEffects through its local
+server, `$XDG_RUNTIME_DIR/EasyEffectsServer` (a Quickshell `Socket`, one
+connection kept open).
+
+```
+definitions                      the six effects: id, plugin (+ index for a second instance), label, icon, optional slider and fixed settings
+state: { id: { on, value } }     read back from EasyEffects by refresh()
+isOn(id), valueOf(id), activeCount
+installed, running, ready        easyeffects on $PATH; server connected; every plugin in the input chain
+missing, currentChain            effects whose plugin is missing; chain from easyeffectsrc (for the setup text)
+settingUp, error
+refresh()                        reconnect if needed and read every effect's bypass and value
+setOn(id, on), setValue(id, v)   bypass the plugin or not; write the slider's mapped settings (≤ every 50 ms)
+allOff(), setUp(), start()       start: easyeffects --service-mode --hide-window
+```
+
+| Effect | Plugin | Slider → settings | Fixed at setup |
+| --- | --- | --- | --- |
+| Pitch | `pitch` | −12…+12 → `semitones` | — |
+| Echo | `delay` | 50–600 ms → `timeL`, `timeR` | dry 0 dB, wet −6 dB |
+| Reverb | `reverb` | 0–100% → `amount` −30…0 dB | — |
+| Underwater | `filter` instance 1 | 0–100% → `frequency` 1200…250 Hz (log) | low-pass (`type` 0), slope x4, quality 30 |
+| Radio | `filter` | — | band-pass (`type` 5), 1.5 kHz, width 2.5, slope x2 |
+| Denoise | `rnnoise` | — | — |
+
+The server's protocol, one line per message: `get_property:input:<plugin>:0:<key>`
+answers one line (the value, or `error_plugin_not_found` /
+`error_property_not_found`); `set_property:input:<plugin>:0:<key>:<value>` and
+`load_preset:input:<name>` answer nothing. Replies are matched to requests
+with a FIFO of callbacks, so only `get_property` pushes one
+(`get_global_bypass` answers without a newline and isn't used). An effect's `instance()` is `<plugin>:<index>` (Underwater is `filter:1`, a
+second filter after Radio's), its `chainName()` `<plugin>#<index>`. Names are the
+settings' camelCase names (`semitones`, `bitReduction`); enums take their
+index. Ranges come from EasyEffects' kcfg files (`src/contents/kcfg/` in its
+source, v8.3.3).
+
+**Setting up.** The socket can't add plugins, so `setUp()` writes an input
+preset, `~/.local/share/easyeffects/input/corium-voice.json`, with the six
+plugins (noise removal first) all bypassed except pitch, which keeps its
+current state, and loads it. That replaces EasyEffects' input chain (the
+section names what it would remove). Plugins missing from a preset get their
+defaults; the fixed settings and initial slider values are then written over
+the socket. After that, EasyEffects saves every change itself.
+
+**Turning an effect off resets it**: the slider goes back to its starting
+value (Pitch +10 st, Echo 250 ms, Reverb 60%, Underwater 50%), and `refresh()`
+shows off effects at that value whatever EasyEffects holds.
+
+**An EasyEffects crash to avoid.** In 8.3.3, toggling the pitch plugin's
+bypass makes a worker thread delete and recreate its SoundTouch object
+without holding the plugin's lock (`Pitch::init_soundtouch`, called from
+`setup()`), so a `semitones` write arriving then uses the freed object and
+EasyEffects segfaults (`Pitch::set_semitones` → `AAFilter::calculateCoeffs`).
+It only happens once the plugin has run (its sample rate is set). So values
+are written *before* un-bypassing (the new object reads them), turning off
+only flips bypass, and slider writes wait `settleMs` (300 ms) after a toggle
+(`toggledAt`). EasyEffects saves its settings only on a clean exit, so after
+a crash its input chain and values are back to older ones; see below.
+
+**Persistence.** The bar, not EasyEffects, is the record of which effects
+are on: `voice-effects.json` in Quickshell's state directory holds
+`setUp` and `effects` (`{ id: { on, value } }` for the ones that are on),
+written on every toggle and after each slider write. Whenever the socket
+connects (bar start, EasyEffects back after a restart or crash, retried
+every 3 s while disconnected; deferred until the file has loaded),
+`refresh(true)` restores it: if the last loaded input preset
+(`get_last_loaded_preset:input`) isn't `corium-voice`, or a plugin is
+missing, it reloads the preset (all bypassed; at most twice per
+connection), then rewrites every effect's fixed settings and turns the
+saved effects back on, values first. A plugin answering isn't enough to
+know it's in the chain: EasyEffects keeps the settings of plugins a later
+preset dropped, which is why the preset name is checked. While connected,
+the popup's `refresh()` adopts EasyEffects' state and saves it instead, so
+changes made in EasyEffects' window are kept, and another preset loaded
+there isn't overridden: the section says so and offers "Set up", which
+reloads ours with the saved effects. EasyEffects does save on a clean stop (SIGTERM, e.g. `systemctl --user
+restart pulseeffects` or logging out), so the restore matters after a crash,
+a kill or a power loss. Checked on the desktop: a bar reload (Pitch back on
+~1 s later); a clean EasyEffects restart; EasyEffects started with its
+settings put back to the pre-setup state (no preset, `plugins=pitch#0`, no
+plugin files), which the running bar noticed and restored in 3.7 s (the
+3 s reconnect retry, then the preset reload); EasyEffects forgetting values;
+and another preset loaded.
+
+EasyEffects builds its input chain only while something records from its
+source, so the plugins' PipeWire nodes (`ee_sie_*`) come and go; the
+settings don't.
+
+---
+
+## Sound
+
+[`services/Sound.qml`](../services/Sound.qml) — audio through Quickshell's
+PipeWire integration.
+
+```
+sink, source                     Pipewire.defaultAudioSink / defaultAudioSource
+sinks: [PwNode]                  type AudioSink, minus "DisplayPort" outputs
+sources: [PwNode]                type AudioSource
+playbackStreams: [PwNode]        type AudioOutStream, minus our own
+recordingStreams: [PwNode]       type AudioInStream, minus our own
+micUsers, micInUse               recording streams linked from a non-sink node
+easyEffectsRouting: bool         EasyEffects' sink exists (it undoes moves)
+maxVolume                        1.5, for the device sliders
+meterUsers, meterTick            shared 20 Hz clock for LevelMeters, running only while one is
+monitoring: bool                 play the default microphone through the default output (pw-loopback)
+deviceOf(stream)                 the node a stream is linked to, or null
+deviceLabel(node, list)          nickname, or description when the nickname isn't unique in list
+appName(stream), streamTitle(stream), appIcon(stream)
+volumeIcon(volume, muted), micIcon(muted), snap(volume)
+moveStream(stream, device)       pactl move-sink-input / move-source-output
+```
+
+A `PwObjectTracker` holds every device and stream, without which their
+volume, mute and properties aren't live.
+
+- **Which nodes count.** Quickshell types PipeWire's internal and virtual
+  sources (the Scarlett's raw multi-channel source, EasyEffects' source) as
+  `Untracked`, so `sources` leaves them out. EasyEffects' sink is a normal
+  `AudioSink` and is listed.
+- **Our own streams.** `PwNodePeakMonitor` (the Input page's meter) creates a
+  recording stream named `quickshell`; `ours()` drops it, or the mic
+  indicator would light up whenever the meter runs.
+- **Mic in use** is decided from `Pipewire.linkGroups`: a recording stream
+  counts when something that isn't a sink feeds it, so screen recorders
+  capturing desktop audio (a sink's monitor) don't light the indicator.
+- **A stream's device** is whatever non-stream node it's linked to. That is
+  often not in `sinks`/`sources`: apps record from EasyEffects' source.
+- **Microphone monitor.** `monitoring` runs `pw-loopback` with `--capture`
+  set to EasyEffects' source when it exists (what apps record, effects
+  included), otherwise the default source's name and no playback target (so it plays to
+  the default sink, or EasyEffects' sink here), 20 ms latency. Each run is its
+  own `Process`, created when monitoring turns on or the default microphone
+  changes, so an old run's late exit isn't taken for the new one failing; an
+  unexpected exit turns `monitoring` off. With no microphone it waits for
+  one. Quickshell doesn't kill a `Process`'s child when the shell exits, so
+  it runs under `setpriv --pdeathsig TERM` (checked: none left after a quit
+  or `kill -9`), and `Component.onDestruction` stops it on a reload. Its
+  capture stream (`corium-mic-monitor-capture`) is one of `ours()`, so it
+  doesn't light the mic indicator; its playback stream stays in
+  `playbackStreams` as "Microphone monitor".
+- **Moving** an app: Quickshell can't relink nodes, so `moveStream` runs
+  `pactl`; pipewire-pulse's sink-input / source-output index is the node's
+  `object.serial`. WirePlumber remembers the choice for that app.
 
 ---
 

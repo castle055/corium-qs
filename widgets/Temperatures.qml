@@ -67,17 +67,17 @@ BarPopupButton {
     }
 
     popup: Rectangle {
-        implicitWidth: 460
-        implicitHeight: content.implicitHeight + 32
+        implicitWidth: Style.w(460)
+        implicitHeight: content.implicitHeight + 2 * Style.s(16)
         color: "transparent"
 
         ColumnLayout {
             id: content
 
-            x: 16
-            y: 16
-            width: parent.width - 32
-            spacing: 8
+            x: Style.s(16)
+            y: Style.s(16)
+            width: parent.width - 2 * Style.s(16)
+            spacing: Style.s(8)
 
             GraphCard {
                 Layout.fillWidth: true
@@ -95,16 +95,16 @@ BarPopupButton {
             Rectangle {
                 Layout.fillWidth: true
                 visible: !Sensors.cpuAvailable
-                implicitHeight: hint.implicitHeight + 24
-                radius: 12
+                implicitHeight: hint.implicitHeight + 2 * Style.s(12)
+                radius: Style.s(12)
                 color: "#1c1c1c"
 
                 Text {
                     id: hint
 
-                    x: 12
-                    y: 12
-                    width: parent.width - 24
+                    x: Style.s(12)
+                    y: Style.s(12)
+                    width: parent.width - 2 * Style.s(12)
                     text: "No CPU temperature sensor. On AMD, load the k10temp driver:\n"
                           + "sudo modprobe k10temp\n"
                           + "and to load it at boot:\n"
@@ -143,16 +143,16 @@ BarPopupButton {
             Rectangle {
                 Layout.fillWidth: true
                 visible: Sensors.gpu !== null && Sensors.gpu.memoryTotal > 0
-                implicitHeight: 44
-                radius: 12
+                implicitHeight: Style.s(44)
+                radius: Style.s(12)
                 color: "#1c1c1c"
 
                 readonly property real fraction: Sensors.gpu && Sensors.gpu.memoryTotal > 0
                                                  ? Sensors.gpu.memoryUsed / Sensors.gpu.memoryTotal : 0
 
                 Text {
-                    x: 12
-                    y: 6
+                    x: Style.s(12)
+                    y: Style.s(6)
                     text: "GPU memory"
                     color: "#aaaaaa"
                     font.pixelSize: 12
@@ -160,8 +160,8 @@ BarPopupButton {
 
                 Text {
                     anchors.right: parent.right
-                    anchors.rightMargin: 12
-                    y: 6
+                    anchors.rightMargin: Style.s(12)
+                    y: Style.s(6)
                     text: Sensors.gpu ? SystemStats.formatBytes(Sensors.gpu.memoryUsed * 1048576)
                                         + " / " + SystemStats.formatBytes(Sensors.gpu.memoryTotal * 1048576) : ""
                     color: "white"
@@ -170,9 +170,9 @@ BarPopupButton {
                 }
 
                 Rectangle {
-                    x: 12
-                    y: 28
-                    width: parent.width - 24
+                    x: Style.s(12)
+                    y: Style.s(28)
+                    width: parent.width - 2 * Style.s(12)
                     height: 6
                     radius: 3
                     color: "#333333"
@@ -188,7 +188,7 @@ BarPopupButton {
 
             Text {
                 Layout.fillWidth: true
-                Layout.topMargin: 8
+                Layout.topMargin: Style.s(8)
                 visible: Sensors.drives.length + Sensors.others.length > 0
                 text: "Other sensors"
                 color: "#aaaaaa"
@@ -214,10 +214,10 @@ BarPopupButton {
                     Layout.fillWidth: true
                     Layout.leftMargin: 4
                     Layout.rightMargin: 4
-                    spacing: 10
+                    spacing: Style.s(10)
 
                     Text {
-                        Layout.preferredWidth: 20
+                        Layout.preferredWidth: Style.s(20)
                         text: String.fromCodePoint(sensorRow.modelData.icon)
                         color: "#aaaaaa"
                         font.pixelSize: 15

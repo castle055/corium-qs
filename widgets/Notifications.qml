@@ -110,30 +110,30 @@ BarPopupButton {
     }
 
     popup: Rectangle {
-        implicitWidth: 420
+        implicitWidth: Style.w(420)
         // Grows with the list, up to two thirds of the screen.
-        implicitHeight: Math.min(content.implicitHeight + 36,
+        implicitHeight: Math.min(content.implicitHeight + 2 * Style.s(18),
                                  root.screen ? root.screen.height * 2 / 3 : 700)
         color: "transparent"
 
         ColumnLayout {
             id: content
 
-            x: 18
-            y: 18
-            width: parent.width - 36
-            height: parent.height - 36
-            spacing: 12
+            x: Style.s(18)
+            y: Style.s(18)
+            width: parent.width - 2 * Style.s(18)
+            height: parent.height - 2 * Style.s(18)
+            spacing: Style.s(12)
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 10
+                spacing: Style.s(10)
 
                 Text {
                     Layout.fillWidth: true
                     text: "Notifications"
                     color: "white"
-                    font.pixelSize: 18
+                    font.pixelSize: Style.f(18)
                     font.bold: true
                 }
 
@@ -163,8 +163,8 @@ BarPopupButton {
 
             Text {
                 Layout.fillWidth: true
-                Layout.topMargin: 8
-                Layout.bottomMargin: 8
+                Layout.topMargin: Style.s(8)
+                Layout.bottomMargin: Style.s(8)
                 visible: Dunst.history.length === 0
                 text: "No notifications."
                 color: "#777777"
@@ -190,7 +190,7 @@ BarPopupButton {
                     id: cards
 
                     width: list.width
-                    spacing: 8
+                    spacing: Style.s(8)
 
                     Repeater {
                         model: ScriptModel {
@@ -222,8 +222,8 @@ BarPopupButton {
         required property var modelData
         readonly property bool critical: modelData.urgency === "CRITICAL"
 
-        implicitHeight: row.implicitHeight + 24
-        radius: 12
+        implicitHeight: row.implicitHeight + 2 * Style.s(12)
+        radius: Style.s(12)
         color: cardMouse.pressed ? "#303030" : cardMouse.containsMouse ? "#262626" : "#1c1c1c"
         border.width: critical ? 1 : 0
         border.color: "#ff5555"
@@ -242,15 +242,15 @@ BarPopupButton {
         RowLayout {
             id: row
 
-            x: 14
-            y: 12
-            width: parent.width - 28
-            spacing: 12
+            x: Style.s(14)
+            y: Style.s(12)
+            width: parent.width - 2 * Style.s(14)
+            spacing: Style.s(12)
 
             // The icon dunst used, else the app's icon from the theme.
             IconImage {
                 Layout.alignment: Qt.AlignTop
-                implicitSize: 32
+                implicitSize: Style.s(32)
                 source: card.modelData.iconPath
                         ? (card.modelData.iconPath.startsWith("/") ? "file://" + card.modelData.iconPath
                                                                    : Quickshell.iconPath(card.modelData.iconPath, true))
@@ -263,7 +263,7 @@ BarPopupButton {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Style.s(6)
 
                     Text {
                         Layout.fillWidth: true
@@ -306,13 +306,13 @@ BarPopupButton {
 
             IconButton {
                 Layout.alignment: Qt.AlignTop
-                Layout.topMargin: -8
-                Layout.rightMargin: -8
+                Layout.topMargin: Style.s(-8)
+                Layout.rightMargin: Style.s(-8)
                 // Finger-sized on the tablet.
                 implicitWidth: Host.tablet ? 44 : 32
                 implicitHeight: Host.tablet ? 44 : 32
                 text: root.glyph(0xF0156)   // close
-                textSize: 16
+                textSize: Style.f(16)
                 opacity: cardMouse.containsMouse || hovered.hovered ? 1 : 0.4
                 onClicked: Dunst.remove(card.modelData.id)
 

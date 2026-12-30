@@ -1,20 +1,21 @@
 import QtQuick
+import "../../services"
 
 // A round, borderless button showing a single glyph.
 Rectangle {
     id: button
 
     property alias text: label.text
-    property int textSize: 20
+    property int textSize: Style.s(20)
 
     signal clicked()
 
-    implicitWidth: 44
-    implicitHeight: 44
+    implicitWidth: Style.iconButtonSize
+    implicitHeight: Style.iconButtonSize
     radius: width / 2
     opacity: enabled ? 1 : 0.4
 
-    color: mouse.pressed ? "#404040" : "transparent"
+    color: mouse.pressed ? "#404040" : mouse.containsMouse ? Style.hoverLight : "transparent"
 
     Text {
         id: label
@@ -29,6 +30,8 @@ Rectangle {
         id: mouse
 
         anchors.fill: parent
+        hoverEnabled: Style.hover
+        cursorShape: Style.cursor
         onClicked: button.clicked()
     }
 }

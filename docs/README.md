@@ -63,17 +63,18 @@ widgets/
   OnScreenKeyboardToggle.qml  toggles wvkbd
   Connectivity.qml            Wi-Fi + Bluetooth (+ VPN) icons; popup with quick toggles and three tabs
   Brightness.qml              brightness popup (brightnessctl)
-  Audio.qml                   volume / mute / output popup (PipeWire)
+  Audio.qml                   volume icon and mic indicator; popup with Output and Input tabs (PipeWire)
   Battery.qml                 battery + power profile popup (UPower)
   SysMonitor.qml              CPU/mem/swap meters, graphs, processes, services
   SysTray.qml                 StatusNotifier tray
   Clock.qml                   clock; popup with calendar, timers, stopwatch
   Time.qml                    singleton: the "HH : MM" string shown in the bar
+  audio/                      device pages, app stream rows, level meters and the volume OSD of the audio popup
   connectivity/               Wi-Fi, Bluetooth and VPN pages (with the Tailscale card), and the bar's Tailscale icon
   notebooks/                  notebook browser components
   sysmon/                     system monitor pages and the graph
   timers/                     timers and stopwatch pages of the clock popup
-  utils/                      shared building blocks: BarPopupButton, OrganicPopUp, PopupCloser, BarSeparator, FillSlider,
+  utils/                      shared building blocks: BarPopupButton, OrganicPopUp, PopupCloser, BarSeparator, FillSlider, ClickArea,
                               ActionButton, Chip, IconButton, Toggle, InputField,
                               PasswordField, TabSwitcher
 services/
@@ -91,6 +92,9 @@ services/
   Network.qml                 network interfaces, addresses and throughput (desktop)
   Sensors.qml                 hwmon and nvidia-smi temperatures (desktop)
   Thunderbird.qml             Thunderbird running/shown state and unread count (desktop)
+  Style.qml                   popup sizes and hover per machine (touch on the tablet, compact on the desktop)
+  VoiceEffects.qml            voice effects for calls, through EasyEffects' local server
+  Sound.qml                   audio devices, app streams and whether a mic is in use (PipeWire)
   Dunst.qml                   dunst's notification history, via dunstctl
   Notebooks.qml               browse, search, recents, create volumes, thumbnails, page counts
   Xournalpp.qml               opening volumes in Xournal++ and tracking its windows (tablet)

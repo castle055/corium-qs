@@ -182,16 +182,16 @@ BarPopupButton {
     }
 
     popup: Rectangle {
-        implicitWidth: 400
-        implicitHeight: popupColumn.implicitHeight + 32
+        implicitWidth: Style.w(400)
+        implicitHeight: popupColumn.implicitHeight + 2 * Style.s(16)
         color: "transparent"
 
         Column {
             id: popupColumn
 
             anchors.fill: parent
-            anchors.margins: 16
-            spacing: 14
+            anchors.margins: Style.s(16)
+            spacing: Style.s(14)
 
             // Current time and date
 
@@ -208,7 +208,7 @@ BarPopupButton {
                 Text {
                     text: root.now.toLocaleDateString(Qt.locale(), "d MMMM yyyy")
                     color: "white"
-                    font.pixelSize: 22
+                    font.pixelSize: Style.f(22)
                     font.bold: true
                 }
 
@@ -253,14 +253,14 @@ BarPopupButton {
 
             Column {
                 width: parent.width
-                spacing: 14
+                spacing: Style.s(14)
                 visible: root.page === "calendar"
 
                 // Month navigation
 
                 Item {
                     width: parent.width
-                    height: 44
+                    height: Style.s(44)
 
                     IconButton {
                         id: prevButton
@@ -269,7 +269,7 @@ BarPopupButton {
                         anchors.verticalCenter: parent.verticalCenter
 
                         text: "󰅁"
-                        textSize: 22
+                        textSize: Style.f(22)
                         onClicked: root.changeMonth(-1)
                     }
 
@@ -282,7 +282,7 @@ BarPopupButton {
                         text: root.capitalize(Qt.locale().standaloneMonthName(root.shownMonth))
                               + " " + root.shownYear
                         color: "white"
-                        font.pixelSize: 16
+                        font.pixelSize: Style.f(16)
                         font.bold: true
                     }
 
@@ -293,7 +293,7 @@ BarPopupButton {
                         anchors.verticalCenter: parent.verticalCenter
 
                         text: "󰅂"
-                        textSize: 22
+                        textSize: Style.f(22)
                         onClicked: root.changeMonth(1)
                     }
                 }
@@ -304,7 +304,7 @@ BarPopupButton {
                     width: parent.width
                     height: dayNames.height + monthGrid.height
 
-                    readonly property real weekColumnWidth: 30
+                    readonly property real weekColumnWidth: Style.s(30)
                     readonly property real cellWidth: (width - weekColumnWidth) / 7
 
                     DayOfWeekRow {
@@ -312,7 +312,7 @@ BarPopupButton {
 
                         x: parent.weekColumnWidth
                         width: parent.width - parent.weekColumnWidth
-                        height: 28
+                        height: Style.s(28)
                         padding: 0
                         spacing: 0
 
@@ -357,7 +357,7 @@ BarPopupButton {
                         x: parent.weekColumnWidth
                         y: dayNames.height
                         width: parent.width - parent.weekColumnWidth
-                        height: 6 * 44
+                        height: 6 * Style.s(44)
                         padding: 0
                         spacing: 0
 
@@ -410,7 +410,7 @@ BarPopupButton {
                             Row {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: dayCircle.bottom
-                                anchors.bottomMargin: 7
+                                anchors.bottomMargin: Style.s(7)
                                 spacing: 3
 
                                 Repeater {
@@ -470,7 +470,7 @@ BarPopupButton {
 
                 Column {
                     width: parent.width
-                    spacing: 8
+                    spacing: Style.s(8)
 
                     visible: CalendarEvents.ready
 
@@ -500,11 +500,11 @@ BarPopupButton {
 
                         width: parent.width
                         // Room for four events; scroll for more.
-                        height: Math.min(contentHeight, 4 * 52 + 3 * spacing)
+                        height: Math.min(contentHeight, 4 * Style.s(52) + 3 * spacing)
                         visible: count > 0
 
                         clip: true
-                        spacing: 6
+                        spacing: Style.s(6)
                         boundsBehavior: Flickable.StopAtBounds
                         interactive: contentHeight > height
 
@@ -516,27 +516,27 @@ BarPopupButton {
                             required property var modelData
 
                             width: eventList.width
-                            height: 52
-                            radius: 10
+                            height: Style.s(52)
+                            radius: Style.radius
                             color: "#1c1c1c"
 
                             Rectangle {
                                 id: colorBar
 
                                 anchors.left: parent.left
-                                anchors.leftMargin: 10
+                                anchors.leftMargin: Style.s(10)
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 4
-                                height: parent.height - 18
+                                height: parent.height - 2 * Style.s(9)
                                 radius: 2
                                 color: eventRow.modelData.color
                             }
 
                             Column {
                                 anchors.left: colorBar.right
-                                anchors.leftMargin: 10
+                                anchors.leftMargin: Style.s(10)
                                 anchors.right: parent.right
-                                anchors.rightMargin: 12
+                                anchors.rightMargin: Style.s(12)
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
 
@@ -578,12 +578,12 @@ BarPopupButton {
 
                 Row {
                     width: parent.width
-                    spacing: 8
+                    spacing: Style.s(8)
 
                     Rectangle {
                         width: parent.width - syncButton.width - parent.spacing
-                        height: 44
-                        radius: 10
+                        height: Style.s(44)
+                        radius: Style.radius
 
                         opacity: root.showingToday ? 0.4 : 1
                         color: todayMouse.pressed ? "#404040" : "#292929"
@@ -595,7 +595,7 @@ BarPopupButton {
                             font.pixelSize: 14
                         }
 
-                        MouseArea {
+                        ClickArea {
                             id: todayMouse
 
                             anchors.fill: parent
@@ -607,9 +607,9 @@ BarPopupButton {
                     Rectangle {
                         id: syncButton
 
-                        width: 44
-                        height: 44
-                        radius: 10
+                        width: Style.s(44)
+                        height: Style.s(44)
+                        radius: Style.radius
 
                         opacity: CalendarEvents.ready ? 1 : 0.4
                         color: syncMouse.pressed ? "#404040" : "#292929"
@@ -620,7 +620,7 @@ BarPopupButton {
                             anchors.centerIn: parent
                             text: "󰓦"
                             color: "white"
-                            font.pixelSize: 20
+                            font.pixelSize: Style.f(20)
 
                             // Spins while a calendar is syncing, finishing the turn it's on.
                             RotationAnimator on rotation {
@@ -633,7 +633,7 @@ BarPopupButton {
                             }
                         }
 
-                        MouseArea {
+                        ClickArea {
                             id: syncMouse
 
                             anchors.fill: parent

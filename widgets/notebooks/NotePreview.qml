@@ -108,18 +108,18 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.rightMargin: 12
+            Layout.rightMargin: Style.s(12)
             spacing: 0
 
             IconButton {
                 text: String.fromCodePoint(0xF060)
-                textSize: 18
+                textSize: Style.f(18)
                 onClicked: root.back()
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 8
+                Layout.leftMargin: Style.s(8)
                 spacing: 0
 
                 Text {
@@ -152,7 +152,7 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.topMargin: 8
+            Layout.topMargin: Style.s(8)
             implicitHeight: 1
             color: "#262626"
         }
@@ -163,7 +163,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            contentHeight: body.implicitHeight + 40
+            contentHeight: body.implicitHeight + 2 * Style.s(20)
             boundsBehavior: Flickable.StopAtBounds
             clip: true
 
@@ -172,10 +172,10 @@ Rectangle {
             Column {
                 id: body
 
-                x: 20
-                y: 16
-                width: flick.width - 40
-                spacing: 12
+                x: Style.s(20)
+                y: Style.s(16)
+                width: flick.width - 2 * Style.s(20)
+                spacing: Style.s(12)
 
                 Repeater {
                     model: root.blocks
@@ -253,8 +253,8 @@ Rectangle {
             }
 
             Text {
-                x: 20
-                y: 16
+                x: Style.s(20)
+                y: Style.s(16)
                 visible: noteFile.loaded && root.text.trim().length === 0
                 text: "This note is empty."
                 color: "#777777"
@@ -268,24 +268,24 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 12
-        height: messageText.implicitHeight + 24
+        anchors.margins: Style.s(12)
+        height: messageText.implicitHeight + 2 * Style.s(12)
         visible: root.message.length > 0
-        radius: 10
+        radius: Style.radius
         color: "#303030"
 
         Text {
             id: messageText
 
             anchors.centerIn: parent
-            width: parent.width - 28
+            width: parent.width - 2 * Style.s(14)
             text: root.message
             color: "white"
             font.pixelSize: 13
             wrapMode: Text.Wrap
         }
 
-        MouseArea {
+        ClickArea {
             anchors.fill: parent
             onClicked: root.message = ""
         }
@@ -332,7 +332,7 @@ Rectangle {
 
             width: parent.width
             visible: !picture.visible
-            spacing: 6
+            spacing: Style.s(6)
 
             Text {
                 width: parent.width

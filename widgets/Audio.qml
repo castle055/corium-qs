@@ -1,442 +1,204 @@
 import QtQuick
 import Quickshell
-import Quickshell.Services.Pipewire
+import Quickshell.Hyprland
 import "utils"
+import "audio"
 import "../services"
 
+// Volume, microphone, devices and per-app audio. The bar shows the volume as
+// an icon (scroll to change it, middle-click to mute) and, while an app is
+// recording from a microphone, a mic that mutes the microphone when clicked.
+// The popup has an Output and an Input page.
 BarPopupButton {
     id: root
 
-  //implicitWidth: {
-  //    if (!root.sink || !root.sink.audio)
-  //    return 60
-
-  //    if (root.sink.audio.muted)
-  //    return 70
-
-  //    return 70
-  //}
     // On the desktop, Host.buttonPadding either side like the other bar
-    // buttons; on the tablet, a fixed 60 px.
-    implicitWidth: Host.desktop ? content.implicitWidth + 2 * Host.buttonPadding : 60
+    // buttons; on the tablet, at least 60 px for touch.
+    implicitWidth: Host.desktop
+                   ? content.implicitWidth + 2 * Host.buttonPadding
+                   : Math.max(60, content.implicitWidth + 2 * Host.buttonPadding)
     implicitHeight: Host.barHeight
 
-    // Room for "100%", so the button doesn't change width as the volume does.
-    TextMetrics {
-        id: widest
+    // Which page the popup shows: "output" or "input". Kept between openings.
+    property string page: "output"
 
-        text: "100%"
-        font.pixelSize: 10
+    readonly property var sink: Sound.sink
+    readonly property var source: Sound.source
+    readonly property bool sinkReady: !!(sink && sink.audio)
+    readonly property bool sourceReady: !!(source && source.audio)
+
+    readonly property var screen: root.QsWindow.window ? root.QsWindow.window.screen : null
+
+    function toggleMute(node) {
+        if (node && node.audio)
+            node.audio.muted = !node.audio.muted
     }
 
-    // The currently active output device.
-    property var sink: Pipewire.defaultAudioSink
-
-    PwObjectTracker {
-        objects: [root.sink]
-    }
+    // ------------------------------------------------------------------
+    // Bar icons
+    // ------------------------------------------------------------------
 
     Row {
         id: content
 
         anchors.centerIn: parent
-        spacing: 0
+        spacing: 6
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
 
-            text: {
-                if (!root.sink || !root.sink.audio)
-                return "󰖁 "
-
-                if (root.sink.audio.muted)
-                return "󰖁 "
-
-                return "󰕾 "
-            }
-
-            color: {
-                if (!root.sink || !root.sink.audio || root.sink.audio.muted)
-                return "gray"
-
-                return "white"
-            }
-
+            text: root.sinkReady ? Sound.volumeIcon(root.sink.audio.volume, root.sink.audio.muted) : "󰖁"
+            color: root.sinkReady && !root.sink.audio.muted ? "white" : "gray"
             font.pixelSize: 18
         }
 
+        // Only while an app is recording from a microphone: red while it can
+        // hear you, amber while the microphone is muted.
         Text {
+            id: micIndicator
+
+            visible: Sound.micInUse
             anchors.verticalCenter: parent.verticalCenter
 
-            text: {
-                if (!root.sink || !root.sink.audio)
-                return "--"
+            readonly property bool muted: root.sourceReady && root.source.audio.muted
 
-                if (root.sink.audio.muted)
-                return ""
+            text: Sound.micIcon(muted)
+            color: muted ? "#ffaa00" : "#ff5555"
+            font.pixelSize: 18
 
-                return Math.round(root.sink.audio.volume * 100) +
-                "%"
+            MouseArea {
+                // Easier to hit than the glyph alone.
+                anchors.fill: parent
+                anchors.margins: -4
+                onClicked: root.toggleMute(root.source)
             }
-
-            width: Host.desktop && text !== "" ? Math.ceil(widest.advanceWidth) : implicitWidth
-            color: "white"
-            font.pixelSize: 10
         }
     }
 
+    // Middle-click mutes, scrolling changes the volume in 5% steps (up to
+    // 100%, like the media keys). Left clicks pass through to open the popup.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.MiddleButton
+
+        property real wheelAccumulator: 0
+
+        onClicked: root.toggleMute(root.sink)
+
+        onWheel: wheel => {
+            if (!root.sinkReady)
+                return
+            // Reset when the direction changes.
+            if (wheelAccumulator * wheel.angleDelta.y < 0)
+                wheelAccumulator = 0
+            wheelAccumulator += wheel.angleDelta.y
+
+            const steps = Math.trunc(wheelAccumulator / 120)
+            if (steps === 0)
+                return
+            wheelAccumulator -= steps * 120
+
+            const volume = root.sink.audio.volume
+            let next = Math.round((volume + steps * 0.05) * 20) / 20
+            if (steps > 0)
+                next = volume >= 1 ? volume : Math.min(1, next)
+            root.sink.audio.volume = Math.max(0, next)
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // On-screen display
+    // ------------------------------------------------------------------
+
+    // Every bar has an Audio button; only the one on the focused monitor shows it.
+    readonly property bool osdHere: !!(screen && Hyprland.focusedMonitor
+                                       && Hyprland.focusedMonitor.name === screen.name)
+
+    VolumeOsd {
+        id: osd
+
+        screen: root.screen
+    }
+
+    // Volumes "change" when the default device does or PipeWire first reports
+    // them; ignore changes for a moment after that.
+    property bool osdArmed: false
+
+    onSinkChanged: disarmOsd()
+    onSourceChanged: disarmOsd()
+    Component.onCompleted: disarmOsd()
+
+    function disarmOsd() {
+        osdArmed = false
+        armTimer.restart()
+    }
+
+    Timer {
+        id: armTimer
+
+        interval: 800
+        onTriggered: root.osdArmed = true
+    }
+
+    function showOsd(kind) {
+        // The popup shows the change already.
+        if (osdArmed && osdHere && !popupVisible)
+            osd.show(kind, root.mapToItem(null, root.width / 2, 0).x)
+    }
+
+    Connections {
+        target: root.sinkReady ? root.sink.audio : null
+
+        function onVolumesChanged() { root.showOsd("output") }
+        function onMutedChanged() { root.showOsd("output") }
+    }
+
+    Connections {
+        target: root.sourceReady ? root.source.audio : null
+
+        function onMutedChanged() { root.showOsd("input") }
+    }
+
+    // ------------------------------------------------------------------
+    // Popup
+    // ------------------------------------------------------------------
+
     popup: Rectangle {
-        implicitWidth: 400
-        implicitHeight: popupColumn.implicitHeight + 32
+        implicitWidth: Style.w(400)
+        implicitHeight: popupColumn.implicitHeight + 2 * Style.popupPadding
         color: "transparent"
 
         Column {
             id: popupColumn
-            anchors.fill: parent
-            anchors.margins: 16
-            spacing: 14
 
-            // Volume
+            x: Style.popupPadding
+            y: Style.popupPadding
+            width: parent.width - 2 * Style.popupPadding
+            spacing: Style.sectionSpacing
 
-            Row {
+            TabSwitcher {
                 width: parent.width
-                spacing: 10
 
-                // Mute toggle, as tall as the slider so it's as easy to hit.
-                Rectangle {
-                    id: muteButton
-
-                    readonly property bool muted: !!(root.sink && root.sink.audio && root.sink.audio.muted)
-
-                    width: volumeSlider.height
-                    height: volumeSlider.height
-                    radius: height / 2
-
-                    color: muteMouse.pressed
-                           ? "#505050"
-                           : muted ? "#4a2626" : "#404040"
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: muteButton.muted ? "󰖁" : "󰕾"
-                        color: muteButton.muted ? "#ff7777" : "white"
-                        font.pixelSize: 18
-                    }
-
-                    MouseArea {
-                        id: muteMouse
-
-                        anchors.fill: parent
-                        onClicked: {
-                            if (root.sink && root.sink.audio)
-                                root.sink.audio.muted = !root.sink.audio.muted
-                        }
-                    }
-                }
-
-                FillSlider {
-                    id: volumeSlider
-
-                    width: parent.width - muteButton.width - parent.spacing
-
-                    from: 0
-                    to: 1
-
-                    // Dimmed while muted; moving it still sets the volume.
-                    opacity: muteButton.muted ? 0.5 : 1
-
-                    value: root.sink && root.sink.audio
-                    ? root.sink.audio.volume
-                    : 0
-
-                    icon: muteButton.muted ? "󰖁" : "󰕾"
-                    label: root.sink && root.sink.audio
-                    ? Math.round(value * 100) + "%"
-                    : "--"
-
-                    onMoved: {
-                        if (root.sink && root.sink.audio)
-                        root.sink.audio.volume = value
-                    }
-                }
+                model: [
+                    { value: "output", label: "󰕾  Output" },
+                    { value: "input", label: "󰍬  Input" + (Sound.micInUse ? " · in use" : "") }
+                ]
+                current: root.page
+                onActivated: value => root.page = value
             }
 
-            Text {
-                text: "Output"
-                color: "#aaaaaa"
-                font.pixelSize: 12
+            DevicePage {
+                width: parent.width
+                visible: root.page === "output"
+                active: root.popupVisible && visible
             }
 
-            // Output device selector
-
-            Column {
+            DevicePage {
                 width: parent.width
-                spacing: 4
-
-                Repeater {
-                    model: Pipewire.nodes.values.filter(
-                        node => node.isSink && node.audio && !node.isStream && !node.description.includes("DisplayPort")
-                    )
-
-                    // One large row per device, so it can be picked with a single tap.
-                    delegate: Rectangle {
-                        id: sinkRow
-
-                        required property var modelData
-
-                        readonly property bool current: modelData === Pipewire.defaultAudioSink
-
-                        width: parent.width
-                        height: 48
-                        radius: 10
-
-                        color: sinkMouse.pressed
-                        ? "#404040"
-                        : sinkRow.current ? "#292929" : "transparent"
-
-                        MouseArea {
-                            id: sinkMouse
-
-                            anchors.fill: parent
-
-                            onClicked: Pipewire.preferredDefaultAudioSink = sinkRow.modelData
-                        }
-
-                        Text {
-                            id: checkIcon
-
-                            anchors.right: parent.right
-                            anchors.rightMargin: 14
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            visible: sinkRow.current
-                            text: "󰄬"
-                            color: "#80bfff"
-                            font.pixelSize: 18
-                        }
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 14
-                            anchors.right: checkIcon.left
-                            anchors.rightMargin: 10
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            text: sinkRow.modelData.nickname || sinkRow.modelData.name
-                            color: sinkRow.current ? "#80bfff" : "white"
-                            font.pixelSize: 14
-                            font.bold: sinkRow.current
-                            elide: Text.ElideRight
-                        }
-                    }
-                }
+                input: true
+                visible: root.page === "input"
+                active: root.popupVisible && visible
             }
         }
     }
 }
-//Item {
-//    id: root
-//
-//    implicitWidth: {
-//            if (!root.sink || !root.sink.audio)
-//            return 60
-//
-//            if (root.sink.audio.muted)
-//            return 70
-//
-//            return 70
-//    }
-//    implicitHeight: 48
-//
-//    property bool popupVisible: false
-//
-//    // The currently active output device.
-//    property var sink: Pipewire.defaultAudioSink
-//
-//    PwObjectTracker {
-//        objects: [root.sink]
-//    }
-//
-//  //Rectangle {
-//  //    //anchors.fill: parent
-//  //    anchors.centerIn: parent
-//  //    implicitHeight: 20
-//  //    implicitWidth: 40
-//  //    color: {
-//  //        if (!root.sink || !root.sink.audio)
-//  //        return "red"
-//
-//  //        if (root.sink.audio.muted)
-//  //        return "#333333"
-//
-//  //        return "transparent"
-//  //    }
-//  //    radius: 13
-//  //}
-//    Rectangle {
-//        width: parent.width
-//        height: 30
-//        anchors.verticalCenter: parent.verticalCenter
-//        radius: 15
-//        color: root.popupVisible? "#222222": "transparent"
-//    }
-//
-//
-//    Text {
-//        anchors.centerIn: parent
-//
-//        text: {
-//            if (!root.sink || !root.sink.audio)
-//            return "󰖁  --"
-//
-//            if (root.sink.audio.muted)
-//            return "󰖁"
-//
-//            return "󰕾  " +
-//            Math.round(root.sink.audio.volume * 100) +
-//            "%"
-//        }
-//
-//        color: "transparent"
-//        font.pointSize: 10
-//    }
-//
-//
-//    MouseArea {
-//        anchors.fill: parent
-//
-//        hoverEnabled: true
-//
-//        onEntered: {
-//        }
-//
-//        onExited: {
-//        }
-//
-//        onClicked: {
-//            root.popupVisible = true
-//            //if (root.sink && root.sink.audio)
-//            //root.sink.audio.muted = !root.sink.audio.muted
-//        }
-//
-//        property var wheel_acc: 0
-//
-//        onWheel: wheel => {
-//            if (!root.sink || !root.sink.audio)
-//            return
-//
-//            if (wheel_acc * wheel.angleDelta.y < 0) {
-//                // Reset accumulator if changing scroll direction
-//                wheel_acc = 0
-//            }
-//            wheel_acc += wheel.angleDelta.y
-//
-//            if (wheel_acc >= 100) {
-//                root.sink.audio.volume = Math.min(1.0, root.sink.audio.volume + 0.05)
-//                wheel_acc = 0
-//            }
-//            if (wheel_acc <= -100) {
-//                root.sink.audio.volume = Math.max(0.0, root.sink.audio.volume - 0.05)
-//                wheel_acc = 0
-//            }
-//        }
-//    }
-//
-//    OrganicPopUp {
-//        id: popup
-//        visible: root.popupVisible
-//        onDismissed: root.popupVisible = false
-//
-//        Rectangle {
-//            width: 400
-//            height: 125
-//            color: "transparent"
-//
-//            Column {
-//                anchors.fill: parent
-//                anchors.margins: 16
-//                spacing: 12
-//
-//                // Volume
-//
-//                Row {
-//                    width: parent.width
-//                    spacing: 10
-//
-//                    Text {
-//                        width: 45
-//                        text: root.sink && root.sink.audio
-//                        ? Math.round(root.sink.audio.volume * 100) + "%"
-//                        : "--"
-//
-//                        color: "white"
-//                    }
-//
-//                    Slider {
-//                        id: volumeSlider
-//
-//                        width: parent.width - 55
-//
-//                        from: 0
-//                        to: 1
-//
-//                        value: root.sink && root.sink.audio
-//                        ? root.sink.audio.volume
-//                        : 0
-//
-//                        onMoved: {
-//                            if (root.sink && root.sink.audio)
-//                            root.sink.audio.volume = value
-//                        }
-//                    }
-//                }
-//
-//                Text {
-//                    text: "Output"
-//                    color: "#aaaaaa"
-//                    font.pixelSize: 12
-//                }
-//
-//                // Output device selector
-//
-//                ComboBox {
-//                    id: sinkSelector
-//
-//                    width: parent.width
-//
-//                    model: {
-//                        return Pipewire.nodes.values.filter(
-//                            node => node.isSink && node.audio && !node.isStream && !node.description.includes("DisplayPort")
-//                        )
-//                    }
-//
-//                    textRole: "nickname"
-//
-//                    currentIndex: {
-//                        const current = Pipewire.defaultAudioSink
-//                        if (!current)
-//                        return -1
-//
-//                        return model.indexOf(current)
-//                    }
-//
-//                    onActivated: index => {
-//                        const selected = model[index]
-//
-//                        if (selected)
-//                        Pipewire.preferredDefaultAudioSink = selected
-//                    }
-//
-//                    delegate: ItemDelegate {
-//                        width: sinkSelector.width
-//
-//                        //text: modelData.description || modelData.nickname || modelData.name
-//                        text: modelData.nickname || modelData.name
-//
-//                        highlighted: sinkSelector.highlightedIndex === index
-//                    }
-//                }
-//            }
-//        }
-//    }
-//}

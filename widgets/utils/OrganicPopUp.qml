@@ -12,7 +12,7 @@ PanelWindow {
 
     default property alias content: contentColumn.data
 
-    property real radius: 28
+    property real radius: Style.popupRadius
     property bool leftSide: false
     property bool fullHeight: false
     // Let text fields inside the popup take keyboard focus when clicked.

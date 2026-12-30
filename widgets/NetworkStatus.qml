@@ -100,17 +100,17 @@ BarPopupButton {
     }
 
     popup: Rectangle {
-        implicitWidth: 420
-        implicitHeight: content.implicitHeight + 36
+        implicitWidth: Style.w(420)
+        implicitHeight: content.implicitHeight + 2 * Style.s(18)
         color: "transparent"
 
         ColumnLayout {
             id: content
 
-            x: 18
-            y: 18
-            width: parent.width - 36
-            spacing: 12
+            x: Style.s(18)
+            y: Style.s(18)
+            width: parent.width - 2 * Style.s(18)
+            spacing: Style.s(12)
 
             TabSwitcher {
                 Layout.fillWidth: true
@@ -133,7 +133,7 @@ BarPopupButton {
             ColumnLayout {
                 Layout.fillWidth: true
                 visible: root.page === "network"
-                spacing: 12
+                spacing: Style.s(12)
 
                 Text {
                     Layout.fillWidth: true
@@ -158,26 +158,26 @@ BarPopupButton {
                         readonly property bool isPrimary: root.primary !== null && root.primary.name === iface.name
 
                         Layout.fillWidth: true
-                        implicitHeight: cardColumn.implicitHeight + 24
-                        radius: 12
+                        implicitHeight: cardColumn.implicitHeight + 2 * Style.s(12)
+                        radius: Style.s(12)
                         color: "#1c1c1c"
 
                         ColumnLayout {
                             id: cardColumn
 
-                            x: 14
-                            y: 12
-                            width: parent.width - 28
-                            spacing: 8
+                            x: Style.s(14)
+                            y: Style.s(12)
+                            width: parent.width - 2 * Style.s(14)
+                            spacing: Style.s(8)
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 12
+                                spacing: Style.s(12)
 
                                 Text {
                                     text: root.glyph(card.iface)
                                     color: card.iface.carrier ? "white" : "gray"
-                                    font.pixelSize: 22
+                                    font.pixelSize: Style.f(22)
                                 }
 
                                 ColumnLayout {
@@ -276,10 +276,10 @@ BarPopupButton {
 
         Layout.fillWidth: true
         visible: value.length > 0
-        spacing: 12
+        spacing: Style.s(12)
 
         Text {
-            Layout.preferredWidth: 64
+            Layout.preferredWidth: Style.w(64)
             Layout.alignment: Qt.AlignTop
             text: row.label
             color: "#777777"

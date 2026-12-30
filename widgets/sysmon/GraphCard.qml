@@ -16,17 +16,17 @@ Rectangle {
     // How many samples the graph's x axis spans.
     property alias capacity: graph.capacity
 
-    height: column.implicitHeight + 20
-    radius: 12
+    height: column.implicitHeight + 2 * Style.s(10)
+    radius: Style.s(12)
     color: "#1c1c1c"
 
     Column {
         id: column
 
-        x: 12
-        y: 10
-        width: parent.width - 24
-        spacing: 6
+        x: Style.s(12)
+        y: Style.s(10)
+        width: parent.width - 2 * Style.s(12)
+        spacing: Style.s(6)
 
         Item {
             width: parent.width
@@ -34,7 +34,7 @@ Rectangle {
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 12
+                spacing: Style.s(12)
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -50,7 +50,7 @@ Rectangle {
                         required property var modelData
 
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 6
+                        spacing: Style.s(6)
 
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
@@ -76,7 +76,7 @@ Rectangle {
                 anchors.right: parent.right
                 text: card.value
                 color: card.valueColor
-                font.pixelSize: 18
+                font.pixelSize: Style.f(18)
                 font.bold: true
                 font.features: { "tnum": 1 }
             }
@@ -86,7 +86,7 @@ Rectangle {
             id: graph
 
             width: parent.width
-            height: 64
+            height: Style.s(64)
             capacity: SystemStats.historyLength
         }
     }

@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 
 // An on/off switch. It doesn't change `checked` itself: handle `toggled` and
 // update whatever `checked` is bound to.
@@ -9,23 +10,27 @@ Rectangle {
 
     signal toggled()
 
-    implicitWidth: 52
-    implicitHeight: 30
+    implicitWidth: Style.compact ? 36 : 52
+    implicitHeight: Style.compact ? 20 : 30
     radius: height / 2
     opacity: enabled ? 1 : 0.4
 
-    color: checked ? "#80bfff" : "#404040"
+    color: checked
+           ? (mouse.containsMouse ? Style.accentPressed : Style.accent)
+           : (mouse.containsMouse ? "#4a4a4a" : "#404040")
 
     Behavior on color {
         ColorAnimation { duration: 120 }
     }
 
     Rectangle {
-        width: toggle.height - 6
+        readonly property int inset: Style.compact ? 2 : 3
+
+        width: toggle.height - 2 * inset
         height: width
         radius: width / 2
-        y: 3
-        x: toggle.checked ? toggle.width - width - 3 : 3
+        y: inset
+        x: toggle.checked ? toggle.width - width - inset : inset
         color: "white"
 
         Behavior on x {
@@ -34,7 +39,11 @@ Rectangle {
     }
 
     MouseArea {
+        id: mouse
+
         anchors.fill: parent
+        hoverEnabled: Style.hover
+        cursorShape: Style.cursor
         onClicked: toggle.toggled()
     }
 }

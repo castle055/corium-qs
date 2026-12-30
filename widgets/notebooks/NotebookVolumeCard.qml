@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import "../../services"
+import "../utils"
 
 // One volume: its thumbnail with number, ⋮ and page-count badges, and its
 // title underneath. Tapping opens it (or switches to its window if it's
@@ -124,10 +125,10 @@ Item {
             radius: 4
 
             width: numberBadge.width + 10
-            height: 20
+            height: Style.s(20)
 
-            x: 6
-            y: 6
+            x: Style.s(6)
+            y: Style.s(6)
 
             visible: root.parts.number.length > 0
 
@@ -143,11 +144,11 @@ Item {
             color: "#99000000"
             radius: 4
 
-            width: 22
-            height: 20
+            width: Style.s(22)
+            height: Style.s(20)
 
             x: parent.width - width - 6
-            y: 6
+            y: Style.s(6)
 
             visible: !Host.documentsReadOnly
 
@@ -164,7 +165,7 @@ Item {
             radius: 4
 
             width: pageCountBadge.width + 10
-            height: 20
+            height: Style.s(20)
 
             x: parent.width - width - 6
             y: parent.height - height - 6
@@ -190,13 +191,13 @@ Item {
 
             Column {
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Style.s(6)
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: String.fromCodePoint(0xF110)
                     color: "white"
-                    font.pixelSize: 22
+                    font.pixelSize: Style.f(22)
 
                     RotationAnimator on rotation {
                         from: 0
@@ -221,7 +222,7 @@ Item {
         id: caption
 
         anchors.top: thumbnail.bottom
-        anchors.topMargin: 6
+        anchors.topMargin: Style.s(6)
         width: root.thumbnailWidth
 
         // The dot says it's open, like the ring. The non-breaking space keeps
@@ -266,7 +267,7 @@ Item {
         }
     }
 
-    MouseArea {
+    ClickArea {
         id: cardMouse
 
         anchors.fill: parent
@@ -281,12 +282,12 @@ Item {
     }
 
     // A finger-sized target around the ⋮ badge.
-    MouseArea {
+    ClickArea {
         id: menuMouse
 
-        x: root.thumbnailWidth - 44
-        width: 44
-        height: 44
+        x: root.thumbnailWidth - Style.s(44)
+        width: Style.s(44)
+        height: Style.s(44)
         visible: !Host.documentsReadOnly
         onClicked: root.menuRequested()
     }
@@ -304,13 +305,13 @@ Item {
         anchor.rect.y: root.height + 6
 
         visible: hover.hovered && caption.truncated && !tooltipDelay.running
-        implicitWidth: tooltipText.implicitWidth + 20
-        implicitHeight: tooltipText.implicitHeight + 12
+        implicitWidth: tooltipText.implicitWidth + 2 * Style.s(10)
+        implicitHeight: tooltipText.implicitHeight + 2 * Style.s(6)
         color: "transparent"
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Style.s(8)
             color: "#222222"
 
             Text {

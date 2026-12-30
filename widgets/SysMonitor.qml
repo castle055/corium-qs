@@ -73,12 +73,12 @@ BarPopupButton {
     }
 
     popup: Item {
-        implicitWidth: 560
+        implicitWidth: Style.w(560)
         implicitHeight: root.screen ? root.screen.height - Host.barHeight : 800
 
         Item {
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: Style.s(16)
 
             // Disk space: one thin bar per filesystem, no history.
 
@@ -103,9 +103,9 @@ BarPopupButton {
                 id: graphs
 
                 anchors.top: disks.bottom
-                anchors.topMargin: 12
+                anchors.topMargin: Style.s(12)
                 width: parent.width
-                spacing: 8
+                spacing: Style.s(8)
 
                 GraphCard {
                     width: parent.width
@@ -155,7 +155,7 @@ BarPopupButton {
                 id: tabs
 
                 anchors.top: graphCaption.bottom
-                anchors.topMargin: 10
+                anchors.topMargin: Style.s(10)
                 width: parent.width
 
                 model: [
@@ -168,7 +168,7 @@ BarPopupButton {
 
             ProcessesPage {
                 anchors.top: tabs.bottom
-                anchors.topMargin: 12
+                anchors.topMargin: Style.s(12)
                 anchors.bottom: parent.bottom
                 width: parent.width
 
@@ -178,7 +178,7 @@ BarPopupButton {
 
             ServicesPage {
                 anchors.top: tabs.bottom
-                anchors.topMargin: 12
+                anchors.topMargin: Style.s(12)
                 anchors.bottom: parent.bottom
                 width: parent.width
 

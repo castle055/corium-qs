@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../../services"
+import "../utils"
 
 // A stopwatch with laps.
 Column {
@@ -10,7 +11,7 @@ Column {
     // Only redraw the running time while the page can be seen.
     property bool active: true
 
-    spacing: 14
+    spacing: Style.s(14)
 
     property real now: Date.now()
     readonly property real elapsed: Stopwatch.elapsed(now)
@@ -38,14 +39,14 @@ Column {
 
     Item {
         width: parent.width
-        height: 88
+        height: Style.s(88)
 
         Text {
             anchors.centerIn: parent
 
             text: Stopwatch.format(page.elapsed)
             color: Stopwatch.running || !Stopwatch.started ? "white" : "#aaaaaa"
-            font.pixelSize: 48
+            font.pixelSize: Style.f(48)
             font.bold: true
             font.features: { "tnum": 1 }
         }
@@ -67,11 +68,11 @@ Column {
 
     Item {
         width: parent.width
-        height: 72
+        height: Style.s(72)
 
         RoundButton {
             anchors.left: parent.left
-            anchors.leftMargin: 32
+            anchors.leftMargin: Style.s(32)
             anchors.verticalCenter: parent.verticalCenter
 
             enabled: Stopwatch.started
@@ -81,7 +82,7 @@ Column {
 
         RoundButton {
             anchors.right: parent.right
-            anchors.rightMargin: 32
+            anchors.rightMargin: Style.s(32)
             anchors.verticalCenter: parent.verticalCenter
 
             primary: !Stopwatch.running
@@ -103,7 +104,7 @@ Column {
         id: lapList
 
         width: parent.width
-        height: Math.min(contentHeight, 6 * 40)
+        height: Math.min(contentHeight, 6 * Style.s(40))
         visible: count > 0
 
         clip: true
@@ -125,11 +126,11 @@ Column {
                                           : time === page.slowest ? "#ff7777" : "white"
 
             width: lapList.width
-            height: 40
+            height: Style.s(40)
 
             Text {
                 anchors.left: parent.left
-                anchors.leftMargin: 8
+                anchors.leftMargin: Style.s(8)
                 anchors.verticalCenter: parent.verticalCenter
 
                 text: "Lap " + lapRow.number
@@ -150,7 +151,7 @@ Column {
 
             Text {
                 anchors.right: parent.right
-                anchors.rightMargin: 8
+                anchors.rightMargin: Style.s(8)
                 anchors.verticalCenter: parent.verticalCenter
 
                 text: Stopwatch.format(Stopwatch.laps[lapRow.number - 1])
@@ -176,8 +177,8 @@ Column {
 
         signal clicked()
 
-        width: 72
-        height: 72
+        width: Style.s(72)
+        height: Style.s(72)
         radius: width / 2
         opacity: enabled ? 1 : 0.4
 
@@ -193,7 +194,7 @@ Column {
             font.bold: true
         }
 
-        MouseArea {
+        ClickArea {
             id: buttonMouse
 
             anchors.fill: parent

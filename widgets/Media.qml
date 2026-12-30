@@ -143,8 +143,8 @@ BarPopupButton {
     }
 
     popup: Rectangle {
-        implicitWidth: 420
-        implicitHeight: content.implicitHeight + 36
+        implicitWidth: Style.w(420)
+        implicitHeight: content.implicitHeight + 2 * Style.s(18)
         color: "transparent"
 
         ColumnLayout {
@@ -152,16 +152,16 @@ BarPopupButton {
 
             readonly property var player: root.player
 
-            x: 18
-            y: 18
-            width: parent.width - 36
-            spacing: 14
+            x: Style.s(18)
+            y: Style.s(18)
+            width: parent.width - 2 * Style.s(18)
+            spacing: Style.s(14)
 
             // One chip per player, when there's a choice.
             Flow {
                 Layout.fillWidth: true
                 visible: root.players.length > 1
-                spacing: 8
+                spacing: Style.s(8)
 
                 Repeater {
                     model: root.players
@@ -178,13 +178,13 @@ BarPopupButton {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 14
+                spacing: Style.s(14)
 
                 // Cover, or a note when there's none.
                 Rectangle {
-                    Layout.preferredWidth: 96
-                    Layout.preferredHeight: 96
-                    radius: 10
+                    Layout.preferredWidth: Style.s(96)
+                    Layout.preferredHeight: Style.s(96)
+                    radius: Style.radius
                     color: "#1c1c1c"
                     clip: true
 
@@ -193,7 +193,7 @@ BarPopupButton {
                         visible: cover.status !== Image.Ready
                         text: root.glyph(0xF075A)   // music-note
                         color: "#555555"
-                        font.pixelSize: 36
+                        font.pixelSize: Style.f(36)
                         font.family: root.iconFont
                     }
 
@@ -217,7 +217,7 @@ BarPopupButton {
                         Layout.fillWidth: true
                         text: content.player ? content.player.trackTitle : ""
                         color: "white"
-                        font.pixelSize: 16
+                        font.pixelSize: Style.f(16)
                         font.bold: true
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
@@ -269,7 +269,7 @@ BarPopupButton {
                                                        ? Math.min(1, content.player.position / length) : 0
 
                     Layout.fillWidth: true
-                    implicitHeight: 20
+                    implicitHeight: Style.s(20)
 
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
@@ -334,12 +334,12 @@ BarPopupButton {
             // Shuffle, previous, play/pause, next, loop.
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: 10
+                spacing: Style.s(10)
 
                 IconButton {
                     visible: content.player !== null && content.player.shuffleSupported
                     text: root.glyph(content.player && content.player.shuffle ? 0xF049D : 0xF049E)   // shuffle / shuffle-disabled
-                    textSize: 18
+                    textSize: Style.f(18)
                     opacity: content.player && content.player.shuffle ? 1 : 0.5
                     onClicked: content.player.shuffle = !content.player.shuffle
                 }
@@ -347,15 +347,15 @@ BarPopupButton {
                 IconButton {
                     enabled: content.player !== null && content.player.canGoPrevious
                     text: root.glyph(0xF04AE)   // skip-previous
-                    textSize: 24
+                    textSize: Style.f(24)
                     onClicked: content.player.previous()
                 }
 
                 // The big one.
                 Rectangle {
-                    implicitWidth: 56
-                    implicitHeight: 56
-                    radius: 28
+                    implicitWidth: Style.s(56)
+                    implicitHeight: Style.s(56)
+                    radius: Style.s(28)
                     opacity: enabled ? 1 : 0.4
                     enabled: content.player !== null && content.player.canTogglePlaying
                     color: playMouse.pressed ? "#99ccff" : "#80bfff"
@@ -364,11 +364,11 @@ BarPopupButton {
                         anchors.centerIn: parent
                         text: root.glyph(content.player && content.player.isPlaying ? 0xF03E4 : 0xF040A)
                         color: "#202020"
-                        font.pixelSize: 28
+                        font.pixelSize: Style.f(28)
                         font.family: root.iconFont
                     }
 
-                    MouseArea {
+                    ClickArea {
                         id: playMouse
                         anchors.fill: parent
                         onClicked: content.player.togglePlaying()
@@ -378,7 +378,7 @@ BarPopupButton {
                 IconButton {
                     enabled: content.player !== null && content.player.canGoNext
                     text: root.glyph(0xF04AD)   // skip-next
-                    textSize: 24
+                    textSize: Style.f(24)
                     onClicked: content.player.next()
                 }
 
@@ -386,7 +386,7 @@ BarPopupButton {
                     visible: content.player !== null && content.player.loopSupported
                     text: root.glyph(content.player && content.player.loopState === MprisLoopState.Track
                                      ? 0xF0458 : 0xF0456)   // repeat-once / repeat
-                    textSize: 18
+                    textSize: Style.f(18)
                     opacity: content.player && content.player.loopState !== MprisLoopState.None ? 1 : 0.5
                     // None → Playlist → Track → None, like most players.
                     onClicked: {

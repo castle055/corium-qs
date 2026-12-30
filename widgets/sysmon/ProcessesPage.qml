@@ -220,7 +220,7 @@ Item {
         id: controls
 
         width: parent.width
-        spacing: 10
+        spacing: Style.s(10)
 
         InputField {
             width: parent.width
@@ -246,7 +246,7 @@ Item {
 
             SortHeader {
                 anchors.left: parent.left
-                anchors.leftMargin: 14
+                anchors.leftMargin: Style.s(14)
                 anchors.verticalCenter: parent.verticalCenter
                 label: "Name"
                 column: "name"
@@ -255,25 +255,25 @@ Item {
 
             Row {
                 anchors.right: parent.right
-                anchors.rightMargin: 12
+                anchors.rightMargin: Style.s(12)
                 anchors.verticalCenter: parent.verticalCenter
 
                 SortHeader {
-                    width: 64
+                    width: Style.w(64)
                     label: "PID"
                     column: "pid"
                     descendingFirst: false
                 }
 
                 SortHeader {
-                    width: 64
+                    width: Style.w(64)
                     label: "CPU"
                     column: "cpu"
                     descendingFirst: true
                 }
 
                 SortHeader {
-                    width: 84
+                    width: Style.w(84)
                     label: "Memory"
                     column: "memory"
                     descendingFirst: true
@@ -286,7 +286,7 @@ Item {
         id: processList
 
         anchors.top: controls.bottom
-        anchors.topMargin: 8
+        anchors.topMargin: Style.s(8)
         anchors.bottom: parent.bottom
         width: parent.width
 
@@ -312,15 +312,15 @@ Item {
             readonly property bool expanded: page.expandedPid === pid
 
             width: processList.width
-            height: expanded ? 52 + details.height + 12 : 52
-            radius: 10
+            height: expanded ? Style.s(52) + details.height + Style.s(12) : Style.s(52)
+            radius: Style.radius
             color: expanded ? "#262626" : rowMouse.pressed ? "#262626" : "#1c1c1c"
 
-            MouseArea {
+            ClickArea {
                 id: rowMouse
 
                 width: parent.width
-                height: 52
+                height: Style.s(52)
                 onClicked: {
                     page.expandedPid = row.expanded ? -1 : row.pid
                     if (page.expandedPid !== -1) {
@@ -333,10 +333,10 @@ Item {
 
             Column {
                 anchors.left: parent.left
-                anchors.leftMargin: 14
+                anchors.leftMargin: Style.s(14)
                 anchors.right: numbers.left
-                anchors.rightMargin: 8
-                y: (52 - height) / 2
+                anchors.rightMargin: Style.s(8)
+                y: (Style.s(52) - height) / 2
                 spacing: 1
 
                 Text {
@@ -362,11 +362,11 @@ Item {
                 id: numbers
 
                 anchors.right: parent.right
-                anchors.rightMargin: 12
-                y: (52 - height) / 2
+                anchors.rightMargin: Style.s(12)
+                y: (Style.s(52) - height) / 2
 
                 Text {
-                    width: 64
+                    width: Style.w(64)
                     horizontalAlignment: Text.AlignRight
                     text: row.pid
                     color: "#888888"
@@ -375,7 +375,7 @@ Item {
                 }
 
                 Text {
-                    width: 64
+                    width: Style.w(64)
                     horizontalAlignment: Text.AlignRight
                     text: row.cpu.toFixed(1) + "%"
                     color: row.cpu >= 50 ? "#ffaa00" : row.cpu >= 1 ? "white" : "#777777"
@@ -384,7 +384,7 @@ Item {
                 }
 
                 Text {
-                    width: 84
+                    width: Style.w(84)
                     horizontalAlignment: Text.AlignRight
                     text: SystemStats.formatBytes(row.memory)
                     color: "white"
@@ -397,10 +397,10 @@ Item {
                 id: details
 
                 visible: row.expanded
-                x: 14
-                y: 52
-                width: parent.width - 28
-                spacing: 10
+                x: Style.s(14)
+                y: Style.s(52)
+                width: parent.width - 2 * Style.s(14)
+                spacing: Style.s(10)
 
                 Text {
                     id: cmdline
@@ -416,7 +416,7 @@ Item {
 
                 Row {
                     width: parent.width
-                    spacing: 8
+                    spacing: Style.s(8)
 
                     ActionButton {
                         width: (parent.width - 8) / 2
@@ -462,9 +462,10 @@ Item {
         font.pixelSize: 11
         font.bold: current
 
-        MouseArea {
+        ClickArea {
+            tint: false
             anchors.fill: parent
-            anchors.margins: -6
+            anchors.margins: Style.s(-6)
             onClicked: page.setSort(header.column, header.descendingFirst)
         }
     }

@@ -36,7 +36,7 @@ ColumnLayout {
         }
     }
 
-    spacing: 10
+    spacing: Style.s(10)
 
     function startMove() {
         confirmTrash = false
@@ -91,7 +91,7 @@ ColumnLayout {
     // Equal thirds with short labels, so nothing moves when a label changes.
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Style.s(8)
 
         ActionButton {
             Layout.fillWidth: true

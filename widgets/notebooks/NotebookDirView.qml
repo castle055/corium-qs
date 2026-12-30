@@ -89,7 +89,7 @@ Item {
     Column {
         id: content
         width: root.width
-        spacing: 16
+        spacing: Style.s(16)
 
         Text {
             color: "#333333"
@@ -101,7 +101,7 @@ Item {
         }
 
         Column {
-            spacing: 10
+            spacing: Style.s(10)
           //Text {
           //    color: "white"
           //    text: "Directories"
@@ -115,7 +115,7 @@ Item {
                 id: directories
 
                 width: root.width
-                spacing: 8
+                spacing: Style.s(8)
 
                 Repeater {
                     model: entries.directories
@@ -134,7 +134,7 @@ Item {
         }
 
         Column {
-            spacing: 10
+            spacing: Style.s(10)
           //Text {
           //    color: "white"
           //    text: "Notebooks"
@@ -146,7 +146,7 @@ Item {
                 id: previews
 
                 width: root.width
-                spacing: 10
+                spacing: Style.s(10)
 
                 Repeater {
                     id: notebookCards
@@ -172,7 +172,7 @@ Item {
             readonly property int columns: Math.max(1, Math.floor((width + spacing) / (92 + spacing)))
 
             width: root.width
-            spacing: 8
+            spacing: Style.s(8)
             visible: root.loosePdfs.length > 0
 
             Repeater {
@@ -201,7 +201,7 @@ Item {
             id: noteRows
 
             width: root.width
-            spacing: 8
+            spacing: Style.s(8)
             visible: root.looseNotes.length > 0
 
             Repeater {

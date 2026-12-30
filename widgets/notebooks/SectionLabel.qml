@@ -1,10 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../services"
 
 // A small heading above a group of fields in a Sheet.
 Text {
     Layout.fillWidth: true
-    Layout.topMargin: 10
+    Layout.topMargin: Style.s(10)
 
     color: "#aaaaaa"
     font.pixelSize: 12

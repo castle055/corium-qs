@@ -17,7 +17,7 @@ ColumnLayout {
 
     signal picked(string name)
 
-    spacing: 10
+    spacing: Style.s(10)
 
     Component.onCompleted: {
         Notebooks.listTemplates(notebookPath ? [notebookPath + "/.templates", Notebooks.templateDir]
@@ -30,7 +30,7 @@ ColumnLayout {
 
     Flow {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Style.s(8)
 
         Repeater {
             model: {

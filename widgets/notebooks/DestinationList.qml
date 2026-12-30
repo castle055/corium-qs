@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../services"
+import "../utils"
 
 // The "Move to…" list in the editors: one row per folder or notebook, named
 // by its path under `basePath`. Tapping a row emits `picked`.
@@ -12,7 +14,7 @@ ColumnLayout {
 
     signal picked(string path)
 
-    spacing: 6
+    spacing: Style.s(6)
 
     Text {
         Layout.fillWidth: true
@@ -31,15 +33,15 @@ ColumnLayout {
             required property string modelData
 
             Layout.fillWidth: true
-            implicitHeight: 44
-            radius: 10
+            implicitHeight: Style.s(44)
+            radius: Style.radius
             color: rowMouse.pressed ? "#404040" : "#1c1c1c"
 
             Text {
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: 14
-                anchors.rightMargin: 14
+                anchors.leftMargin: Style.s(14)
+                anchors.rightMargin: Style.s(14)
                 anchors.verticalCenter: parent.verticalCenter
 
                 text: String.fromCodePoint(list.notebooks ? 0xF02D : 0xF07B) + "   "
@@ -52,7 +54,7 @@ ColumnLayout {
                 elide: Text.ElideMiddle
             }
 
-            MouseArea {
+            ClickArea {
                 id: rowMouse
 
                 anchors.fill: parent

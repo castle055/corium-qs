@@ -29,6 +29,11 @@ silently stops working after a system update or on a new machine.
 | `openssl` | openssl | Iwd | 802.1X with a CA certificate file |
 | `brightnessctl` | brightnessctl | Brightness | brightness |
 | PipeWire (via `Quickshell.Services.Pipewire`) | pipewire | Audio | audio |
+| `pactl` | libpulse (with pipewire-pulse running) | Sound | moving an app to another audio device |
+| `pw-loopback` | pipewire-audio | Sound | the microphone monitor |
+| EasyEffects (running, its local server `$XDG_RUNTIME_DIR/EasyEffectsServer`) | easyeffects | VoiceEffects | voice effects (hidden without it) |
+| `setpriv` | util-linux | Sound, LevelMeter | stopping the microphone monitor and mono-stream meters if the shell dies |
+| `python3`, `pw-record` | python, pipewire | LevelMeter (`helpers/peak/corium-peak`) | level meters for mono app streams |
 | `pw-play` | pipewire | Timers | timer sound |
 | `notify-send` + a notification daemon | libnotify | Timers | timer notifications |
 | UPower (via `Quickshell.Services.UPower`) | upower | Battery | battery |
@@ -128,7 +133,11 @@ The bar also sends Hyprland dispatches in the Lua-config syntax
   (1–5 on the tablet; on the desktop 1–10 on HDMI-A-1 and 11–20 on DP-1,
   matching the Hyprland workspace rules).
 - Audio outputs with "DisplayPort" in their description are hidden
-  (`widgets/Audio.qml`).
+  (`services/Sound.qml`).
+- EasyEffects with "Process all outputs/inputs" on (its default, and the
+  desktop's setup) moves every app back to its own sink and source, so moving
+  an app to another device from the Audio popup is undone at once; the popup
+  says so when EasyEffects' sink exists.
 - Calendar weeks start on Monday via `en_GB` locale (`widgets/Clock.qml`).
 - 100 clock ticks/s and 4 KiB pages (`widgets/sysmon/ProcessesPage.qml`).
 - `.qmlls.ini` has a machine-specific `buildDir` under

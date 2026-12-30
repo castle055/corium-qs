@@ -96,15 +96,15 @@ BarPopupButton {
     // ------------------------------------------------------------------
 
     popup: Rectangle {
-        width: 400
+        width: Style.w(400)
         height: 240
         color: "transparent"
 
         Column {
             anchors.fill: parent
-            anchors.margins: 18
+            anchors.margins: Style.s(18)
 
-            spacing: 14
+            spacing: Style.s(14)
 
             // ------------------------------------------------------
             // Battery header
@@ -112,7 +112,7 @@ BarPopupButton {
 
             Row {
                 width: parent.width
-                spacing: 12
+                spacing: Style.s(12)
 
                 Text {
                     text: root.charging
@@ -123,7 +123,7 @@ BarPopupButton {
                     ? "#ff5555"
                     : "white"
 
-                    font.pixelSize: 32
+                    font.pixelSize: Style.f(32)
 
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -137,7 +137,7 @@ BarPopupButton {
                         : "--%"
 
                         color: "white"
-                        font.pixelSize: 24
+                        font.pixelSize: Style.f(24)
                     }
 
                     Text {
@@ -218,9 +218,9 @@ BarPopupButton {
 
             Row {
                 width: parent.width
-                height: 40
+                height: Style.s(40)
 
-                spacing: 6
+                spacing: Style.s(6)
 
                 ProfileButton {
                     width: (parent.width - 12) / 3
@@ -323,7 +323,7 @@ BarPopupButton {
                 text: parent.parent.icon
 
                 color: "white"
-                font.pixelSize: 16
+                font.pixelSize: Style.f(16)
             }
 
             Text {

@@ -43,12 +43,12 @@ BarPopupButton {
     popup: Rectangle {
         id: launcherPanel
 
-        implicitWidth: 800
+        implicitWidth: Style.w(800)
         implicitHeight: root.screen.height - Host.barHeight
 
         color: "transparent"
 
-        MouseArea {
+        ClickArea {
             anchors.fill: parent
 
             // Prevent clicks inside the launcher from reaching
@@ -61,14 +61,14 @@ BarPopupButton {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 24
-            spacing: 16
+            anchors.margins: Style.s(24)
+            spacing: Style.s(16)
 
             Text {
                 text: "Applications"
 
                 color: "white"
-                font.pixelSize: 24
+                font.pixelSize: Style.f(24)
                 font.bold: true
 
                 Layout.fillWidth: true
@@ -78,10 +78,10 @@ BarPopupButton {
                 id: searchField
 
                 Layout.fillWidth: true
-                Layout.preferredHeight: 52
+                Layout.preferredHeight: Style.s(52)
 
                 placeholderText: "Search applications..."
-                font.pixelSize: 18
+                font.pixelSize: Style.f(18)
 
                 // Results start right under the field, above the on-screen keyboard.
                 onTextChanged: applicationsScroll.contentItem.contentY = 0
@@ -163,18 +163,18 @@ BarPopupButton {
 
                     Column {
                         width: parent.width
-                        spacing: 16
+                        spacing: Style.s(16)
 
                         Column {
                             width: parent.width
-                            spacing: 16
+                            spacing: Style.s(16)
                             visible: !applicationsScroll.searching
 
                             Text {
                                 text: "Favorites"
 
                                 color: "white"
-                                font.pixelSize: 24
+                                font.pixelSize: Style.f(24)
                                 font.bold: true
 
                                 Layout.fillWidth: true
@@ -195,14 +195,14 @@ BarPopupButton {
                                         required property var modelData
 
                                         width: Math.max(10, Math.floor(parent.width / favApplicationsGrid.columns))
-                                        height: 120
+                                        height: Style.s(120)
 
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            anchors.margins: 6
+                                            anchors.margins: Style.s(6)
 
-                                            radius: 12
+                                            radius: Style.s(12)
 
                                             color: applicationMouseArea.pressed
                                             ? "#505050"
@@ -212,15 +212,15 @@ BarPopupButton {
 
                                             Column {
                                                 anchors.centerIn: parent
-                                                width: parent.width - 12
+                                                width: parent.width - 2 * Style.s(6)
 
-                                                spacing: 8
+                                                spacing: Style.s(8)
 
                                                 Image {
                                                     anchors.horizontalCenter: parent.horizontalCenter
 
-                                                    width: 48
-                                                    height: 48
+                                                    width: Style.s(48)
+                                                    height: Style.s(48)
 
                                                     source: Quickshell.iconPath(modelData.icon, "application-x-executable")
                                                     //fillMode: Image.PreserveAspectFit
@@ -243,7 +243,7 @@ BarPopupButton {
                                                 }
                                             }
 
-                                            MouseArea {
+                                            ClickArea {
                                                 id: applicationMouseArea
 
                                                 anchors.fill: parent
@@ -262,14 +262,14 @@ BarPopupButton {
 
                         Column {
                             width: parent.width
-                            spacing: 16
+                            spacing: Style.s(16)
                             visible: !applicationsScroll.searching
 
                             Text {
                                 text: "Recent"
 
                                 color: "white"
-                                font.pixelSize: 24
+                                font.pixelSize: Style.f(24)
                                 font.bold: true
 
                                 Layout.fillWidth: true
@@ -290,14 +290,14 @@ BarPopupButton {
                                         required property var modelData
 
                                         width: Math.max(10, Math.floor(parent.width / recentApplicationsGrid.columns))
-                                        height: 120
+                                        height: Style.s(120)
 
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            anchors.margins: 6
+                                            anchors.margins: Style.s(6)
 
-                                            radius: 12
+                                            radius: Style.s(12)
 
                                             color: applicationMouseArea.pressed
                                             ? "#505050"
@@ -307,15 +307,15 @@ BarPopupButton {
 
                                             Column {
                                                 anchors.centerIn: parent
-                                                width: parent.width - 12
+                                                width: parent.width - 2 * Style.s(6)
 
-                                                spacing: 8
+                                                spacing: Style.s(8)
 
                                                 Image {
                                                     anchors.horizontalCenter: parent.horizontalCenter
 
-                                                    width: 48
-                                                    height: 48
+                                                    width: Style.s(48)
+                                                    height: Style.s(48)
 
                                                     source: Quickshell.iconPath(modelData.icon, "application-x-executable")
                                                     //fillMode: Image.PreserveAspectFit
@@ -338,7 +338,7 @@ BarPopupButton {
                                                 }
                                             }
 
-                                            MouseArea {
+                                            ClickArea {
                                                 id: applicationMouseArea
 
                                                 anchors.fill: parent
@@ -357,7 +357,7 @@ BarPopupButton {
 
                         Column {
                             width: parent.width
-                            spacing: 16
+                            spacing: Style.s(16)
 
                             Text {
                                 text: applicationsScroll.searching
@@ -365,7 +365,7 @@ BarPopupButton {
                                       : "All Applications"
 
                                 color: "white"
-                                font.pixelSize: 24
+                                font.pixelSize: Style.f(24)
                                 font.bold: true
 
                                 Layout.fillWidth: true
@@ -386,14 +386,14 @@ BarPopupButton {
                                         required property var modelData
 
                                         width: Math.max(10, Math.floor(parent.width / applicationsGrid.columns))
-                                        height: 120
+                                        height: Style.s(120)
 
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            anchors.margins: 6
+                                            anchors.margins: Style.s(6)
 
-                                            radius: 12
+                                            radius: Style.s(12)
 
                                             color: applicationMouseArea.pressed
                                             ? "#505050"
@@ -403,15 +403,15 @@ BarPopupButton {
 
                                             Column {
                                                 anchors.centerIn: parent
-                                                width: parent.width - 12
+                                                width: parent.width - 2 * Style.s(6)
 
-                                                spacing: 10
+                                                spacing: Style.s(10)
 
                                                 Image {
                                                     anchors.horizontalCenter: parent.horizontalCenter
 
-                                                    width: 30
-                                                    height: 30
+                                                    width: Style.s(30)
+                                                    height: Style.s(30)
 
                                                     source: Quickshell.iconPath(modelData.icon, "application-x-executable")
                                                     //fillMode: Image.PreserveAspectFit
@@ -444,10 +444,10 @@ BarPopupButton {
                                                 anchors.topMargin: 4
                                                 anchors.rightMargin: 4
 
-                                                width: 28
-                                                height: 28
+                                                width: Style.s(28)
+                                                height: Style.s(28)
 
-                                                radius: 14
+                                                radius: Style.largeRadius
 
                                                 color: favoriteMouseArea.pressed
                                                 ? "#606060"
@@ -465,10 +465,10 @@ BarPopupButton {
                                                     ? "#ffd166"
                                                     : "#b0b0b0"
 
-                                                    font.pixelSize: 28
+                                                    font.pixelSize: Style.f(28)
                                                 }
 
-                                                MouseArea {
+                                                ClickArea {
                                                     id: favoriteMouseArea
 
                                                     anchors.fill: parent

@@ -19,8 +19,8 @@ Rectangle {
     property bool messageIsError: false
     property bool showDevices: false
 
-    implicitHeight: content.implicitHeight + 24
-    radius: 12
+    implicitHeight: content.implicitHeight + 2 * Style.s(12)
+    radius: Style.s(12)
     color: "#1c1c1c"
 
     function icon(codepoint) {
@@ -95,20 +95,20 @@ Rectangle {
     ColumnLayout {
         id: content
 
-        x: 12
-        y: 12
-        width: parent.width - 24
-        spacing: 10
+        x: Style.s(12)
+        y: Style.s(12)
+        width: parent.width - 2 * Style.s(12)
+        spacing: Style.s(10)
 
         // Name, state and the switch.
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Style.s(10)
 
             Text {
                 text: root.icon(0xF0317)   // lan
                 color: Tailscale.running ? "white" : "#aaaaaa"
-                font.pixelSize: 18
+                font.pixelSize: Style.f(18)
 
                 SequentialAnimation on opacity {
                     running: Tailscale.pending === "up" || Tailscale.pending === "down"
@@ -208,7 +208,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             visible: Tailscale.running && Tailscale.exitNodes.length > 0
-            spacing: 10
+            spacing: Style.s(10)
 
             Text {
                 text: "Exit node"
@@ -311,7 +311,7 @@ Rectangle {
         property string detail
 
         Layout.fillWidth: true
-        implicitHeight: 40
+        implicitHeight: Style.s(40)
         radius: 6
         color: rowMouse.containsMouse ? "#2a2a2a" : "transparent"
 
@@ -330,9 +330,9 @@ Rectangle {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 6
+            anchors.leftMargin: Style.s(6)
             anchors.rightMargin: 2
-            spacing: 10
+            spacing: Style.s(10)
 
             Rectangle {
                 implicitWidth: 8
@@ -376,8 +376,8 @@ Rectangle {
                 visible: (row.peer?.dnsName ?? "") !== ""
                 text: root.icon(0xF018F)   // content-copy
                 textSize: 14
-                implicitWidth: 28
-                implicitHeight: 28
+                implicitWidth: Style.s(28)
+                implicitHeight: Style.s(28)
 
                 onClicked: root.copy(row.peer.dnsName)
             }

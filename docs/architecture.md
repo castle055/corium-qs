@@ -132,8 +132,8 @@ A `PanelWindow` anchored to all four edges on the `Top` layer with
 - a second `MouseArea` the size of the panel swallows clicks inside it;
 - a `Shape` draws the black panel. Its top edge sits at `y: Host.barHeight` (bar bottom)
   with a **concave** corner where it meets the bar and **convex** rounded
-  bottom corners, so it looks like it grows out of the bar. `radius` (28)
-  controls both. `leftSide` mirrors the shape with a `Scale { xScale: -1 }`.
+  bottom corners, so it looks like it grows out of the bar. `radius`
+  (`Style.popupRadius`: 28 on the tablet, 18 on the desktop) controls both. `leftSide` mirrors the shape with a `Scale { xScale: -1 }`.
   With `fullHeight`, the shape runs to the screen bottom and the bottom corner
   next to the screen edge is squared off.
 - the content goes into a `Column` (`default property alias content`) placed
@@ -246,13 +246,37 @@ run their timers while it's true: ProcessesPage, ServicesPage, StopwatchPage,
 WifiPage (rescans) and BluetoothPage (device discovery). The clock's "now"
 timer also only runs while the popup is open.
 
-### Touch-first UI
+### Touch-first on the tablet, compact on the desktop
 
-The laptop is mostly used with a finger or pen, so:
+Popup sizes and interaction come from the
+[`Style`](services.md#style) service, which has two sets of values:
 
-- controls are ≥ 44 px tall; whole rows are tap targets;
-- sliders are `FillSlider` ([`widgets/utils/FillSlider.qml`](../widgets/utils/FillSlider.qml)):
-  the whole track is the handle, so tap or drag anywhere;
+- **Tablet** (touch, the original design): controls are ≥ 44 px tall; whole
+  rows are tap targets; sliders are thick `FillSlider`s whose whole track is
+  the handle, so tap or drag anywhere; nothing reacts to hover (on a
+  touchscreen a tap would leave it stuck on).
+- **Desktop** (mouse): the same controls are compact (30 px buttons, chips,
+  fields and tabs; 34 px rows; ~¾ the paddings and radii), sliders are a slim
+  track with a knob that grows under the pointer, and everything clickable
+  highlights on hover with a pointing-hand cursor.
+
+On the tablet every `Style` value and helper gives back the original number,
+so its layout is unchanged pixel for pixel. When writing popup content:
+
+- use the shared controls, `Style.controlHeight` / `rowHeight` / `radius` /
+  `largeRadius` / `popupPadding` / `sectionSpacing` / `iconSize` where they
+  fit, and wrap other sizes: `Style.s(n)` for control geometry (heights,
+  buttons, icons, paddings, spacing, radii), `Style.w(n)` for content widths
+  (popups, text columns), `Style.f(n)` for text and glyphs of 16 px and up.
+  Body text (≤ 15 px) isn't scaled;
+- use [`ClickArea`](../widgets/utils/ClickArea.qml) instead of `MouseArea`
+  for anything clickable: it adds the desktop's hover tint and cursor (pass
+  `tint: false` on hit areas larger than what they cover);
+- the bar itself isn't affected: it was already sized per machine with
+  `Host.barHeight` and `Host.buttonPadding`. Only popups use `Style`.
+
+Also:
+
 - lists freeze or stop refreshing while you're interacting (ProcessesPage
   freezes while a row is expanded so the "Kill" button doesn't move);
 - swipe and wheel both change month in the calendar.
@@ -287,14 +311,15 @@ every popup looks and behaves the same:
 
 | Component | What it is | Main properties |
 | --- | --- | --- |
-| [`ActionButton`](../widgets/utils/ActionButton.qml) | Labelled 44 px button | `text`, `primary` (accent fill), `danger` (red); signal `clicked` |
+| [`ActionButton`](../widgets/utils/ActionButton.qml) | Labelled button (`Style.controlHeight`: 44 px tablet, 30 desktop) | `text`, `primary` (accent fill), `danger` (red); signal `clicked` |
 | [`Chip`](../widgets/utils/Chip.qml) | Selectable button for filters, sort orders, presets | `text`, `selected`, `textSize`, `idleColor` (use `#262626` on `#1c1c1c` cards); signal `clicked` |
 | [`IconButton`](../widgets/utils/IconButton.qml) | Round, borderless glyph button | `text`, `textSize`; signal `clicked` |
 | [`Toggle`](../widgets/utils/Toggle.qml) | On/off switch | `checked`; signal `toggled` (it doesn't flip `checked` itself) |
 | [`InputField`](../widgets/utils/InputField.qml) | Text field (search, filter, name, form input); dimmed when disabled | everything from `TextField` |
 | [`PasswordField`](../widgets/utils/PasswordField.qml) | `InputField` with hidden text and a show/hide eye | `revealed` |
 | [`TabSwitcher`](../widgets/utils/TabSwitcher.qml) | Row of equal tabs for switching popup pages | `model: [{ value, label }]`, `current`; signal `activated(value)` |
-| [`FillSlider`](../widgets/utils/FillSlider.qml) | Thick slider whose whole track is the handle | `icon`, `label`, plus `Slider`'s |
+| [`FillSlider`](../widgets/utils/FillSlider.qml) | Slider: thick, whole-track handle on the tablet (icon and label inside); slim track with a knob on the desktop (label to the right, no icon) | `icon`, `label`, `marker` (a value to tick, e.g. 100%), plus `Slider`'s |
+| [`ClickArea`](../widgets/utils/ClickArea.qml) | `MouseArea` with the desktop's hover tint and pointer cursor | `tint`, plus `MouseArea`'s |
 
 `utils/` also holds the bar's own plumbing: `BarPopupButton`, `OrganicPopUp`
 and `PopupCloser` (above), and

@@ -15,7 +15,7 @@ ColumnLayout {
     // The popup is open and this tab is shown. Looks for devices while true.
     property bool active: false
 
-    spacing: 12
+    spacing: Style.s(12)
 
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
     readonly property bool blocked: adapter?.state === BluetoothAdapterState.Blocked
@@ -269,7 +269,7 @@ ColumnLayout {
     // Power is switched by the tile above the tabs.
     RowLayout {
         Layout.fillWidth: true
-        spacing: 12
+        spacing: Style.s(12)
 
         Text {
             Layout.fillWidth: true
@@ -284,7 +284,7 @@ ColumnLayout {
             visible: root.powered && root.page === "list"
             // Shows whether it's looking for devices; tap to start or stop.
             text: root.icon(0xF0437)
-            textSize: 18
+            textSize: Style.f(18)
             opacity: root.adapter?.discovering ? 1 : 0.4
 
             onClicked: root.adapter.discovering = !root.adapter.discovering
@@ -358,8 +358,8 @@ ColumnLayout {
 
             Text {
                 visible: root.nearbyDevices.length === 0
-                leftPadding: 10
-                bottomPadding: 6
+                leftPadding: Style.s(10)
+                bottomPadding: Style.s(6)
 
                 text: root.adapter?.discovering ? "Looking for devices…" : "No devices found"
                 color: "#777777"
@@ -383,11 +383,11 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         visible: root.page === "details" && root.selected !== null
-        spacing: 12
+        spacing: Style.s(12)
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Style.s(10)
 
             IconButton {
                 text: root.icon(0xF0141)
@@ -398,7 +398,7 @@ ColumnLayout {
             Text {
                 text: root.selected ? root.deviceIcon(root.selected) : ""
                 color: "white"
-                font.pixelSize: 22
+                font.pixelSize: Style.f(22)
             }
 
             ColumnLayout {
@@ -430,7 +430,7 @@ ColumnLayout {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Style.s(8)
 
             ActionButton {
                 text: root.selected?.connected ? "Disconnect" : "Connect"
@@ -455,7 +455,7 @@ ColumnLayout {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 12
+            spacing: Style.s(12)
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -489,9 +489,9 @@ ColumnLayout {
     // ------------------------------------------------------------------
 
     component SectionLabel: Text {
-        topPadding: 6
+        topPadding: Style.s(6)
         bottomPadding: 4
-        leftPadding: 10
+        leftPadding: Style.s(10)
         color: "#aaaaaa"
         font.pixelSize: 12
     }
@@ -506,7 +506,7 @@ ColumnLayout {
                                         || modelData.state === BluetoothDeviceState.Disconnecting
                                         || (root.pending === modelData && root.pendingAction === "pair")
 
-        height: 42
+        height: Style.s(42)
         radius: 6
 
         color: rowMouse.containsMouse
@@ -524,14 +524,14 @@ ColumnLayout {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 10
+            anchors.leftMargin: Style.s(10)
             anchors.rightMargin: 4
-            spacing: 10
+            spacing: Style.s(10)
 
             Text {
                 text: root.deviceIcon(deviceRow.modelData)
                 color: "white"
-                font.pixelSize: 16
+                font.pixelSize: Style.f(16)
 
                 SequentialAnimation on opacity {
                     running: deviceRow.waiting
@@ -562,9 +562,9 @@ ColumnLayout {
             IconButton {
                 visible: deviceRow.modelData.paired
                 text: root.icon(0xF0142)
-                textSize: 16
-                implicitWidth: 28
-                implicitHeight: 28
+                textSize: Style.f(16)
+                implicitWidth: Style.s(28)
+                implicitHeight: Style.s(28)
 
                 onClicked: root.openDetails(deviceRow.modelData)
             }

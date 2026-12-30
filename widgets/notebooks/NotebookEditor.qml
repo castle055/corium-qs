@@ -93,15 +93,15 @@ Sheet {
     // What the card will look like.
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 56
-        radius: 8
+        implicitHeight: Style.s(56)
+        radius: Style.s(8)
         color: editor.color
 
         Text {
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: 18
-            anchors.rightMargin: 18
+            anchors.leftMargin: Style.s(18)
+            anchors.rightMargin: Style.s(18)
             anchors.verticalCenter: parent.verticalCenter
 
             text: String.fromCodePoint(0xF02D) + "  "
@@ -165,7 +165,7 @@ Sheet {
 
     Flow {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Style.s(8)
 
         Repeater {
             model: editor.swatches
@@ -178,8 +178,8 @@ Sheet {
 
                 // Two rows of six.
                 width: (parent.width - 5 * 8) / 6
-                height: 44
-                radius: 10
+                height: Style.s(44)
+                radius: Style.radius
                 color: modelData
                 border.width: selected ? 2 : 1
                 border.color: selected ? "#80bfff" : "#404040"
@@ -189,11 +189,11 @@ Sheet {
                     visible: swatch.selected
                     text: String.fromCodePoint(0xF00C)
                     color: "white"
-                    font.pixelSize: 16
+                    font.pixelSize: Style.f(16)
                     font.family: "NotoSans Nerd Font Propo"
                 }
 
-                MouseArea {
+                ClickArea {
                     anchors.fill: parent
                     onClicked: {
                         editor.color = swatch.modelData
@@ -229,8 +229,8 @@ Sheet {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: 10
-        spacing: 8
+        Layout.topMargin: Style.s(10)
+        spacing: Style.s(8)
 
         ActionButton {
             Layout.fillWidth: true

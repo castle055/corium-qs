@@ -14,7 +14,7 @@ ColumnLayout {
     // The popup is open and this tab is shown.
     property bool active: false
 
-    spacing: 12
+    spacing: Style.s(12)
 
     // "list", "details" (one VPN) or "edit" (adding or editing one).
     property string page: "list"
@@ -355,7 +355,7 @@ ColumnLayout {
                     readonly property string state: Vpn.state(modelData)
 
                     width: profileColumn.width
-                    height: 48
+                    height: Style.s(48)
                     radius: 6
 
                     color: rowMouse.containsMouse
@@ -373,14 +373,14 @@ ColumnLayout {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 10
+                        anchors.leftMargin: Style.s(10)
                         anchors.rightMargin: 4
-                        spacing: 10
+                        spacing: Style.s(10)
 
                         Text {
                             text: root.icon(profileRow.state === "connected" ? 0xF099D : 0xF0498)
                             color: profileRow.state === "connected" ? "white" : "#aaaaaa"
-                            font.pixelSize: 16
+                            font.pixelSize: Style.f(16)
 
                             SequentialAnimation on opacity {
                                 running: profileRow.state === "connecting"
@@ -425,9 +425,9 @@ ColumnLayout {
 
                         IconButton {
                             text: root.icon(0xF0142)
-                            textSize: 16
-                            implicitWidth: 28
-                            implicitHeight: 28
+                            textSize: Style.f(16)
+                            implicitWidth: Style.s(28)
+                            implicitHeight: Style.s(28)
 
                             onClicked: root.openDetails(profileRow.modelData)
                         }
@@ -452,11 +452,11 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         visible: root.page === "details" && root.selected !== null
-        spacing: 12
+        spacing: Style.s(12)
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Style.s(10)
 
             IconButton {
                 text: root.icon(0xF0141)
@@ -499,7 +499,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: root.selected !== null && Vpn.needsPassword(root.selected)
                      && Vpn.state(root.selected) === "disconnected"
-            spacing: 6
+            spacing: Style.s(6)
 
             FieldLabel {
                 text: "Password for " + (root.selected?.user ?? "")
@@ -516,7 +516,7 @@ ColumnLayout {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Style.s(8)
 
             ActionButton {
                 readonly property string state: Vpn.state(root.selected)
@@ -553,20 +553,20 @@ ColumnLayout {
         // Connection details
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: detailsGrid.implicitHeight + 24
+            implicitHeight: detailsGrid.implicitHeight + 2 * Style.s(12)
             visible: root.connectionInfo !== null && Vpn.isConnected(root.selected)
-            radius: 12
+            radius: Style.s(12)
             color: "#1c1c1c"
 
             GridLayout {
                 id: detailsGrid
 
-                x: 12
-                y: 12
-                width: parent.width - 24
+                x: Style.s(12)
+                y: Style.s(12)
+                width: parent.width - 2 * Style.s(12)
                 columns: 2
-                columnSpacing: 16
-                rowSpacing: 6
+                columnSpacing: Style.s(16)
+                rowSpacing: Style.s(6)
 
                 Repeater {
                     model: {
@@ -630,12 +630,12 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         visible: root.page === "edit"
-        spacing: 6
+        spacing: Style.s(6)
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.bottomMargin: 6
-            spacing: 10
+            Layout.bottomMargin: Style.s(6)
+            spacing: Style.s(10)
 
             IconButton {
                 text: root.icon(0xF0141)
@@ -807,8 +807,8 @@ ColumnLayout {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            spacing: 8
+            Layout.topMargin: Style.s(6)
+            spacing: Style.s(8)
 
             ActionButton {
                 text: "Save"
@@ -867,7 +867,7 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.topMargin: 4
-        spacing: 12
+        spacing: Style.s(12)
 
         ColumnLayout {
             Layout.fillWidth: true

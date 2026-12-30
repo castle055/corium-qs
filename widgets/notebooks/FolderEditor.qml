@@ -92,8 +92,8 @@ Sheet {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: 10
-        spacing: 8
+        Layout.topMargin: Style.s(10)
+        spacing: Style.s(8)
 
         ActionButton {
             Layout.fillWidth: true

@@ -59,12 +59,12 @@ Sheet {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Style.s(8)
 
         InputField {
             id: numberField
 
-            Layout.preferredWidth: 64
+            Layout.preferredWidth: Style.w(64)
             text: Notebooks.formatVolumeNumber(editor.target.nextNumber)
             placeholderText: "##"
             horizontalAlignment: TextInput.AlignHCenter
@@ -103,8 +103,8 @@ Sheet {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: 10
-        spacing: 8
+        Layout.topMargin: Style.s(10)
+        spacing: Style.s(8)
 
         ActionButton {
             Layout.fillWidth: true

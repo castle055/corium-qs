@@ -9,7 +9,7 @@ import "../utils"
 Column {
     id: page
 
-    spacing: 14
+    spacing: Style.s(14)
 
     // The new timer's settings.
     property int hours: 0
@@ -41,7 +41,7 @@ Column {
 
     Column {
         width: parent.width
-        spacing: 8
+        spacing: Style.s(8)
         visible: Timers.active
 
         Repeater {
@@ -56,16 +56,16 @@ Column {
                 readonly property bool warning: !modelData.paused && remaining <= Timers.warnThreshold(modelData)
 
                 width: parent.width
-                height: 76
-                radius: 12
+                height: Style.s(76)
+                radius: Style.s(12)
                 color: "#1c1c1c"
                 clip: true
 
                 Column {
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: Style.s(16)
                     anchors.right: buttons.left
-                    anchors.rightMargin: 8
+                    anchors.rightMargin: Style.s(8)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -2
                     spacing: 2
@@ -73,7 +73,7 @@ Column {
                     Text {
                         text: Timers.format(card.remaining)
                         color: card.modelData.paused ? "#aaaaaa" : card.warning ? "#ffaa00" : "white"
-                        font.pixelSize: 26
+                        font.pixelSize: Style.f(26)
                         font.bold: true
                         font.features: { "tnum": 1 }
 
@@ -96,10 +96,10 @@ Column {
                     id: buttons
 
                     anchors.right: parent.right
-                    anchors.rightMargin: 10
+                    anchors.rightMargin: Style.s(10)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -2
-                    spacing: 6
+                    spacing: Style.s(6)
 
                     Chip {
                         idleColor: "#262626"
@@ -111,18 +111,18 @@ Column {
                     // Sound on/off, changeable while the timer runs.
                     Chip {
                         idleColor: "#262626"
-                        width: 44
+                        width: Style.s(44)
                         text: page.icon(card.modelData.sound ? 0xF009A : 0xF009B)
-                        textSize: 20
+                        textSize: Style.f(20)
                         selected: card.modelData.sound
                         onClicked: Timers.setSound(card.modelData.id, !card.modelData.sound)
                     }
 
                     Chip {
                         idleColor: "#262626"
-                        width: 44
+                        width: Style.s(44)
                         text: page.icon(card.modelData.paused ? 0xF040A : 0xF03E4)
-                        textSize: 20
+                        textSize: Style.f(20)
                         onClicked: card.modelData.paused
                                    ? Timers.resume(card.modelData.id)
                                    : Timers.pause(card.modelData.id)
@@ -130,9 +130,9 @@ Column {
 
                     Chip {
                         idleColor: "#262626"
-                        width: 44
+                        width: Style.s(44)
                         text: page.icon(0xF0156)
-                        textSize: 20
+                        textSize: Style.f(20)
                         onClicked: Timers.cancel(card.modelData.id)
                     }
                 }
@@ -198,7 +198,7 @@ Column {
 
     Flow {
         width: parent.width
-        spacing: 8
+        spacing: Style.s(8)
 
         Repeater {
             model: page.presets
@@ -234,25 +234,25 @@ Column {
 
     Rectangle {
         width: parent.width
-        height: 48
-        radius: 10
+        height: Style.s(48)
+        radius: Style.radius
         color: soundMouse.pressed ? "#2a2a2a" : "#1c1c1c"
 
         Text {
             id: soundIcon
 
             anchors.left: parent.left
-            anchors.leftMargin: 14
+            anchors.leftMargin: Style.s(14)
             anchors.verticalCenter: parent.verticalCenter
 
             text: page.icon(page.sound ? 0xF009A : 0xF009B)
             color: page.sound ? "white" : "#777777"
-            font.pixelSize: 18
+            font.pixelSize: Style.f(18)
         }
 
         Text {
             anchors.left: soundIcon.right
-            anchors.leftMargin: 12
+            anchors.leftMargin: Style.s(12)
             anchors.verticalCenter: parent.verticalCenter
 
             text: "Play a sound when done"
@@ -263,13 +263,13 @@ Column {
         // The row's MouseArea below handles taps, including on the switch.
         Toggle {
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: Style.s(12)
             anchors.verticalCenter: parent.verticalCenter
 
             checked: page.sound
         }
 
-        MouseArea {
+        ClickArea {
             id: soundMouse
 
             anchors.fill: parent
@@ -281,8 +281,8 @@ Column {
 
     Rectangle {
         width: parent.width
-        height: 48
-        radius: 10
+        height: Style.s(48)
+        radius: Style.radius
 
         enabled: page.duration > 0
         opacity: enabled ? 1 : 0.4
@@ -296,7 +296,7 @@ Column {
             font.bold: true
         }
 
-        MouseArea {
+        ClickArea {
             id: startMouse
 
             anchors.fill: parent
@@ -314,7 +314,7 @@ Column {
 
         signal edited(int value)
 
-        width: 76
+        width: Style.w(76)
         spacing: 2
 
         function step(delta) {
@@ -329,7 +329,7 @@ Column {
 
         Item {
             width: parent.width
-            height: 44
+            height: Style.s(44)
 
             Text {
                 id: number
@@ -339,7 +339,7 @@ Column {
 
                 text: String(field.value).padStart(2, "0")
                 color: "white"
-                font.pixelSize: 32
+                font.pixelSize: Style.f(32)
                 font.bold: true
                 font.features: { "tnum": 1 }
             }
@@ -365,11 +365,11 @@ Column {
     }
 
     component Separator: Text {
-        height: 44 * 3 + 4
+        height: Style.s(44) * 3 + 4
         verticalAlignment: Text.AlignVCenter
         text: ":"
         color: "#555555"
-        font.pixelSize: 28
+        font.pixelSize: Style.f(28)
         font.bold: true
     }
 
@@ -380,9 +380,9 @@ Column {
         property alias text: holdLabel.text
         signal step()
 
-        width: 56
-        height: 44
-        radius: 10
+        width: Style.w(56)
+        height: Style.s(44)
+        radius: Style.radius
         color: holdMouse.pressed ? "#404040" : "#1c1c1c"
 
         Text {
@@ -390,7 +390,7 @@ Column {
 
             anchors.centerIn: parent
             color: "white"
-            font.pixelSize: 22
+            font.pixelSize: Style.f(22)
         }
 
         Timer {

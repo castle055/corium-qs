@@ -91,7 +91,10 @@ BarPopupButton {
 [`Battery.qml`](../widgets/Battery.qml) shows an inline helper component. Build
 popup contents from the shared controls in `widgets/utils/` (`ActionButton`,
 `Chip`, `InputField`, …; see
-[architecture.md](architecture.md#shared-controls)). If the
+[architecture.md](architecture.md#shared-controls)), take sizes from `Style`
+and use `ClickArea` for clickable things, so the popup is touch-sized on the
+tablet and compact on the desktop (see
+[architecture.md](architecture.md#touch-first-on-the-tablet-compact-on-the-desktop)). If the
 popup is full-height, use `implicitHeight: screen.height - Host.barHeight` and pass
 `screen: bar.screen` from the bar the way NotebookLauncher/SysMonitor do.
 
@@ -143,9 +146,12 @@ these are fixed yet.
   the config reloads while thumbnail or page-count commands are still
   running: their QML objects are torn down by the reload before the process
   exits. Harmless, and only seen while editing.
+- **`Sound.qml` logs `Unable to assign [undefined]`** (for `micInUse`,
+  `easyEffectsRouting` and its `PwObjectTracker`) when the config reloads:
+  the old instance's bindings re-run while it's torn down. Harmless, and
+  only seen while editing; `??` guards don't stop it.
 - **Dead code:**
-  - Large commented-out old versions at the bottom of `Audio.qml` and
-    `AppLauncher.qml`, a commented `Clock` in `TabletBar.qml`, and commented
+  - A large commented-out old version at the bottom of `AppLauncher.qml`, a commented `Clock` in `TabletBar.qml`, and commented
     thumbnail code in `DirectoryPreview.qml`.
   - `BarPopupButton` imports `Quickshell.Services.Pipewire` and has an unused
     `wheel_acc` and empty hover handlers.

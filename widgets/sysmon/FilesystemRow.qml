@@ -17,7 +17,7 @@ Item {
         id: mountText
 
         anchors.verticalCenter: parent.verticalCenter
-        width: 60
+        width: Style.w(60)
         text: row.modelData.mount
         color: "#777777"
         font.pixelSize: 11
@@ -26,9 +26,9 @@ Item {
 
     Rectangle {
         anchors.left: mountText.right
-        anchors.leftMargin: 8
+        anchors.leftMargin: Style.s(8)
         anchors.right: sizeText.left
-        anchors.rightMargin: 8
+        anchors.rightMargin: Style.s(8)
         anchors.verticalCenter: parent.verticalCenter
         height: 6
         radius: 3
@@ -47,7 +47,7 @@ Item {
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: 170
+        width: Style.w(170)
         horizontalAlignment: Text.AlignRight
         text: SystemStats.formatBytes(row.modelData.used) + " / "
               + SystemStats.formatBytes(row.modelData.size) + " · "

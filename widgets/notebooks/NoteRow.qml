@@ -17,8 +17,8 @@ Rectangle {
     readonly property var summary: noteFile.loaded ? Notebooks.noteSummary(noteFile.text()) : null
     readonly property string title: summary?.heading || Notebooks.parseVolumeName(fileName).title
 
-    implicitHeight: 64
-    radius: 8
+    implicitHeight: Style.s(64)
+    radius: Style.s(8)
     color: mouse.pressed ? "#303030" : mouse.containsMouse ? "#262626" : "#1c1c1c"
 
     FileView {
@@ -38,14 +38,14 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 6
-        spacing: 14
+        anchors.leftMargin: Style.s(16)
+        anchors.rightMargin: Style.s(6)
+        spacing: Style.s(14)
 
         Text {
             text: String.fromCodePoint(0xF0354)   // language-markdown
             color: "#aaaaaa"
-            font.pixelSize: 18
+            font.pixelSize: Style.f(18)
         }
 
         ColumnLayout {

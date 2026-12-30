@@ -143,25 +143,25 @@ BarPopupButton {
     // ------------------------------------------------------------------
 
     popup: Rectangle {
-        implicitWidth: 400
-        implicitHeight: content.implicitHeight + 36
+        implicitWidth: Style.w(400)
+        implicitHeight: content.implicitHeight + 2 * Style.s(18)
 
         color: "transparent"
 
         ColumnLayout {
             id: content
 
-            x: 18
-            y: 18
-            width: parent.width - 36
+            x: Style.s(18)
+            y: Style.s(18)
+            width: parent.width - 2 * Style.s(18)
 
-            spacing: 12
+            spacing: Style.s(12)
 
             // Quick toggles
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Style.s(8)
 
                 QuickToggle {
                     glyph: wifiPage.statusIcon
@@ -281,8 +281,8 @@ BarPopupButton {
         Layout.fillWidth: true
         // Equal widths, whatever the text.
         Layout.preferredWidth: 1
-        implicitHeight: 84
-        radius: 14
+        implicitHeight: Style.s(84)
+        radius: Style.largeRadius
         opacity: enabled ? 1 : 0.4
 
         color: checked
@@ -297,14 +297,14 @@ BarPopupButton {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
+            anchors.leftMargin: Style.s(12)
+            anchors.rightMargin: Style.s(12)
             spacing: 4
 
             Text {
                 text: tile.glyph
                 color: tile.checked ? "#202020" : "white"
-                font.pixelSize: 22
+                font.pixelSize: Style.f(22)
 
                 SequentialAnimation on opacity {
                     running: tile.busy
@@ -334,7 +334,7 @@ BarPopupButton {
             }
         }
 
-        MouseArea {
+        ClickArea {
             id: tileMouse
 
             anchors.fill: parent

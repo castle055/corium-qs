@@ -38,13 +38,16 @@ From left to right:
   (GlobalProtect, OpenConnect-supported VPNs such as AnyConnect, WireGuard,
   and Tailscale with its exit nodes and devices, with a small bar icon while
   it's on), and an airplane mode toggle.
-- **Brightness**, **audio** (volume and mute) and **battery**.
+- **Brightness**, **audio** and **battery**. Audio has output and input
+  devices, per-app volume, level meters, a microphone monitor and voice
+  effects for calls (through EasyEffects).
 - **System monitor**: CPU, memory and swap bars, with graphs, a process list
   and a page for managing `systemd --user` services.
 - **Notifications**: dunst's history, with do-not-disturb.
 - **Clock**: popup with a calendar showing KOrganizer events, timers and a stopwatch.
 
-Most popups have large controls so they're usable by touch.
+Popups have large controls for touch on the tablet, and a compact style with
+hover highlights on the desktop.
 
 ### On the desktop
 

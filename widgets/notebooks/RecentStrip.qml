@@ -14,7 +14,7 @@ ColumnLayout {
     // Open a volume's editor: { kind: "volume", path }.
     signal edit(var target)
 
-    spacing: 10
+    spacing: Style.s(10)
 
     SectionLabel {
         Layout.topMargin: 0
@@ -37,7 +37,7 @@ ColumnLayout {
             height: root.thumbnailHeight + 6 + captionMetrics.height * 2
 
             orientation: ListView.Horizontal
-            spacing: 8
+            spacing: Style.s(8)
             boundsBehavior: Flickable.StopAtBounds
 
             model: ScriptModel {

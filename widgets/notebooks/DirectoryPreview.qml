@@ -19,8 +19,8 @@ Rectangle {
     signal clicked()
     signal menuRequested()
 
-    implicitHeight: 60
-    radius: 8
+    implicitHeight: Style.s(60)
+    radius: Style.s(8)
     color: mouse.pressed ? "#303030" : "#222222"
 
     function countContents() {
@@ -45,7 +45,7 @@ Rectangle {
     onContentDirsChanged: countContents()
     Component.onCompleted: countContents()
 
-    MouseArea {
+    ClickArea {
         id: mouse
 
         anchors.fill: parent
@@ -54,14 +54,14 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 18
-        anchors.rightMargin: 6
-        spacing: 14
+        anchors.leftMargin: Style.s(18)
+        anchors.rightMargin: Style.s(6)
+        spacing: Style.s(14)
 
         Text {
             text: String.fromCodePoint(0xF07B)
             color: "white"
-            font.pixelSize: 18
+            font.pixelSize: Style.f(18)
         }
 
         ColumnLayout {

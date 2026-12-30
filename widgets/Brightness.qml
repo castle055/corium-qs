@@ -164,15 +164,15 @@ BarPopupButton {
     }
 
     popup: Rectangle {
-        implicitWidth: 400
-        implicitHeight: 74
+        implicitWidth: Style.w(400)
+        implicitHeight: Style.s(74)
         color: "transparent"
 
         FillSlider {
             id: brightnessSlider
 
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: Style.s(16)
 
             from: 1
             to: 100

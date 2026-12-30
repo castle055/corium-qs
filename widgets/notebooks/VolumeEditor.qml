@@ -102,13 +102,13 @@ Sheet {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 16
+        spacing: Style.s(16)
 
         XoppThumbnail {
             id: preview
 
-            Layout.preferredWidth: 120
-            Layout.preferredHeight: 168
+            Layout.preferredWidth: Style.w(120)
+            Layout.preferredHeight: Style.s(168)
             Layout.alignment: Qt.AlignTop
             xoppPath: editor.target.path
             mTime: editor.info ? editor.info.modified : new Date(NaN)
@@ -117,7 +117,7 @@ Sheet {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
-            spacing: 6
+            spacing: Style.s(6)
 
             Text {
                 Layout.fillWidth: true
@@ -200,12 +200,12 @@ Sheet {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Style.s(8)
 
         InputField {
             id: numberField
 
-            Layout.preferredWidth: 64
+            Layout.preferredWidth: Style.w(64)
             enabled: !editor.isOpen
             text: editor.parts.number
             placeholderText: "##"
@@ -240,7 +240,7 @@ Sheet {
     ColumnLayout {
         Layout.fillWidth: true
         visible: editor.pdfTitle.length > 0 && editor.pdfTitle !== titleField.text.trim() && !editor.isOpen
-        spacing: 8
+        spacing: Style.s(8)
 
         Text {
             Layout.fillWidth: true
@@ -258,8 +258,8 @@ Sheet {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: 10
-        spacing: 8
+        Layout.topMargin: Style.s(10)
+        spacing: Style.s(8)
 
         ActionButton {
             Layout.fillWidth: true

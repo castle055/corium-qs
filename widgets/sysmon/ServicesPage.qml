@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell.Io
 import "../utils"
+import "../../services"
 
 // systemd services. User services can be started, stopped, restarted and
 // their logs read; system services are only listed.
@@ -248,13 +249,13 @@ Item {
             id: controls
 
             width: parent.width
-            spacing: 10
+            spacing: Style.s(10)
 
             Row {
                 id: scopeRow
 
                 width: parent.width
-                spacing: 6
+                spacing: Style.s(6)
 
                 Repeater {
                     model: [
@@ -277,7 +278,7 @@ Item {
                 id: statusRow
 
                 width: parent.width
-                spacing: 6
+                spacing: Style.s(6)
 
                 Repeater {
                     model: [
@@ -324,7 +325,7 @@ Item {
             id: serviceList
 
             anchors.top: controls.bottom
-            anchors.topMargin: 8
+            anchors.topMargin: Style.s(8)
             anchors.bottom: parent.bottom
             width: parent.width
 
@@ -346,13 +347,13 @@ Item {
                 readonly property bool mine: section === "mine"
 
                 width: serviceList.width
-                height: 34
+                height: Style.s(34)
 
                 Text {
                     anchors.left: parent.left
                     anchors.leftMargin: 4
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 8
+                    anchors.bottomMargin: Style.s(8)
 
                     text: (sectionHeader.mine ? "My services" : "Other services") + " · "
                           + page.services.filter(s => s.group === sectionHeader.section).length
@@ -377,17 +378,17 @@ Item {
                 readonly property bool expanded: page.isUser && page.expandedUnit === unit
 
                 width: serviceList.width
-                height: expanded ? 52 + 44 + 12 : 52
-                radius: 10
+                height: expanded ? Style.s(52) + Style.s(44) + Style.s(12) : Style.s(52)
+                radius: Style.radius
                 color: expanded || rowMouse.pressed ? "#262626" : mine ? "#1d232b" : "#1c1c1c"
                 border.width: mine ? 1 : 0
                 border.color: "#2c3e52"
 
-                MouseArea {
+                ClickArea {
                     id: rowMouse
 
                     width: parent.width
-                    height: 52
+                    height: Style.s(52)
                     enabled: page.isUser
                     onClicked: page.expandedUnit = row.expanded ? "" : row.unit
                 }
@@ -395,8 +396,8 @@ Item {
                 Rectangle {
                     id: dot
 
-                    x: 14
-                    y: (52 - height) / 2
+                    x: Style.s(14)
+                    y: (Style.s(52) - height) / 2
                     width: 10
                     height: 10
                     radius: 5
@@ -405,10 +406,10 @@ Item {
 
                 Column {
                     anchors.left: dot.right
-                    anchors.leftMargin: 12
+                    anchors.leftMargin: Style.s(12)
                     anchors.right: stateText.left
-                    anchors.rightMargin: 8
-                    y: (52 - height) / 2
+                    anchors.rightMargin: Style.s(8)
+                    y: (Style.s(52) - height) / 2
                     spacing: 1
 
                     Text {
@@ -433,8 +434,8 @@ Item {
                     id: stateText
 
                     anchors.right: parent.right
-                    anchors.rightMargin: 14
-                    y: (52 - height) / 2
+                    anchors.rightMargin: Style.s(14)
+                    y: (Style.s(52) - height) / 2
 
                     text: row.sub
                     color: row.active === "failed" ? "#ff7777" : "#aaaaaa"
@@ -445,10 +446,10 @@ Item {
                     id: actions
 
                     visible: row.expanded
-                    x: 14
-                    y: 52
-                    width: parent.width - 28
-                    spacing: 6
+                    x: Style.s(14)
+                    y: Style.s(52)
+                    width: parent.width - 2 * Style.s(14)
+                    spacing: Style.s(6)
 
                     Repeater {
                         model: [
@@ -483,17 +484,17 @@ Item {
             id: logHeader
 
             width: parent.width
-            spacing: 8
+            spacing: Style.s(8)
 
             ActionButton {
-                width: 88
+                width: Style.w(88)
                 text: "‹ Back"
                 onClicked: page.logsUnit = ""
             }
 
             Text {
-                width: parent.width - 88 - 104 - 16
-                height: 44
+                width: parent.width - Style.w(88) - Style.w(104) - 2 * Style.s(8)
+                height: Style.s(44)
                 verticalAlignment: Text.AlignVCenter
                 text: page.logsUnit.replace(/\.service$/, "")
                 color: "white"
@@ -503,7 +504,7 @@ Item {
             }
 
             ActionButton {
-                width: 104
+                width: Style.w(104)
                 text: "Refresh"
                 onClicked: page.loadLogs()
             }
@@ -511,17 +512,17 @@ Item {
 
         Rectangle {
             anchors.top: logHeader.bottom
-            anchors.topMargin: 10
+            anchors.topMargin: Style.s(10)
             anchors.bottom: parent.bottom
             width: parent.width
-            radius: 10
+            radius: Style.radius
             color: "#141414"
 
             Flickable {
                 id: logView
 
                 anchors.fill: parent
-                anchors.margins: 10
+                anchors.margins: Style.s(10)
                 clip: true
                 contentHeight: logText.height
                 boundsBehavior: Flickable.StopAtBounds

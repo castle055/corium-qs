@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Print an audio node's peak level 20 times a second, for corium's level meters.
+
+usage: corium-peak <object.serial>
+
+Quickshell's PwNodePeakMonitor rejects mono app streams (it can't match the
+stereo capture's channels to the stream's single channel, logs an error and
+drops every reading), so the Audio popup uses this for them instead. It
+records the node with pw-record as raw mono float samples and prints the
+largest absolute sample of each 50 ms window, one number per line. Scaling
+(cube root, the stream's volume) is left to the caller, as with Quickshell's
+monitor. Exits when its parent (the shell) does, or when pw-record stops.
+"""
+
+import array
+import ctypes
+import signal
+import subprocess
+import sys
+
+RATE = 24000
+WINDOW = RATE // 20  # samples per line
+PR_SET_PDEATHSIG = 1
+
+
+def die_with_parent():
+    # The shell starts this under `setpriv --pdeathsig`; pw-record gets the same.
+    ctypes.CDLL("libc.so.6", use_errno=True).prctl(PR_SET_PDEATHSIG, signal.SIGTERM)
+
+
+def main():
+    if len(sys.argv) != 2 or not sys.argv[1].isdigit():
+        sys.exit(__doc__)
+
+    record = subprocess.Popen(
+        ["pw-record", "--raw", "--target", sys.argv[1],
+         "-P", "{ stream.monitor = true stream.capture.sink = false node.name = corium-peak "
+               "media.name = \"Peak detect\" application.name = corium-peak }",
+         "--format", "f32", "--channels", "1", "--rate", str(RATE), "--latency", "50ms", "-"],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, preexec_fn=die_with_parent)
+
+    signal.signal(signal.SIGTERM, lambda *_: (record.terminate(), sys.exit(0)))
+
+    samples = array.array("f")
+    chunk = WINDOW * samples.itemsize
+    try:
+        while True:
+            data = record.stdout.read(chunk)
+            if len(data) < samples.itemsize:
+                break
+            samples = array.array("f")
+            samples.frombytes(data[: len(data) - len(data) % samples.itemsize])
+            peak = max(max(samples), -min(samples))
+            print(f"{peak:.5f}", flush=True)
+    except (BrokenPipeError, KeyboardInterrupt):
+        pass
+    finally:
+        record.terminate()
+
+
+if __name__ == "__main__":
+    main()

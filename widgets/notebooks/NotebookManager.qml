@@ -121,7 +121,7 @@ Item {
                 visible: !root.searching
                 enabled: root.canGoBack
                 text: String.fromCodePoint(0xF060)
-                textSize: 18
+                textSize: Style.f(18)
                 onClicked: root.goTo(root.currentPath.substring(0, root.currentPath.lastIndexOf("/")))
             }
 
@@ -129,13 +129,13 @@ Item {
                 visible: !root.searching
                 enabled: root.canGoBack
                 text: String.fromCodePoint(0xF015)
-                textSize: 18
+                textSize: Style.f(18)
                 onClicked: root.goTo(root.basePath)
             }
 
             Text {
                 Layout.fillWidth: true
-                Layout.leftMargin: 8
+                Layout.leftMargin: Style.s(8)
                 visible: !root.searching
                 color: "white"
                 text: root.currentPath.substring(root.currentPath.lastIndexOf("/") + 1)
@@ -147,14 +147,14 @@ Item {
             IconButton {
                 visible: !root.searching
                 text: String.fromCodePoint(0xF002)
-                textSize: 18
+                textSize: Style.f(18)
                 onClicked: root.startSearch()
             }
 
             IconButton {
                 visible: root.searching
                 text: String.fromCodePoint(0xF060)
-                textSize: 18
+                textSize: Style.f(18)
                 onClicked: root.stopSearch()
             }
 
@@ -162,7 +162,7 @@ Item {
                 id: searchField
 
                 Layout.fillWidth: true
-                Layout.rightMargin: 10
+                Layout.rightMargin: Style.s(10)
                 visible: root.searching
                 placeholderText: Host.documentsAnywhere ? "Search folders, notebooks and files"
                                                          : "Search notebooks and volumes"
@@ -179,7 +179,7 @@ Item {
             Layout.fillHeight: true
             visible: !root.searching
 
-            contentHeight: browserContent.implicitHeight + 20
+            contentHeight: browserContent.implicitHeight + 2 * Style.s(10)
             flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
             clip: true
@@ -189,10 +189,10 @@ Item {
             Column {
                 id: browserContent
 
-                x: 10
-                y: 10
-                width: browser.width - 20
-                spacing: 16
+                x: Style.s(10)
+                y: Style.s(10)
+                width: browser.width - 2 * Style.s(10)
+                spacing: Style.s(16)
 
                 RecentStrip {
                     width: parent.width
@@ -245,7 +245,7 @@ Item {
 
             Layout.fillWidth: true
             visible: !Host.documentsReadOnly
-            implicitHeight: 68
+            implicitHeight: Style.s(68)
             color: "black"
 
             Rectangle {
@@ -256,8 +256,8 @@ Item {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 8
+                anchors.margins: Style.s(12)
+                spacing: Style.s(8)
 
                 ActionButton {
                     // Equal halves, whatever the labels' widths.
@@ -286,24 +286,24 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 12
+        anchors.margins: Style.s(12)
         anchors.bottomMargin: (footer.visible ? footer.height : 0) + 12
-        height: messageText.implicitHeight + 24
+        height: messageText.implicitHeight + 2 * Style.s(12)
         visible: text.length > 0
-        radius: 10
+        radius: Style.radius
         color: "#303030"
 
         Text {
             id: messageText
 
             anchors.centerIn: parent
-            width: parent.width - 28
+            width: parent.width - 2 * Style.s(14)
             color: "white"
             font.pixelSize: 13
             wrapMode: Text.Wrap
         }
 
-        MouseArea {
+        ClickArea {
             anchors.fill: parent
             onClicked: message.text = ""
         }

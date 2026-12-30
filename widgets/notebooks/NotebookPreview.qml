@@ -133,14 +133,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: root.color
-        radius: 8
+        radius: Style.s(8)
         border.width: root.highlighted ? 2 : 0
         border.color: "#80bfff"
     }
 
     ColumnLayout {
         id: previewBlock
-        spacing: 12
+        spacing: Style.s(12)
         width: root.width - 2*root.padding
         anchors.centerIn: parent
 
@@ -182,7 +182,7 @@ Item {
             IconButton {
                 visible: !Host.documentsReadOnly
                 text: String.fromCodePoint(0xF067)
-                textSize: 18
+                textSize: Style.f(18)
                 onClicked: root.edit({
                     kind: "newVolume",
                     notebookPath: root.directory,
@@ -196,7 +196,7 @@ Item {
             // thumbnails' edge.
             IconButton {
                 visible: !Host.documentsReadOnly
-                Layout.rightMargin: -10
+                Layout.rightMargin: Style.s(-10)
                 text: String.fromCodePoint(0xF01D9)
                 onClicked: root.edit({ kind: "notebook", path: root.directory, metadata: root.metadata ?? {} })
             }

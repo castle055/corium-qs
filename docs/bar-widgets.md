@@ -15,10 +15,10 @@ system monitor | notifications, clock. A separator next to an empty group
 (nothing playing, no tray icons) is hidden. Every button on
 the right has `Host.buttonPadding` either side of its content (6 px on the
 desktop, 12 on the tablet; the tray gets it as layout margins), so the gaps
-are set by that alone; on the tablet the icon buttons stay square and Audio,
-Brightness and Battery stay 60 px wide for touch. The desktop's launchers on
-the left keep 12 px. On the desktop Audio's percentage has room for "100%" so
-the button doesn't change width with the volume. For the
+are set by that alone; on the tablet the icon buttons stay square and Brightness and
+Battery stay 60 px wide for touch, and Audio at least 60 px (wider while the
+microphone indicator shows). The desktop's launchers on
+the left keep 12 px. For the
 `BarPopupButton` / `OrganicPopUp` mechanics they share, see
 [architecture.md](architecture.md#the-popup-pattern).
 
@@ -241,18 +241,81 @@ This widget overrides `BarPopupButton`'s click handling with its own
 
 [`widgets/Audio.qml`](../widgets/Audio.qml) — Quickshell's PipeWire integration.
 
-- `sink` is `Pipewire.defaultAudioSink`, kept bound with a `PwObjectTracker`
-  (required for its `audio` properties to be live).
-- Bar: volume icon and percentage; grey and no number while muted.
-- Popup: mute button (same height as the slider), volume `FillSlider` (0–1,
-  dimmed while muted but still works), and a list of output devices.
-- Output list: PipeWire nodes that are sinks, have audio, aren't streams, and
-  **whose description doesn't contain "DisplayPort"** (hides the HDMI/DP
-  outputs that are always present). Tapping one sets
-  `Pipewire.preferredDefaultAudioSink`.
+Devices, app streams and the helpers below come from the
+[`Sound`](services.md#sound) service; the pages are in
+[`widgets/audio/`](../widgets/audio).
 
-The large commented-out block at the end is the previous version (with a
-`ComboBox`); safe to delete.
+- Bar: an icon for the volume level (no percentage), grey while muted.
+  Scrolling changes the volume in 5% steps, stopping at 100% like the media
+  keys; middle-click mutes. While an app is recording from a microphone a
+  mic appears beside it, red while live and amber while muted; clicking it
+  mutes or unmutes the microphone.
+- Popup: Output and Input tabs (`TabSwitcher`; "Input · in use" while an app
+  records). Each is a `DevicePage`: mute button (same height as the slider),
+  volume `FillSlider` (0–150% with a mark at 100%, snapping to it within 3%;
+  dimmed while muted but still works), the device list (tap to make it the
+  default via `Pipewire.preferredDefaultAudioSink` / `…Source`), and the apps
+  playing or recording (`StreamRow`: icon, name, title, volume, mute, and a
+  chip with the app's device that opens a list to move it). The apps list
+  scrolls past 340 px.
+- Input page only: **voice effects** (`VoiceEffectsSection`, from the
+  [`VoiceEffects`](services.md#voiceeffects) service): a 3×2 grid of tiles
+  (Pitch, Echo, Reverb, Underwater, Radio, Denoise) to turn each on, and a slider
+  under the grid for each one that's on and has a setting (pitch −12…+12
+  semitones with a tick at 0, echo 50–600 ms, reverb and underwater 0–100%).
+  The slider rows are built once (one per effect with a setting) and only
+  shown or hidden: a model that depended on the effects' state was rebuilt
+  with every value change, which ended a drag after its first step.
+  "Turn all off" in the header. Turning an effect off resets its slider.
+  The bar saves which effects are on and puts them back whenever it
+  connects to EasyEffects (bar restarts, EasyEffects restarting or
+  crashing, reboots), since EasyEffects only saves on a clean exit; see
+  [services.md](services.md#voiceeffects). They're applied by EasyEffects, so they reach
+  every app that records the microphone (calls); the section is hidden
+  without EasyEffects, offers to start it when it isn't running, and offers a
+  one-time "Set up" (listing what it would replace) when its input chain
+  lacks the plugins. While any is on and the monitor is off, a line points to
+  the monitor to hear them.
+- Input page only: a headphones button after the slider turns on the
+  microphone monitor (`Sound.monitoring`): the microphone plays through the
+  default output, so you hear yourself. With EasyEffects it plays
+  EasyEffects' source, which is what apps record, so the voice effects are
+  heard too. Accent-filled while on,
+  with an amber line under the row suggesting headphones (speakers feed
+  back). Its playback side shows on the Output page's apps as "Microphone
+  monitor", for its own volume and mute. It stays on until turned off, and
+  stops when the shell exits or reloads.
+- Level meters (`LevelMeter`): under the device slider on both pages, and a
+  thinner one under each app's slider. Mono app streams are measured by
+  `helpers/peak/corium-peak` instead of Quickshell's monitor, which can't
+  handle them (see below). Each runs a `PwNodePeakMonitor` (a
+  small capture stream) only while its page is on screen, and samples it on
+  `Sound`'s shared 20 Hz clock in whole percent; green, amber past 60%, red
+  past 90%. Measured on the desktop with the Output page open (device +
+  Spotify meters): corium ~2% CPU, versus ~0.45% with the popup closed, which
+  is the same as before the meters. Unsynchronised per-peak updates with a
+  smoothing animation had cost ~4%.
+- **Mono app streams.** Quickshell 0.3.2's `PwNodePeakMonitor` captures in
+  stereo and, for streams, divides each channel by the stream's matching
+  channel volume; a mono stream has no front left/right, so it drops every
+  reading and logs "is missing channels present in capture stream" for each
+  buffer (thousands of lines during a call). For an app stream without both
+  front channels, `LevelMeter` disables that monitor and runs
+  [`helpers/peak/corium-peak`](../helpers/peak/corium-peak) (Python): it
+  records the stream with `pw-record --raw` as mono float at 24 kHz and
+  prints the largest sample of each 50 ms window; the meter applies the same
+  cube root and inverse stream volume as Quickshell. One run per meter
+  (a `Process` per run, restarted after 1 s if `pw-record` stops), under
+  `setpriv --pdeathsig`; its node (`corium-peak`) is one of `Sound.ours()`.
+  ~0.2% CPU and ~9 MB per mono meter while shown. Devices aren't affected
+  (no volume division), so mono microphones use Quickshell's monitor.
+- On-screen display (`VolumeOsd`): a pill just under the Audio button
+  (centred on it, kept on screen) with the volume, or "Microphone muted/on", for 1.5 s after the default
+  sink's volume or mute, or the default source's mute, changes from outside
+  the popup (media keys, scrolling). Every bar has an Audio button; only the
+  one on Hyprland's focused monitor shows it. Changes in the first 800 ms
+  after the default device changes (or at startup) are ignored, since those
+  are PipeWire reporting the new device's volume.
 
 ---
 

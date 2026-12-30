@@ -15,3 +15,6 @@ singleton Sensors 1.0 Sensors.qml
 singleton Dunst 1.0 Dunst.qml
 singleton Thunderbird 1.0 Thunderbird.qml
 singleton Tailscale 1.0 Tailscale.qml
+singleton Sound 1.0 Sound.qml
+singleton Style 1.0 Style.qml
+singleton VoiceEffects 1.0 VoiceEffects.qml

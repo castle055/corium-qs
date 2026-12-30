@@ -98,3 +98,12 @@ sudo udevadm control --reload && sudo udevadm trigger --name-match=uinput
 (Steam's udev rule happens to grant the same access, but that disappears if
 Steam is uninstalled.) Delete this helper once Hyprland stops tying stylus
 focus to having a mouse.
+
+## corium-peak
+
+[`peak/corium-peak`](peak/corium-peak) — a Python script (no build step)
+that prints an audio node's peak level 20 times a second, one number per
+line: `corium-peak <object.serial>`. The Audio popup's level meters use it
+for mono app streams, which Quickshell's `PwNodePeakMonitor` can't measure.
+It needs `python3` and `pw-record`. See
+[docs/bar-widgets.md](../docs/bar-widgets.md#audio).
